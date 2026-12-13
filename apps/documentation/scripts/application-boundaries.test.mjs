@@ -91,10 +91,13 @@ test('applications own their manifests, lockfiles, configs and static module gra
    assert.equal(descriptor.id,'babylon');
    assert.equal(descriptor.curriculumRoot,'courses/babylon/curriculum');
    assert.match(config,/import course from '\.\.\/\.\.\/courses\/babylon\/course\.json';/);
-   assert.match(config,/import \{ courseRegistrations, buildCourseDocsOptions \} from '\.\/course-registration\.mjs';/);
-   assert.match(config,/buildCourseDocsOptions\(course,registration,deployment\.repositoryUrl\)/);
+   assert.match(config,/import \{ courseRegistrations, buildCourseDocsConfiguration \} from '\.\/course-registration\.mjs';/);
+   assert.match(config,/buildCourseDocsConfiguration\(\[course\],courseRegistrations,deployment\.repositoryUrl\)/);
+   assert.match(config,/plugins:\s*\[\s*\.\.\.additionalDocsPlugins,/);
    assert.match(config,/docs:\s*defaultDocs\s*,/);
    const registration=readFileSync(resolve(dir,'course-registration.mjs'),'utf8');
+   assert.match(registration,/buildCourseDocsOptions\(byId\.get\('babylon'\),classic,repositoryUrl\)/);
+   assert.match(registration,/buildCourseDocsOptions\(course,registry\.get\(course\.id\),repositoryUrl\)/);
    assert.match(registration,/path:\s*'\.\.\/\.\.\/'\s*\+\s*course\.curriculumRoot/);
    assert.match(registration,/course\.curriculumRoot\.startsWith\('courses\/'\+course\.id\+'\/'\)/);
   }else assert.match(config,/path:\s*['"]\.\.\/\.\.\/docs['"]/);

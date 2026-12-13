@@ -316,6 +316,10 @@ Added createCourseRendererRegistry with exact available scope, unique course/doc
 
 Added pure createCourseContextRegistry: validates exact implemented scope, explicit adapter identity and uniqueness; exposes read-only lookup/route resolution/required context without fallback. Generic Docusaurus hooks now delegate to a separate production courseComposition module, which checks its Babylon-only context against explicit renderer registrations. Existing Babylon context, evidence, progress and runtime imports are unchanged. Unit and integrated PF14 tests cover missing/foreign/duplicate/mismatched context, planned/root/directory routes, both base-relative and app-relative lesson URLs, and two scopes sharing local lesson IDs. AST guard forbids engine/generated imports in registry and direct Babylon imports in generic hook. This is synchronous context composition, not lazy chunk isolation or actual second docs plugin/browser evidence. New CI not yet verified; 84aac6e Verify pending and 1af8cfa in progress at start. Production scope and publication block unchanged.
 
+## PF14 — shared multi-course docs configuration
+
+Added buildCourseDocsConfiguration, shared by production config and PF14 fixture. Preserves Babylon as classic default docs without an explicit id; named available courses receive independent @docusaurus/plugin-content-docs tuples with scoped source, route, sidebar and edit URLs. Planned descriptors are excluded, missing/foreign/duplicate registrations and absent default course fail closed. Production still imports only the canonical Babylon descriptor and supplies the existing registry; no fixture registration, runtime dependency or release-policy change. Updated independent Documentation source contract to verify new config wiring and preserved path ownership, plus unit and integrated fixture assertions. This is configuration-level evidence, not an actual two-docs-plugin build. 1af8cfa Documentation verify succeeded, Academy verify and F10 still running; 84aac6e run cancelled, cf9e3d6 pending at start. New SHA tests and build still required; publication blocked.
+
 ## Этапы
 
 | ID | Результат | Статус |

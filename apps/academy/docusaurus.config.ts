@@ -3,12 +3,11 @@ import type { Options, ThemeConfig } from '@docusaurus/preset-classic';
 import { themes } from 'prism-react-renderer';
 import { deployment } from '../../scripts/platform/deployment.cjs';
 import course from '../../courses/babylon/course.json';
-import { courseRegistrations, buildCourseDocsOptions } from './course-registration.mjs';
+import { courseRegistrations, buildCourseDocsConfiguration } from './course-registration.mjs';
 
-const registration=courseRegistrations.find(item=>item.courseId===course.id);
-if(courseRegistrations.length!==1||!registration||registration.docsPluginId!=='default')throw Error('Missing or unsupported docs plugin registration');
-const {id:defaultDocsId,...defaultDocs}=buildCourseDocsOptions(course,registration,deployment.repositoryUrl);
-if(defaultDocsId!=='default')throw Error('Unexpected classic docs plugin identity');
+// Production still supplies only the canonical Babylon descriptor.
+// Isolated builds supply their own complete descriptor and adapter lists.
+const {defaultDocs,additionalDocsPlugins}=buildCourseDocsConfiguration([course],courseRegistrations,deployment.repositoryUrl);
 
 const config: Config = {
   title: deployment.name,
@@ -27,6 +26,7 @@ const config: Config = {
   },
   themes: ['@docusaurus/theme-mermaid'],
   plugins: [
+    ...additionalDocsPlugins,
     './plugins/curriculum-routes.cjs',
     './plugins/lesson-legacy-routes.cjs',
     './plugins/platform-entry-routes.cjs',

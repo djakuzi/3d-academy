@@ -15,7 +15,7 @@ import {generatePlatformCatalog} from './generate-platform-catalog.mjs';
 import {buildSearchIndexes} from './search-index.mjs';
 import {buildRouteManifest} from './route-manifest.mjs';
 import {buildPlatformEntryPages} from './platform-entry-pages.mjs';
-import {buildCourseDocsOptions,courseRegistrations} from '../course-registration.mjs';
+import {buildCourseDocsOptions,buildCourseDocsConfiguration,courseRegistrations} from '../course-registration.mjs';
 import {assertImplementedCourseScope} from './implemented-course-scope.mjs';
 import {releaseErrors,publicationErrors,releasePolicy} from './release-gate.mjs';
 import {createCourseContext} from '../src/curriculum/courseContextModel.ts';
@@ -67,6 +67,16 @@ test('PF14: isolated registered second course flows through shared data, routes,
  // Exercise the real entry plugin's registration path with explicit isolated adapters.
  const fixtureRegistration={courseId,docsPluginId:courseId,sidebarPath:'./sidebars/fixture.ts',overviewComponent:'@site/src/components/platform/PlatformEntryPage.tsx'};
  const registrations=[...courseRegistrations,fixtureRegistration];
+ const docsConfig=buildCourseDocsConfiguration(Array.from(directory.values()),registrations,'https://example.test/repo');
+ assert.equal(docsConfig.defaultDocs.routeBasePath,'courses/babylon/learn');
+ assert.equal(docsConfig.additionalDocsPlugins.length,1);
+ const [docsPlugin,docsOptions]=docsConfig.additionalDocsPlugins[0];
+ assert.equal(docsPlugin,'@docusaurus/plugin-content-docs');
+ assert.equal(docsOptions.id,courseId);
+ assert.equal(docsOptions.path,'../../'+b.descriptor.curriculumRoot);
+ assert.equal(docsOptions.routeBasePath,'courses/'+courseId+'/learn');
+ assert.equal(docsOptions.sidebarPath,fixtureRegistration.sidebarPath);
+ assert.throws(()=>buildCourseDocsConfiguration(Array.from(directory.values()),courseRegistrations,'https://example.test/repo'),/Missing course renderer registration/);
  const entryRoutes=[],entryData=new Map();
  const entryActions={createData:async(name,value)=>{assert.ok(!entryData.has(name));entryData.set(name,JSON.parse(value));return name;},addRoute:route=>entryRoutes.push(route)};
  const register=platformEntryRoutes.registerPlatformEntryRoutes;

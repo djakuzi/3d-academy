@@ -36,3 +36,25 @@ export function createCourseRendererRegistry(registrations,availableCourseIds){
  for(const id of ids)if(!registry.has(id))throw Error('Missing course renderer registration: '+id);
  return registry;
 }
+
+// Build classic/default docs and independent named plugins from the same
+// validated registry. Only available descriptors receive a docs plugin.
+export function buildCourseDocsConfiguration(descriptors,registrations,repositoryUrl){
+ const byId=new Map();
+ for(const course of descriptors){
+  if(byId.has(course.id))throw Error('Duplicate docs course descriptor: '+course.id);
+  if(course.status!=='available'&&course.status!=='planned')throw Error('Invalid docs course status: '+course.id);
+  byId.set(course.id,course);
+ }
+ const available=descriptors.filter(course=>course.status==='available');
+ const registry=createCourseRendererRegistry(registrations,available.map(course=>course.id));
+ const classic=registry.get('babylon');
+ if(!classic||classic.docsPluginId!=='default')throw Error('Missing classic docs registration');
+ const {id:defaultDocsId,...defaultDocs}=buildCourseDocsOptions(byId.get('babylon'),classic,repositoryUrl);
+ if(defaultDocsId!=='default')throw Error('Unexpected classic docs plugin identity');
+ const additionalDocsPlugins=available.filter(course=>course.id!=='babylon').map(course=>[
+  '@docusaurus/plugin-content-docs',
+  buildCourseDocsOptions(course,registry.get(course.id),repositoryUrl),
+ ]);
+ return {defaultDocs,additionalDocsPlugins};
+}
