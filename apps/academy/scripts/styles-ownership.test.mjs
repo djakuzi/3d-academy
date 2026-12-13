@@ -82,3 +82,29 @@ test('course progress owns a shared local stylesheet for loading, unavailable an
  assert.doesNotMatch(css,/@font-face\s*\{|--academy-[a-z0-9-]+\s*:|:global\(/);
  for(const name of order)assert.doesNotMatch(read(name),/\.academy-course-(?:progress|count|next)\b/,name+' duplicates progress styles');
 });
+
+test('directory cards own layout and local interactions without importing course runtime',()=>{
+ const base=new URL('../src/components/platform/',import.meta.url);
+ const component=readFileSync(new URL('CourseDirectoryCards.tsx',base),'utf8');
+ const css=readFileSync(new URL('CourseDirectoryCards.module.css',base),'utf8');
+ assert.ok(component.includes("import styles from './CourseDirectoryCards.module.css';"));
+ for(const [marker,local] of [['academy-course-directory','directory'],['academy-course-card-intro','intro'],['academy-course-meta','meta'],['academy-course-overview-link','overviewLink']])
+  assert.ok(component.includes(marker+' ${styles.'+local+'}'));
+ for(const marker of ['article:only-child','article:focus-within',':global(.button):focus-visible','forced-colors:active','max-width:560px','min-width:761px'])assert.ok(css.includes(marker),marker);
+ assert.doesNotMatch(css,/@font-face\s*\{|--academy-[a-z0-9-]+\s*:/);
+ assert.ok([...css.matchAll(/:global\(([^)]+)\)/g)].every(m=>m[1]==='.button'));
+ for(const name of order)assert.doesNotMatch(read(name),/\.academy-course-(?:directory|card-intro|meta|overview-link)\b/,name+' duplicates directory styles');
+});
+test('native install dialog owns its presentation and navbar installation remains independent',()=>{
+ const base=new URL('../src/theme/Root/',import.meta.url);
+ const component=readFileSync(new URL('index.tsx',base),'utf8');
+ const css=readFileSync(new URL('InstallOffer.module.css',base),'utf8');
+ assert.ok(component.includes("import installStyles from './InstallOffer.module.css';"));
+ for(const [marker,local] of [['academy-install-dialog','dialog'],['academy-install-panel','panel'],['academy-install-close','close']])
+  assert.ok(component.includes(marker+' ${installStyles.'+local+'}'));
+ for(const marker of ['.dialog::backdrop','.dialog[open]','max-width: 760px','prefers-reduced-motion:reduce','safe-area-inset-bottom'])assert.ok(css.includes(marker),marker);
+ assert.doesNotMatch(css,/@font-face\s*\{|--academy-[a-z0-9-]+\s*:/);
+ assert.ok([...css.matchAll(/:global\(([^)]+)\)/g)].every(m=>m[1]==='.button'));
+ for(const name of order)assert.doesNotMatch(read(name),/\.academy-install-(?:dialog|panel|close)\b/,name+' duplicates dialog styles');
+ assert.match(read('installation.css'),/\.academy-install-nav/);
+});

@@ -1,5 +1,6 @@
 import {createContext, useContext, useEffect, useRef, useState, type ReactNode} from 'react';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import installStyles from './InstallOffer.module.css';
 
 type InstallPrompt = Event & {prompt(): Promise<void>; userChoice: Promise<{outcome:string}>};
 type OfflineStatus = {ready:boolean; bytes:number; files:number; version:string; updateProtocol?:number};
@@ -29,11 +30,11 @@ function InstallOffer(){
     return ()=>{if(node.open)node.close();};
   },[open]);
   if(!pwa)return null;
-  return <dialog ref={dialog} className="academy-install-dialog" aria-labelledby="academy-install-title"
+  return <dialog ref={dialog} className={`academy-install-dialog ${installStyles.dialog}`} aria-labelledby="academy-install-title"
     onCancel={event=>{event.preventDefault();pwa.dismissInstallOffer();}}
     onClick={event=>{if(event.target===event.currentTarget)pwa.dismissInstallOffer();}}>
-    <div className="academy-install-panel">
-      <button type="button" className="academy-install-close" aria-label="Закрыть" onClick={pwa.dismissInstallOffer}>×</button>
+    <div className={`academy-install-panel ${installStyles.panel}`}>
+      <button type="button" className={`academy-install-close ${installStyles.close}`} aria-label="Закрыть" onClick={pwa.dismissInstallOffer}>×</button>
       <h2 id="academy-install-title">Установить {title}</h2>
       <p>Открывайте Академию как отдельное приложение прямо с рабочего экрана.</p>
       {pwa.installMethod==='ios'&&<p>В Safari нажмите «Поделиться», затем «На экран Домой» и «Добавить».</p>}

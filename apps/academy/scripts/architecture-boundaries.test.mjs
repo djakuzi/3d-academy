@@ -156,7 +156,8 @@ test('course directory progress is owned by the progress feature and stays lazy'
  assert.equal(localTarget(card,'./CourseCardProgress.module.css',dir),resolve(feature,'CourseCardProgress.module.css'));
  assert.equal(localTarget(status,'./CourseCardProgress.module.css',dir),resolve(feature,'CourseCardProgress.module.css'));
  const directory=resolve(dir,'components/platform/CourseDirectoryCards.tsx');
- assert.deepEqual(inspect(readFileSync(directory,'utf8'),directory).edges,['@docusaurus/Link','../../features/progress/CourseProgressSlot']);
+ assert.deepEqual(inspect(readFileSync(directory,'utf8'),directory).edges,['@docusaurus/Link','../../features/progress/CourseProgressSlot','./CourseDirectoryCards.module.css']);
+ assert.equal(localTarget(directory,'./CourseDirectoryCards.module.css',dir),resolve(dir,'components/platform/CourseDirectoryCards.module.css'));
  for(const file of [card,slot,status]){
   assert.equal(existsSync(resolve(dir,'components/platform',file.split(sep).at(-1))),false);
  }

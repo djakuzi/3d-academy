@@ -1,31 +1,3 @@
-/* Installation offer: one native dialog, responsive presentation. */
-.academy-install-dialog {
-  box-sizing:border-box; position:fixed; inset:0; margin:auto;
-  width:min(28rem, calc(100% - 2rem)); max-width:100%;
-  max-height:calc(100% - 2rem); padding:0; overflow:auto;
-  color:var(--academy-text); background:var(--academy-surface);
-  border:1px solid var(--academy-border); border-radius:var(--academy-radius-panel);
-  font-family:var(--ifm-font-family-base);
-  box-shadow:0 16px 48px rgb(0 0 0 / .24);
-}
-.academy-install-dialog::backdrop { background:rgb(0 0 0 / .55); }
-.academy-install-panel { position:relative; display:grid; gap:.85rem; padding:1.5rem; }
-.academy-install-panel h2 { margin:0; padding-inline-end:2.5rem; font-size:1.3rem; line-height:1.3; }
-.academy-install-panel p { margin:0; color:var(--academy-muted); }
-.academy-install-panel .button { min-height:var(--academy-touch-target); white-space:normal; }
-.academy-install-close { position:absolute; inset-block-start:.65rem; inset-inline-end:.65rem; width:var(--academy-touch-target); height:var(--academy-touch-target); border:0; border-radius:var(--academy-radius-control); background:transparent; color:var(--academy-text); font:inherit; font-size:1.5rem; cursor:pointer; }
-.academy-install-close:hover { background:var(--academy-accent-subtle); }
-.academy-install-panel button:focus-visible { outline:2px solid var(--academy-accent); outline-offset:-2px; }
-.academy-install-dialog[open] { animation:academy-install-enter .18s ease-out; }
-@keyframes academy-install-enter { from { opacity:0; transform:translateY(.5rem); } to { opacity:1; transform:translateY(0); } }
-@media(max-width: 760px) {
-  .academy-install-dialog { inset:auto 0 0; margin:0; width:100%; max-height:calc(100% - 1rem); border-radius:var(--academy-radius-panel) var(--academy-radius-panel) 0 0; border-bottom:0; }
-  .academy-install-panel { padding:1.5rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px)); }
-  .academy-install-dialog[open] { animation-name:academy-install-sheet-enter; }
-  @keyframes academy-install-sheet-enter { from { transform:translateY(100%); } to { transform:translateY(0); } }
-}
-@media(prefers-reduced-motion:reduce) { .academy-install-dialog[open] { animation:none; } }
-
 /* Persistent install action uses the existing navigation and theme tokens. */
 .academy-install-nav {
   display:inline-flex; align-items:center; justify-content:center; gap:.4rem;

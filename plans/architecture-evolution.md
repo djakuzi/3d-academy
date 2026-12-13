@@ -173,3 +173,7 @@ Exact integrated SHA 5ea17ea4b3735ff5297e3a718e4cdc5c1faf557d: Documentation / V
 ## A05 — navigation and progress feature CSS Modules (prepared)
 
 Move lesson navigation layout and course progress card styles to colocated CSS Modules with unchanged declarations and retained DOM selectors. Keep global interaction contracts and directory-owned layout/focus rules. Both SSR/loading status and lazily loaded progress share the same local stylesheet; no eager curriculum/runtime import. Preserve responsive thresholds, status attributes and selector specificity. Extend exact module ownership tests and global duplication guards; full exact-SHA CI/browser acceptance required.
+
+## A05 — directory and native install dialog style ownership (prepared)
+
+Colocate directory card layout, responsive rules and card focus/hover behavior in CourseDirectoryCards.module.css; preserve the existing public DOM markers, rule specificity and global button descendant contract via a local root with :global(.button). Preserve separate platform switcher and facts styles. Colocate native install dialog/backdrop/mobile sheet and motion rules with the existing Root entry; keep the persistent navbar installation styles in installation.css. No component state, service worker, course loading or URL changes. Extend source ownership tests; full browser regression still required.
