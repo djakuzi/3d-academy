@@ -7,7 +7,7 @@ import type { CatalogPresentation } from '../../core/catalogPresentation';
 import { matchesLesson, readCourseSearchIndex } from '../../../../../packages/learning-core/search.mjs';
 import type { AcademyCatalog, LevelCatalog as LevelData } from '../../../../../packages/learning-core/core.mjs';
 import { labels, type Progress } from '../../core/progress';
-import { levelLearningResume } from '../../curriculum/learningResume';
+import { levelLearningResume } from '../../core/learningResume';
 import { summarizeProgress } from '../../core/sidebarProgress';
 import { matchesProgressFilter, moduleIsOpen } from '../../core/catalogDisplay';
 

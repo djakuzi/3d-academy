@@ -1,6 +1,8 @@
-import { isApplied, type Progress } from '../core/progress.ts';
-import type { Lesson, LevelCatalog } from '../../../../packages/learning-core/core.mjs';
-import type { CourseContext } from './courseContextModel.ts';
+import { isApplied, type Progress } from './progress.ts';
+import type { AcademyCatalog, Lesson, LevelCatalog } from '../../../../packages/learning-core/core.mjs';
+import type { LessonRoutes } from '../../../../packages/learning-core/navigation.mjs';
+
+type ResumeCourse = { id: string; catalog: Pick<AcademyCatalog,'levels'>; routes: Pick<LessonRoutes,'lesson'> };
 
 type ReadyLesson = { id: string };
 export function learningResume<T extends ReadyLesson>(ready: readonly T[], progress: Progress) {
@@ -15,7 +17,7 @@ export function levelLearningResume(level: LevelCatalog, progress: Progress) {
 // A platform summary must carry the identity of the snapshot it consumes.
 // Local lesson IDs have no meaning outside that course.
 export type ScopedProgress = {courseId:string;progress:Progress};
-export function courseLearningResume(course: Pick<CourseContext,'id'|'catalog'|'routes'>, snapshot: ScopedProgress) {
+export function courseLearningResume(course: ResumeCourse, snapshot: ScopedProgress) {
   if(snapshot.courseId!==course.id)throw Error('Mismatched resume course: '+snapshot.courseId);
   // Map iterators are not arrays; avoid the loose client spread transform.
   const levels=new Map(Array.from(course.catalog.levels.values()).map(level=>[level.id,levelLearningResume(level,snapshot.progress)]));

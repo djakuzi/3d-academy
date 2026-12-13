@@ -23,7 +23,7 @@ import {createCourseContextRegistry} from '../src/curriculum/courseContextRegist
 import {courseNavigation} from '../src/curriculum/courseNavModel.ts';
 import {createCourseSidebar} from '../src/curriculum/createCourseSidebar.ts';
 import {createProgressStore} from '../src/platform/progressStore.ts';
-import {courseLearningResume} from '../src/curriculum/learningResume.ts';
+import {courseLearningResume} from '../src/core/learningResume.ts';
 import {LEGACY_STORAGE_KEY,progressStorageKey} from '../src/core/progress.ts';
 import curriculumRoutes from '../plugins/curriculum-routes.cjs';
 import platformEntryRoutes from '../plugins/platform-entry-routes.cjs';

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { learningResume,courseLearningResume,levelLearningResume } from '../src/curriculum/learningResume.ts';
+import { learningResume,courseLearningResume,levelLearningResume } from '../src/core/learningResume.ts';
 import { createCatalog } from '../../../packages/learning-core/core.mjs';
 import { loadRegisteredCourse } from '../../../courses/load.mjs';
 import { createCourseRoutes } from '../src/curriculum/courseRoutes.ts';

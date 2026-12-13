@@ -17,21 +17,22 @@ const hostNames=new Set(['window','document','navigator','localStorage','session
 function inspect(source,filename,pure=false){
  const ast=ts.createSourceFile(filename,source,ts.ScriptTarget.Latest,true);
  assert.equal(ast.parseDiagnostics.length,0,filename+' parse error');
- const edges=[],host=[];
- const add=node=>{
+ const edges=[],typeOnly=[],host=[];
+ const add=(node,isTypeOnly=false)=>{
   assert.ok(node&&ts.isStringLiteralLike(node),filename+' nonliteral module specifier');
-  edges.push(node.text);
+  edges.push(node.text);typeOnly.push(isTypeOnly);
  };
  function visit(n){
-  if(ts.isImportDeclaration(n)||ts.isExportDeclaration(n)){if(n.moduleSpecifier)add(n.moduleSpecifier);}
-  else if(ts.isImportEqualsDeclaration(n)&&ts.isExternalModuleReference(n.moduleReference))add(n.moduleReference.expression);
-  else if(ts.isImportTypeNode(n)){assert.ok(ts.isLiteralTypeNode(n.argument),filename+' nonliteral import type');add(n.argument.literal);}
+  if(ts.isImportDeclaration(n))add(n.moduleSpecifier,!!n.importClause?.isTypeOnly);
+  else if(ts.isExportDeclaration(n)&&n.moduleSpecifier)add(n.moduleSpecifier,n.isTypeOnly);
+  else if(ts.isImportEqualsDeclaration(n)&&ts.isExternalModuleReference(n.moduleReference))add(n.moduleReference.expression,n.isTypeOnly);
+  else if(ts.isImportTypeNode(n)){assert.ok(ts.isLiteralTypeNode(n.argument),filename+' nonliteral import type');add(n.argument.literal,true);}
   else if(ts.isCallExpression(n)&&(n.expression.kind===ts.SyntaxKind.ImportKeyword||(ts.isIdentifier(n.expression)&&n.expression.text==='require')))add(n.arguments[0]);
   if(pure&&ts.isIdentifier(n)&&hostNames.has(n.text))host.push(n.text);
   ts.forEachChild(n,visit);
  }
  visit(ast);
- return {edges,host};
+ return {edges,typeOnly,host};
 }
 function localTarget(file,specifier,boundary){
  assert.ok(specifier.startsWith('./')||specifier.startsWith('../'),file+' nonlocal dependency '+specifier);
@@ -43,13 +44,22 @@ function localTarget(file,specifier,boundary){
  assert.ok(inside(realpathSync(boundary),real),file+' dependency escapes boundary: '+specifier);
  return real;
 }
-function graphCheck(files,boundary,{pure=false,external=[]}={}){
+const coreSharedTypes=['packages/learning-core/core.mjs','packages/learning-core/navigation.mjs'].map(path=>resolve(root,path));
+function sharedTypeImport(file,name,isTypeOnly,allowed){
+ const candidate=resolve(dirname(file),name);
+ if(!allowed.includes(candidate))return false;
+ assert.ok(isTypeOnly,file+' runtime import through shared type contract: '+name);
+ assert.equal(localTarget(file,name,root),realpathSync(candidate));
+ return true;
+}
+function graphCheck(files,boundary,{pure=false,external=[],sharedTypes=[]}={}){
  const edges=new Map();
  for(const file of files){
-  const {edges:imports,host}=inspect(readFileSync(file,'utf8'),file,pure);
+  const {edges:imports,typeOnly,host}=inspect(readFileSync(file,'utf8'),file,pure);
   assert.deepEqual(host,[],file+' host identifier in pure model');
   const links=[];
-  for(const name of imports){
+  for(const [index,name] of imports.entries()){
+   if(sharedTypeImport(file,name,typeOnly[index],sharedTypes))continue;
    if(external.some(pkg=>name===pkg||name.startsWith(pkg+'/')))continue;
    const target=localTarget(file,name,boundary);
    if(/\.(?:[cm]?[jt]s|[jt]sx)$/.test(target)){
@@ -81,10 +91,32 @@ test('curriculum pure core and node loader remain separate',()=>{
 test('Academy core contains only pure, acyclic platform models',()=>{
  const dir=resolve(root,'apps/academy/src/core'),files=sources(dir);
  assert.ok(files.length>0);
- graphCheck(files,dir,{pure:true});
- for(const name of ['catalogPresentation.ts','courseRouteScope.ts','progress.ts','sidebarProgress.ts','catalogDisplay.ts']){
+ graphCheck(files,dir,{pure:true,sharedTypes:coreSharedTypes});
+ for(const name of ['catalogPresentation.ts','courseRouteScope.ts','progress.ts','sidebarProgress.ts','catalogDisplay.ts','learningResume.ts']){
   assert.ok(existsSync(resolve(dir,name)),name);
   assert.equal(existsSync(resolve(root,'apps/academy/src/curriculum',name)),false,name+' duplicate implementation');
+ }
+});
+test('core shared type exceptions cannot introduce runtime or private imports',()=>{
+ const file=resolve(root,'apps/academy/src/core/learningResume.ts');
+ const name='../../../../packages/learning-core/core.mjs';
+ const check=source=>{
+  const {edges,typeOnly}=inspect(source,file);
+  for(const [index,edge] of edges.entries()){
+   assert.ok(sharedTypeImport(file,edge,typeOnly[index],coreSharedTypes),'unapproved shared type import');
+  }
+ };
+ check(`import type { Lesson } from '${name}'; export type { Lesson } from '${name}'; type L=import('${name}').Lesson;`);
+ for(const source of [
+  `import { createCatalog } from '${name}'`,
+  `import { type Lesson, createCatalog } from '${name}'`,
+  `import '${name}'`,
+  `export * from '${name}'`,
+  `import('${name}')`,
+  `require('${name}')`,
+ ])assert.throws(()=>check(source),/runtime import/);
+ for(const privatePath of ['../../../../packages/learning-core/load.mjs','../../../../packages/learning-core/internal.mjs','../curriculum/courseContextModel.ts','react']){
+  assert.throws(()=>check(`import type { X } from '${privatePath}'`),/unapproved shared type import/);
  }
 });
 test('progress hook delegates browser access to the platform adapter',()=>{
