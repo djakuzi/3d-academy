@@ -83,6 +83,14 @@ jobs:
           node scripts/release-gate.mjs --content-only
       - name: Install locked dependencies
         run: npm ci
+      - name: Capture tracked architecture dependency inventory
+        run: node scripts/architecture-inventory.mjs "$RUNNER_TEMP/architecture-inventory.json"
+      - name: Save architecture dependency inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: architecture-inventory
+          path: ${{ runner.temp }}/architecture-inventory.json
+          if-no-files-found: error
       - name: Verify
         env:
           RELEASE_GRAPH_DIR: ${{ runner.temp }}/academy-release-evidence
