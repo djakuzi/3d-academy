@@ -87,6 +87,16 @@ test('Academy core contains only pure, acyclic platform models',()=>{
   assert.equal(existsSync(resolve(root,'apps/academy/src/curriculum',name)),false,name+' duplicate implementation');
  }
 });
+test('progress hook delegates browser access to the platform adapter',()=>{
+ const hook=resolve(root,'apps/academy/src/curriculum/useProgress.ts');
+ const {edges,host}=inspect(readFileSync(hook,'utf8'),hook,true);
+ assert.deepEqual(host,[]);
+ assert.ok(edges.includes('../platform/progressBrowser'));
+ assert.ok(edges.includes('../platform/progressStore'));
+ assert.equal(existsSync(resolve(root,'apps/academy/src/curriculum/progressStore.ts')),false);
+ const browser=resolve(root,'apps/academy/src/platform/progressBrowser.ts');
+ assert.deepEqual(inspect(readFileSync(browser,'utf8'),browser).edges,['./progressStore.ts']);
+});
 test('catalog and version views do not import course data or single-course state',()=>{
  const dir=resolve(root,'apps/academy/src/components/education');
  for(const name of ['LevelCatalogView.tsx','LearningVersionView.tsx']){

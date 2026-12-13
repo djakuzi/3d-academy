@@ -25,7 +25,7 @@ test('existing user storage keys remain distinct and retain ownership',()=>{
 // New browser storage access requires an explicit ownership decision.
 test('canonical browser storage access has an inventoried owner',()=>{
  const owners=new Set([
-  'apps/academy/src/curriculum/useProgress.ts',
+  'apps/academy/src/platform/progressBrowser.ts',
   'apps/academy/src/theme/Root/index.tsx',
   'courses/babylon/runtime/demonstrations/final-project/ProjectRubric.tsx',
  ]);
