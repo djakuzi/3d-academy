@@ -1,7 +1,7 @@
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import { useCourseContext } from '../../curriculum/useCourseContext';
-import { useProgress } from '../../curriculum/useProgress';
+import { useProgress } from '../../features/progress/useProgress';
 import { courseLearningResume } from '../../core/learningResume';
 import OutpostPreview from '../../generated/babylon-runtime/illustrations/OutpostPreview';
 import WorldSpacePreview from '../../generated/babylon-runtime/illustrations/WorldSpacePreview';

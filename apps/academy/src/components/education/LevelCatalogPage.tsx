@@ -1,5 +1,5 @@
 import { useCourseContext } from '../../curriculum/useCourseContext';
-import { useProgress } from '../../curriculum/useProgress';
+import { useProgress } from '../../features/progress/useProgress';
 import LearningVersion from './LearningVersion';
 import { LevelCatalogView } from './LevelCatalogView';
 

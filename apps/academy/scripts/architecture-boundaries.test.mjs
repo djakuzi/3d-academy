@@ -120,11 +120,16 @@ test('core shared type exceptions cannot introduce runtime or private imports',(
  }
 });
 test('progress hook delegates browser access to the platform adapter',()=>{
- const hook=resolve(root,'apps/academy/src/curriculum/useProgress.ts');
+ const dir=resolve(root,'apps/academy/src/features/progress');
+ const hook=resolve(dir,'useCourseProgress.ts');
  const {edges,host}=inspect(readFileSync(hook,'utf8'),hook,true);
  assert.deepEqual(host,[]);
- assert.ok(edges.includes('../platform/progressBrowser'));
- assert.ok(edges.includes('../platform/progressStore'));
+ assert.deepEqual(edges,['react','../../core/progress','../../platform/progressStore','../../platform/progressBrowser']);
+ const routeHook=resolve(dir,'useProgress.ts');
+ const route=inspect(readFileSync(routeHook,'utf8'),routeHook,true);
+ assert.deepEqual(route.host,[]);
+ assert.deepEqual(route.edges,['../../curriculum/useCourseContext','./useCourseProgress']);
+ assert.equal(existsSync(resolve(root,'apps/academy/src/curriculum/useProgress.ts')),false);
  assert.equal(existsSync(resolve(root,'apps/academy/src/curriculum/progressStore.ts')),false);
  const browser=resolve(root,'apps/academy/src/platform/progressBrowser.ts');
  assert.deepEqual(inspect(readFileSync(browser,'utf8'),browser).edges,['./progressStore.ts']);
@@ -133,7 +138,7 @@ test('catalog and version views do not import course data or single-course state
  const dir=resolve(root,'apps/academy/src/components/education');
  for(const name of ['LevelCatalogView.tsx','LearningVersionView.tsx']){
   const file=resolve(dir,name),source=readFileSync(file,'utf8'),{edges}=inspect(source,file);
-  assert.ok(edges.every(edge=>!/(?:courses\/|curriculum\/(?:catalog$|useProgress)|LearningVersion$|generated)/.test(edge)),name+' course-specific dependency');
+  assert.ok(edges.every(edge=>!/(?:courses\/|curriculum\/catalog$|features\/progress\/use(?:Course)?Progress|LearningVersion$|generated)/.test(edge)),name+' course-specific dependency');
   assert.doesNotMatch(source,/Babylon|Lunar Outpost|Vector3|data-babylon-version/);
  }
 });

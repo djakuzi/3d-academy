@@ -1,22 +1,16 @@
 import { useEffect, useState } from 'react';
-import { useCourseContext } from './useCourseContext';
-import type { CourseContext } from './courseContextModel';
-import { type Milestone } from '../core/progress';
-import { createProgressStore,type ProgressSnapshot } from '../platform/progressStore';
-import { getProgressStorage, subscribeProgress, publishProgressChange } from '../platform/progressBrowser';
+import { type Milestone } from '../../core/progress';
+import { createProgressStore,type ProgressSnapshot } from '../../platform/progressStore';
+import { getProgressStorage, subscribeProgress, publishProgressChange } from '../../platform/progressBrowser';
 
 const stores=new Map<string,ReturnType<typeof createProgressStore>>();
 const empty:ProgressSnapshot={progress:{},storageAvailable:true};
 type ScopedSnapshot={courseId:string;snapshot:ProgressSnapshot;loaded:boolean};
 
-export function useProgress(expectedCourseId?:string){
-  const course=useCourseContext(expectedCourseId);
-  return useCourseProgress(course);
-}
+// Explicit course scope is independent of route selection and course composition.
+type ProgressCourse = {id:string;catalog:{readyIds:ReadonlySet<string>}};
 
-// Explicit context also supports future platform-level course cards without
-// resolving a course from the current page URL.
-export function useCourseProgress(course: CourseContext){
+export function useCourseProgress(course: ProgressCourse){
   const courseId=course.id;
   const readyIds=course.catalog.readyIds;
   let store=stores.get(courseId);
