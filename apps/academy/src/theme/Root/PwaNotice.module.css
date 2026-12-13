@@ -1,0 +1,2 @@
+.notice :global(.button) { min-height:var(--academy-touch-target); max-width:100%; white-space:normal; }
+.notice { padding:.65rem 1rem; text-align:center; background:var(--academy-accent-subtle); border-bottom:1px solid var(--academy-border); color:var(--academy-text); overflow-wrap:anywhere; }

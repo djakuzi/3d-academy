@@ -16,7 +16,6 @@ const order=[
  "home.css",
  "roadmap.css",
  "interactions.css",
- "pwa-panel.css",
  "learning-refinements.css",
  "installation.css"
 ];
@@ -107,4 +106,26 @@ test('native install dialog owns its presentation and navbar installation remain
  assert.ok([...css.matchAll(/:global\(([^)]+)\)/g)].every(m=>m[1]==='.button'));
  for(const name of order)assert.doesNotMatch(read(name),/\.academy-install-(?:dialog|panel|close)\b/,name+' duplicates dialog styles');
  assert.match(read('installation.css'),/\.academy-install-nav/);
+});
+
+test('installation and offline download panel owns its local styles independently of the global PWA notice',()=>{
+ const base=new URL('../src/components/education/',import.meta.url);
+ const component=readFileSync(new URL('InstallApplication.tsx',base),'utf8');
+ const css=readFileSync(new URL('InstallApplication.module.css',base),'utf8');
+ assert.ok(component.includes("import styles from './InstallApplication.module.css';"));
+ for(const [marker,local] of [['academy-pwa-panel','panel'],['academy-pwa-instructions','instructions'],['academy-pwa-methods','methods'],['academy-pwa-download','download']])
+  assert.ok(component.includes(marker+' ${styles.'+local+'}'));
+ for(const marker of ['.panel :global(.button)','.download progress','max-width:760px','min-height:var(--academy-touch-target)','.instructions summary'])assert.ok(css.includes(marker),marker);
+ assert.doesNotMatch(css,/@font-face\s*\{|--academy-[a-z0-9-]+\s*:|\.academy-pwa-notice/);
+ assert.ok([...css.matchAll(/:global\(([^)]+)\)/g)].every(m=>m[1]==='.button'));
+ const root=new URL('../src/theme/Root/',import.meta.url);
+ const notice=readFileSync(new URL('PwaNotice.module.css',root),'utf8');
+ const entry=readFileSync(new URL('index.tsx',root),'utf8');
+ assert.ok(entry.includes("import noticeStyles from './PwaNotice.module.css';"));
+ assert.ok(entry.includes('academy-pwa-notice ${noticeStyles.notice}'));
+ assert.match(notice,/\.notice :global\(\.button\)/);
+ assert.match(notice,/\.notice \{/);
+ assert.doesNotMatch(notice,/@font-face\s*\{|--academy-[a-z0-9-]+\s*:/);
+ assert.ok([...notice.matchAll(/:global\(([^)]+)\)/g)].every(m=>m[1]==='.button'));
+ for(const name of order)assert.doesNotMatch(read(name),/\.academy-pwa-(?:panel|download|instructions|methods|notice)\b/,name+' duplicates PWA presentation');
 });

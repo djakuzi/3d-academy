@@ -1,6 +1,7 @@
 import {createContext, useContext, useEffect, useRef, useState, type ReactNode} from 'react';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import installStyles from './InstallOffer.module.css';
+import noticeStyles from './PwaNotice.module.css';
 
 type InstallPrompt = Event & {prompt(): Promise<void>; userChoice: Promise<{outcome:string}>};
 type OfflineStatus = {ready:boolean; bytes:number; files:number; version:string; updateProtocol?:number};
@@ -182,7 +183,7 @@ export default function Root({children}:{children:ReactNode}){
     })){setBusy(false);setProgress('');}
   };
   return <PwaContext.Provider value={{installed,online,installMethod,installOfferOpen:installOfferOpen&&!!installMethod,openInstallOffer:()=>{offerShown.current=true;setInstallOfferOpen(true);},dismissInstallOffer,canInstall:!!prompt,supported,status,busy:busy||updating,progress,downloaded,error,install,download:()=>action('DOWNLOAD'),remove:()=>action('REMOVE')}}>
-    {(!online||waiting)&&<aside className="academy-pwa-notice" aria-label="Состояние приложения">
+    {(!online||waiting)&&<aside className={`academy-pwa-notice ${noticeStyles.notice}`} aria-label="Состояние приложения">
       {!online&&<span role="status">Нет соединения. {status?.ready?'Сохранённая версия Академии доступна.':'Доступны только уже открытые материалы в этом окне.'}</span>}
       {waiting&&<div><span>Доступна новая версия. После обновления офлайн-пакет нужно загрузить заново.</span> <button type="button" className="button button--primary button--sm" disabled={busy||updating||!online||!status} onClick={requestUpdate}>{updating?'Обновление…':'Обновить приложение'}</button>{updateError&&<p role="alert">{updateError}</p>}</div>}
     </aside>}

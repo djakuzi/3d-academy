@@ -177,3 +177,7 @@ Move lesson navigation layout and course progress card styles to colocated CSS M
 ## A05 — directory and native install dialog style ownership (prepared)
 
 Colocate directory card layout, responsive rules and card focus/hover behavior in CourseDirectoryCards.module.css; preserve the existing public DOM markers, rule specificity and global button descendant contract via a local root with :global(.button). Preserve separate platform switcher and facts styles. Colocate native install dialog/backdrop/mobile sheet and motion rules with the existing Root entry; keep the persistent navbar installation styles in installation.css. No component state, service worker, course loading or URL changes. Extend source ownership tests; full browser regression still required.
+
+## A05 — offline installation panel and notice ownership (prepared)
+
+Move the installation/download panel and its progress indicator into InstallApplication.module.css, including the formerly mixed learning-refinements rule. Root owns PwaNotice.module.css independently. Split the identical button rule between the two local roots; retain DOM compatibility classes, touch targets, responsive declarations and scope the shared framework button selector. Remove the empty global PWA stylesheet and its ordered import. No changes to state, service worker protocol, content or dependencies. Extend ownership regression checks; exact-SHA browser/CI acceptance remains required.

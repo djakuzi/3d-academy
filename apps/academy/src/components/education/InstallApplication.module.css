@@ -1,0 +1,15 @@
+/* Installable Academy: normal document flow, no floating overlays. */
+.panel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--academy-space-6); margin-top:var(--academy-space-8); padding:clamp(1rem,3vw,2rem); background:var(--academy-surface); border:1px solid var(--academy-border); border-radius:var(--academy-radius-feature); }
+.panel > div { min-width:0; overflow-wrap:anywhere; }
+.panel h2 { font-size:1.55rem; }
+.panel h3 { font-size:1.15rem; }
+.download { border-inline-start:1px solid var(--academy-border); padding-inline-start:var(--academy-space-6); }
+.panel :global(.button) { min-height:var(--academy-touch-target); max-width:100%; white-space:normal; }
+.panel summary { cursor:pointer; color:var(--academy-accent); min-height:var(--academy-touch-target); }
+.instructions summary { padding-block:var(--academy-space-2); }
+.methods { display:grid; gap:var(--academy-space-2); margin:0; }
+.methods > div { min-width:0; padding:var(--academy-space-3); border:1px solid var(--academy-border); border-radius:var(--academy-radius-control); background:var(--academy-canvas); }
+.methods dt { font-weight:600; color:var(--academy-text); margin:0 0 var(--academy-space-1); }
+.methods dd { margin:0; color:var(--academy-text); overflow-wrap:anywhere; }
+@media(max-width:760px){.panel{grid-template-columns:1fr;}.download{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--academy-border);padding-top:var(--academy-space-4);}}
+.download progress { display:block; width:100%; height:.55rem; margin:.65rem 0; accent-color:var(--academy-accent); }
