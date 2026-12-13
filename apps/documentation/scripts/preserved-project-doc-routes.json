@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "baselineCommit": "ffa621642a8db1a417097319e02f54536f383e0e",
+  "routes": [
+    "docs/",
+    "docs/apps/documentation/",
+    "docs/apps/documentation/laboratories/",
+    "docs/apps/documentation/navigation/",
+    "docs/apps/documentation/progress/",
+    "docs/apps/documentation/rules/generated-sources/",
+    "docs/apps/documentation/runtime/",
+    "docs/apps/documentation/setup/",
+    "docs/apps/documentation/verification/",
+    "docs/apps/technical-documentation/",
+    "docs/examples/",
+    "docs/project/agents/",
+    "docs/project/agents/setup/",
+    "docs/project/architecture/",
+    "docs/project/code/",
+    "docs/project/code/rules/css-and-interaction/",
+    "docs/project/code/rules/dependencies/",
+    "docs/project/code/rules/typescript/",
+    "docs/project/code/rules/verification/",
+    "docs/project/content/lesson-standard/",
+    "docs/project/curriculum/",
+    "docs/project/curriculum/advanced-roadmap/",
+    "docs/project/workflow/",
+    "docs/project/workflow/release-history/",
+    "docs/project/workflow/rules/documentation/",
+    "docs/project/workflow/rules/git-and-release/"
+  ]
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,writeFileSync,mkdirSync,rmSync} from 'node:fs';
+import {mkdtempSync,writeFileSync,mkdirSync,rmSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -61,4 +61,14 @@ test('application navigation has explicit independent Academy and Documentation 
  ]);
  assert.equal(documentation.type,'doc');
  assert.equal(documentation.id,'apps/technical-documentation/index');
+});
+
+test('all established technical document URLs survive source reorganizations',()=>{
+ const baseline=JSON.parse(readFileSync(new URL('./preserved-project-doc-routes.json',import.meta.url),'utf8'));
+ assert.equal(baseline.schemaVersion,1);
+ assert.match(baseline.baselineCommit,/^[a-f0-9]{40}$/);
+ assert.ok(baseline.routes.length>0);
+ assert.equal(new Set(baseline.routes).size,baseline.routes.length);
+ const current=new Set(listProjectDocs().map(route=>route.url));
+ for(const route of baseline.routes)assert.ok(current.has(route),'Removed established technical URL: '+route);
 });

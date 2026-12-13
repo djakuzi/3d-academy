@@ -28,7 +28,7 @@
 
 | ID | Работа | Приёмка | Статус |
 | --- | --- | --- | --- |
-| E01 | Инвентаризация документов, агентов, навыков, ссылок и контрактов | Базовый снимок, владельцы, потребители, список несоответствий; без изменений уроков | В работе |
+| E01 | Инвентаризация документов, агентов, навыков, ссылок и контрактов | Базовый снимок, владельцы, потребители, список несоответствий; без изменений уроков | Инвентаризация зафиксирована; CI ожидается |
 | E02 | Архитектура docs | Новые пути и sidebar, сохранённые slug, корректные ссылки | План |
 | E03 | Редактура Markdown | Один канонический источник на тему; устаревшие инструкции вынесены из актуальных правил | План |
 | E04 | Маршрутизация AGENTS | Таблицы задача → документ/skill, короткие локальные инструкции и критические ограничения | План |
@@ -55,3 +55,28 @@
 ## Следующий этап
 
 После закрытия Academy Evolution: отдельный содержательный аудит и улучшение Beginner по утверждённым стандартам. Затем отдельная интеграция Engine.
+
+## E01 — карта миграции и проверок
+
+Исходный снимок технической навигации: 26 Markdown с явными slug. Список закреплён в `apps/documentation/scripts/preserved-project-doc-routes.json`; регрессионный тест допускает новые URL, но не удаление исходных. Публичный путь не выводится из нового имени каталога. Сохранить также значимые ссылочные anchors или обновить их потребителей.
+
+| Исходная область | Целевой владелец |
+| --- | --- |
+| docs/apps/documentation (index, setup, navigation, progress, verification, generated-sources) | docs/apps/academy |
+| docs/apps/technical-documentation | docs/apps/documentation |
+| docs/apps/documentation/sections/runtime.md и laboratories.md | docs/courses/babylon |
+| docs/examples | docs/courses/babylon |
+| docs/project/curriculum/index.md и docs/project/content/lesson-standard.md | docs/education |
+| docs/project/curriculum/advanced-roadmap.md | docs/courses/babylon |
+| docs/project/architecture, code, agents, workflow | docs/project; разделить правила, реализацию и историю |
+| packages/*/README.md | исходные контракты пакетов; docs/packages с краткими ссылками |
+| .ai-core/babylon | .ai-core/courses/babylon |
+| Общие skills | текущий плагин до проверки миграции; выделение education с сохранением или явным сопоставлением команд |
+
+Потребители, подтверждённые по исходникам: `apps/documentation/sidebars.cjs` содержит физические doc ID; `project-doc-routes.mjs` использует slug; `project-doc-routes.test.mjs` проверяет состав и владельцев sidebar; `project-search-index.mjs` читает listProjectDocs и фактические HTML anchors; Docusaurus проверяет Markdown и ссылки, editUrl вычисляется по физическому пути. Для skills: оба marketplace, manifests, .claude/settings.json, skill-ownership.json и skills.test.mjs; тест использует фиксированный список имён и два корня плагинов. Нельзя просто переместить каталоги без синхронизации этих потребителей.
+
+Дополнительные потребители проверять при каждом переносе: AGENTS, SKILL, README, абсолютные GitHub-ссылки, release/architecture tests, scripts/platform, CI. Исторические ссылки с неизменяемым SHA не переписывать. Проверять внешние ссылки на main и публичные URL отдельно.
+
+Защищённое содержимое: 154 отслеживаемых файлов courses/babylon за исключением AGENTS.md (включая 72 MDX, реестры, версии, runtime, модели, примеры и иллюстрации). При E11 сравнить имена и Git blob SHA этих файлов с исходным ffa6216; исключений для изменения содержания в текущем этапе нет.
+
+Наблюдения редакторского аудита: architecture содержит историю приёмки, verification содержит повторную приёмку Foundation, progress смешивает рубрику и хранилище, dependencies содержит историю экспериментов, AGENTS и skills повторяют правила. Сокращать только после выделения владельца действующего контракта; неизменяемые доказательства оставить в истории. Проверка полного содержания уроков перенесена в следующий этап.
