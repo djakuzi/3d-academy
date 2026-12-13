@@ -17,7 +17,7 @@
 
 ## Внутренние границы Academy (Architecture Evolution)
 
-Целевые владельцы вводятся по мере фактических переносов, а не пустыми каталогами:
+Введённые владельцы и действующие направления зависимостей описаны ниже; новые каталоги создавать только при наличии реального владельца и потребителя:
 
 - `app/` — композиция и регистрация реализованных адаптеров, подключение feature и platform. Docusaurus `pages/` и `theme/` остаются входами фреймворка.
 - `core/` — чистые платформенные модели, не импортируют React, Docusaurus, браузер, feature, app или course-specific данные. Общие модели, уже принадлежащие packages, не дублировать.
@@ -26,13 +26,13 @@
 - `integrations/` — адаптация зарегистрированных курсов и course-specific представление; не переносить сюда канонический runtime курса.
 - `platform/` — браузерные и framework adapters, PWA, storage, lifecycle; чистые операции остаются в core/packages.
 
-В клиентском `src/` прямой импорт из `courses/` разрешён только для публичного course-core и точных metadata entry points из architecture-policy.mjs. Генерируемые проекции — отдельный контракт. Build tools вне src читают канонические источники для генерации и проверок. Текущие пути curriculum/components сохраняются до миграции A03; MDX imports и framework entry points изменять только вместе с потребителями. Не считать целевые внутренние направления уже автоматически проверенными до появления соответствующих тестов.
+В клиентском `src/` прямой импорт из `courses/` разрешён только для публичного course-core и точных metadata entry points из architecture-policy.mjs. Генерируемые проекции — отдельный контракт. Build tools вне src читают канонические источники для генерации и проверок. Сохранять существующие components/ entry points для MDX и pages/theme для Docusaurus; изменять только вместе с потребителями. curriculum/ содержит только generated projections. Не создавать обратно удалённые compatibility-модули.
 
 Внутренние направления контролирует `scripts/architecture-policy.mjs`: feature использует core/shared/platform/feature, фасад `integrations/useCourseContext.ts`, type-only контракт `integrations/courseContextModel.ts` и существующий адаптер LearningVersion. Прямой вход в `app/courseComposition.ts` из других слоёв разрешён только фасаду контекста. Shared зависит внутри src только от shared/core; platform — только от platform/core. Другие направления требуют явного пересмотра контракта, а не общего исключения. Для чистоты core и конкретных контрактов сохраняются отдельные AST-тесты; проверка направлений не заменяет сборку и браузерные тесты.
 
 После удаления устаревшего `catalog.ts` каталог `src/curriculum/` предназначен исключительно для генерируемых проекций. Не добавлять туда отслеживаемые Git исходники. Проверка в architecture-policy.test.mjs запрещает возврат compatibility-модуля и буквальные ссылки на его прежний путь в исполняемых исходниках и конфигурации. Канонические данные остаются в courses/, явные контексты — в integrations/.
 
-## CSS Academy (A05)
+## CSS Academy
 
 `src/styles/custom.css` — единственная точка входа глобального каскада; явный порядок импортов является контрактом. `tokens.css` владеет шрифтом, семантическими токенами и темами; `laboratory.css` и `platform.css` сохраняют исходный порядок. Отдельные глобальные блоки sidebar, catalog, lesson, home, roadmap, interactions принадлежат соответствующим сценариям. `learning-visuals.css` — общий контракт иллюстраций, легенд и интерактивных учебных визуализаций, используемых в MDX и компонентах курсов. PWA и локальная геометрия перенесённых компонентов принадлежат соседним CSS Modules. `learning-base.css` и `responsive.css` сохраняют общие и framework-зависимые правила; при дальнейшей декомпозиции учитывать specificity и порядок каскада, не менять их вслепую. Локальные новые стили — CSS Modules. Не дублировать font-face и общие токены; проверять desktop/mobile × light/dark, focus, touch, reduced motion и forced colors.
 

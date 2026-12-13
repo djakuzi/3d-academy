@@ -41,7 +41,7 @@ Keep apps/academy, apps/documentation, courses/<courseId>, packages/learning-cor
 | A07 | Test/CI structure | discoverable owner-based suites; same mandatory coverage and artifact lineage | started: explicit unit test ownership inventory prepared |
 | A08 | Documentation | project/apps/courses/packages ownership, stable slugs, links/index checks | started: verification and setup documentation sync |
 | A09 | Agent tooling | scoped AGENTS, skill sources and manifests, no duplicate skills; report actual activation separately | started: independently installable scoped plugins |
-| A10 | Acceptance | exact-SHA full CI, synthetic second course + six-level budgets, no content or storage regressions, actual publication after explicit intent | pending |
+| A10 | Acceptance | exact-SHA full CI, synthetic second course + six-level budgets, no content or storage regressions, actual publication after explicit intent | started: integrated non-publishing candidate requested |
 
 ## Execution rules
 
@@ -225,3 +225,24 @@ Keep every existing Markdown path, document ID and explicit public slug. Separat
 ## A09 — independent platform and Babylon plugins (prepared)
 
 Keep historical marketplace and common plugin ID babylon-academy to preserve 11 shared command namespaces. Move the single Babylon skill byte-for-byte to .ai-core/babylon/skills under babylon-course, remove the old source, add both client manifests and marketplace entries; update project Claude settings and the explicit course AGENTS path. Keep ownership schema v1 and all 12 skill identities. Extend the existing registered skills test to enforce exact scope-to-directory membership, unique names, both marketplace source paths and project settings. Document the one changed command namespace and cache refresh. No real client activation claimed; full CI pending. No release, course registration or dependency changes.
+
+## A09 — instruction reconciliation and tracked evidence
+
+On 21b266c099b2ff4d37b6976ee658760d89ad54a3 the complete tracked tree contains exactly 12 unique SKILL.md names (11 platform, 1 Babylon). Every file matches skill-ownership.json; the moved Babylon skill retains its original blob SHA. Both marketplaces and client manifests were updated in that commit. Root AGENTS now directs agents to the actual skill owners; Academy instructions no longer describe the completed A03 migration as pending. Client activation remains unverified. Full Verify is not accepted yet.
+
+## A10 — integrated verification candidate (requested)
+
+This commit requests existing [visual-audit] and [scalability-audit] modes without any publication marker. Neither publicationApproved, release request nor stable tag is modified. Candidate identity is the actual HEAD SHA recorded by GitHub Actions, not a mutable branch name. Do not start further speculative source changes while this acceptance is being checked; fix only demonstrated defects, then request the same gates on the new exact SHA.
+
+| Area | Evidence required before acceptance | Status at request |
+| --- | --- | --- |
+| A05 | Four visual jobs, PWA/route checks; independent review of actual screenshots | Automated evidence on 3a7a475, new candidate pending; independent review open |
+| A06 | Full Verify exercises scaffold course/module/lesson/lab tests with dry-run, conflicts and route isolation | Pending exact candidate |
+| A07 | Full unfiltered Academy Verify includes inventory/runner contracts; same mandatory jobs | 85 tracked files matched on a89ddad; pending integrated Verify |
+| A08 | Independent Documentation verify/build, links, exact routes and index, composed-browser | Static ownership and links checked; rendered acceptance pending |
+| A09 | Full skill structure tests plus actual Codex and Claude Code discovery/activation or explicit documented limitation | Tracked structure checked; client activation unverified |
+| A10 | All mandatory Verify, technical-documentation, browser, routes, laboratories, composed-preview, composed-browser, security, four visuals, scalability and multi-course jobs | Pending candidate |
+| A10 | Exact SHA evidence, unchanged canonical content/IDs/version/storage and immutable stable release | Review integrated diff and reports |
+| Publication | Explicit owner intent, release gates, public exact-SHA check only if authorized | Not requested; no deploy or release expected |
+
+Cancelled, skipped mandatory or still-running checks are not success. Expected deploy/public-check/release skips in non-publishing verification do not imply public acceptance. Actual Engine activation remains blocked until architecture acceptance and separate course integration work. Retire this working plan only after evidence reconciliation and permanent knowledge migration; do not erase unresolved limitations.

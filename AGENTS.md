@@ -13,7 +13,7 @@ Architecture Evolution: [рабочий план и критерии A01–A10](
 - `courses/babylon/assets/illustrations/` — исходники SVG-иллюстраций Babylon.js, общая типографика и стили остаются платформенными.
 - `apps/academy/` — образовательная платформа и лаборатории.
 - `apps/documentation/` — независимое приложение технической документации.
-- `.ai-core/` — канонические skills и `skill-ownership.json`, определяющий общие и course-specific области.
+- `.ai-core/academy/skills/` — общие skills, `.ai-core/babylon/skills/` — только Babylon.js; `.ai-core/skill-ownership.json` определяет область каждого навыка. Подключение обоих плагинов и fallback — [AI-агенты и Skills](docs/project/agents/index.md).
 - `.github/` — проверки и публикация.
 
 ## Канонические правила
