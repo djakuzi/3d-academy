@@ -34,7 +34,7 @@ Keep apps/academy, apps/documentation, courses/<courseId>, packages/learning-cor
 | --- | --- | --- | --- |
 | A01 | Inventory and baseline | tracked ownership + AST dependency inventory, UI baseline green, documented debt | accepted: published UI 7591b68; inventory and verify on d854f63 |
 | A02 | Ownership and public contracts | local rules, explicit boundaries, import tests, no parallel sources | started: package entry contracts and repository import guard |
-| A03 | Academy internals | move by feature in slices, preserve generated/MDX/theme entry contracts, behavior regressions green | pending |
+| A03 | Academy internals | move by feature in slices, preserve generated/MDX/theme entry contracts, behavior regressions green | started: pure core route scope and catalog presentation; verification pending |
 | A04 | Course registration | second isolated course demonstrates version, docs, context, route and renderer adapters with no accidental Babylon loading; legacy retained | pending |
 | A05 | UI / CSS | token, component and feature ownership; four-mode regression; accessible controls | pending |
 | A06 | CLI and generation | deterministic, validated course/level/module/lesson/lab scaffolding; dry-run, no overwrite, planned by default | pending |
@@ -69,3 +69,7 @@ Keep existing file-level public entry points in both core packages, without pack
 ## A02 — client course boundary and application ownership
 
 The four direct client-to-canonical Babylon metadata edges observed at A01 are now explicit per-source/per-target exceptions; the public course directory contract is separate. All other direct Academy src imports of canonical course files are rejected. Build-time consumers and generated projections retain their existing contract. Add synthetic positive and negative checks alongside the tracked inventory test. The existing Babylon-specific versions page remains an explicit compatibility adapter until A04. Document target internal layer responsibilities in apps/academy/AGENTS.md without creating empty folders or moving existing modules in this slice. A02 remains started pending exact-SHA verification; A03 will enforce new internal directions alongside actual moves. No runtime, learning material, dependency or release changes.
+
+## A03 — pure core, first slice
+
+Move the existing dependency-free courseRouteScope and catalogPresentation models verbatim into apps/academy/src/core. Rewire the course context model, registry, navigation model, catalog view and direct catalog test; preserve the route helper re-exports from courseContextModel. Remove the old paths rather than add forwarding implementations. The current core slice is self-contained: the existing AST purity/acyclic graph test now covers the entire core directory and checks absence of the old files. Future core imports of public shared pure contracts must be reviewed with an explicit graph rule rather than relaxing host checks. Generated snapshots, MDX entry points, course composition, UI, storage and dependencies are unchanged. A02 remains pending verification at d20a3ff; this independent move does not assert acceptance of A02 or A03. Confirm exact-SHA CI before marking either accepted.

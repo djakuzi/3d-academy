@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { catalogPresentation } from '../src/curriculum/catalogPresentation.ts';
+import { catalogPresentation } from '../src/core/catalogPresentation.ts';
 const read=p=>JSON.parse(readFileSync(new URL('../../../'+p,import.meta.url),'utf8'));
 test('Babylon catalog retains the original learner-facing presentation',()=>{
  const course=read('courses/babylon/course.json'),copy=read('courses/babylon/presentation.json');

@@ -2,7 +2,7 @@ import { courseRoute } from '../../../../courses/course-core.mjs';
 import { readCourseSnapshot } from '../../../../packages/learning-core/snapshot.mjs';
 import { courseSearchPath } from '../../../../packages/learning-core/search.mjs';
 import { createCourseRoutes } from './courseRoutes.ts';
-import { catalogPresentation, type CourseCopy } from './catalogPresentation.ts';
+import { catalogPresentation, type CourseCopy } from '../core/catalogPresentation.ts';
 import type { AcademyCatalog, LevelDescriptor } from '../../../../packages/learning-core/core.mjs';
 import type { LessonRoutes } from '../../../../packages/learning-core/navigation.mjs';
 
@@ -40,4 +40,4 @@ export function createCourseContext(course: CourseMetadata, snapshot: unknown, c
   };
 }
 
-export { normalizeCourseRoute, routeCourseId } from './courseRouteScope.ts';
+export { normalizeCourseRoute, routeCourseId } from '../core/courseRouteScope.ts';

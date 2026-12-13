@@ -3,7 +3,7 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import type { LessonRoutes } from '../../../../../packages/learning-core/navigation.mjs';
-import type { CatalogPresentation } from '../../curriculum/catalogPresentation';
+import type { CatalogPresentation } from '../../core/catalogPresentation';
 import { matchesLesson, readCourseSearchIndex } from '../../../../../packages/learning-core/search.mjs';
 import type { AcademyCatalog, LevelCatalog as LevelData } from '../../../../../packages/learning-core/core.mjs';
 import { labels, type Progress } from '../../curriculum/progress';

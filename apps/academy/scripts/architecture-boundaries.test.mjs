@@ -78,6 +78,15 @@ test('curriculum pure core and node loader remain separate',()=>{
  graphCheck(core,dir,{pure:true});
  graphCheck([...core,resolve(dir,'load.mjs')],dir,{external:['node:fs']});
 });
+test('Academy core contains only pure, acyclic platform models',()=>{
+ const dir=resolve(root,'apps/academy/src/core'),files=sources(dir);
+ assert.ok(files.length>0);
+ graphCheck(files,dir,{pure:true});
+ for(const name of ['catalogPresentation.ts','courseRouteScope.ts']){
+  assert.ok(existsSync(resolve(dir,name)),name);
+  assert.equal(existsSync(resolve(root,'apps/academy/src/curriculum',name)),false,name+' duplicate implementation');
+ }
+});
 test('catalog and version views do not import course data or single-course state',()=>{
  const dir=resolve(root,'apps/academy/src/components/education');
  for(const name of ['LevelCatalogView.tsx','LearningVersionView.tsx']){

@@ -1,4 +1,4 @@
-import { routeCourseId } from './courseRouteScope.ts';
+import { routeCourseId } from '../core/courseRouteScope.ts';
 
 export type CourseNavLink={label:string;to:string};
 export type CourseNavEntry={

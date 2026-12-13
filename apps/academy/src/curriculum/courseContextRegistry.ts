@@ -1,6 +1,6 @@
 // Pure route-scoped composition contract. No React, generated data or engine imports.
 import { courseRoute } from '../../../../courses/course-core.mjs';
-import { routeCourseId } from './courseRouteScope.ts';
+import { routeCourseId } from '../core/courseRouteScope.ts';
 import type { CourseContext } from './courseContextModel.ts';
 
 type ContextRegistration = Readonly<{courseId:string;context:CourseContext}>;
