@@ -1,5 +1,5 @@
 // Ownership, not physical file paths, determines the technical navigation.
-// Existing doc IDs and public slugs remain unchanged during Foundation.
+// Existing doc IDs and public slugs remain unchanged during architecture evolution.
 const category=(label,items)=>({type:'category',label,items});
 module.exports={
  project:[
@@ -9,6 +9,8 @@ module.exports={
    'project/architecture/index',
    'project/curriculum/index',
    'project/content/lesson-standard',
+  ]),
+  category('Приложения',[
    category('Образовательная платформа Academy',[
     'apps/documentation/index',
     'apps/documentation/sections/setup',

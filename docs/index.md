@@ -18,9 +18,23 @@ sidebar_position: 1
 | [Учебная архитектура](project/curriculum/index.md) | Общая модель уровней, реестры, идентичность курса и критерии компетенций |
 | [Стандарты контента](project/content/lesson-standard.md) | Структура урока, практика, иллюстрации и проверка |
 | [AI-агенты и Skills](project/agents/index.md) | Канонические инструкции и подключение инструментов |
-| [Образовательная платформа Academy](apps/documentation/index.md) | Сборка, лаборатории, runtime, учебный поиск |
-| [Техническое приложение Documentation](apps/technical-documentation/index.md) | Конфигурация, маршруты, технический поиск и сборка |
 | [Разработка и приёмка](project/workflow/index.md) | Правила разработки, выпуска и история релизов |
+
+## Приложения
+
+| Раздел | Содержание |
+| --- | --- |
+| [Образовательная платформа Academy](apps/documentation/index.md) | Слои приложения, сборка, навигация, поиск и прогресс |
+| [Техническое приложение Documentation](apps/technical-documentation/index.md) | Конфигурация, маршруты, технический поиск и сборка |
+
+## Общие пакеты
+
+Канонические контракты описаны рядом с исходниками, без копирования в технический сайт.
+
+| Пакет | Ответственность |
+| --- | --- |
+| [Learning Core](https://github.com/djakuzi/3d-academy/blob/main/packages/learning-core/README.md) | Учебные данные, каталог, навигация, поиск и самопроверка |
+| [Laboratory Core](https://github.com/djakuzi/3d-academy/blob/main/packages/laboratory-core/README.md) | Чистые механизмы lifecycle, освобождение ресурсов и разрешение рендера |
 
 ## Курс Babylon.js
 

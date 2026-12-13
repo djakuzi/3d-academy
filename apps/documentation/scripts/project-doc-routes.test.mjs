@@ -44,3 +44,21 @@ test('technical sidebar covers every permanent document exactly once and separat
   'project/curriculum/advanced-roadmap','apps/documentation/sections/runtime','apps/documentation/sections/laboratories','examples/index',
  ]);
 });
+
+test('application navigation has explicit independent Academy and Documentation owners',()=>{
+ const platform=sidebars.project.find(item=>item.label==='Платформа');
+ assert.deepEqual(platform.items,[
+  'project/architecture/index','project/curriculum/index','project/content/lesson-standard',
+ ]);
+ const applications=sidebars.project.find(item=>item.label==='Приложения');
+ assert.ok(applications);
+ assert.equal(applications.items.length,2);
+ const [academy,documentation]=applications.items;
+ assert.equal(academy.label,'Образовательная платформа Academy');
+ assert.deepEqual(academy.items,[
+  'apps/documentation/index','apps/documentation/sections/setup','apps/documentation/sections/navigation',
+  'apps/documentation/rules/generated-sources','apps/documentation/sections/progress','apps/documentation/sections/verification',
+ ]);
+ assert.equal(documentation.type,'doc');
+ assert.equal(documentation.id,'apps/technical-documentation/index');
+});
