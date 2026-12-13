@@ -4,6 +4,13 @@ const packageEntries={
  'learning-core':new Set(['core.mjs','core.d.mts','load.mjs','search.mjs','search.d.mts','assessment.mjs','assessment.d.mts','navigation.mjs','navigation.d.mts','snapshot.mjs','snapshot.d.mts']),
  'laboratory-core':new Set(['cleanupScope.ts','renderGate.ts']),
 };
+// Current explicit client adapters. Build tooling has a separate role: it
+// reads canonical course inputs to generate or validate projections.
+const courseClientEntries=new Map([
+ ['apps/academy/src/curriculum/babylonCourse.ts',new Set(['courses/babylon/course.json','courses/babylon/presentation.json','courses/babylon/learning-versions.json'])],
+ ['apps/academy/src/pages/courses/babylon/versions.tsx',new Set(['courses/babylon/learning-versions.json'])],
+]);
+const courseDirectoryEntries=new Set(['courses/course-core.mjs','courses/course-core.d.mts']);
 const lessonEntries=new Set(['LessonPrerequisites.tsx','LessonProgress.tsx','KnowledgeCheck.tsx'].map(name=>'apps/academy/src/components/education/'+name));
 const owner=(path,root)=>path.startsWith(root+'/')?path.split('/')[1]:null;
 const isCourse=(path)=>/^courses\/[^/]+\//.test(path);
@@ -26,6 +33,9 @@ export function boundaryViolation(edge){
  if(course&&targetApp){
   const ownRuntime=resolution==='generated'&&target.startsWith('apps/academy/src/generated/'+course+'-runtime/demonstrations/');
   if(!isLesson(source)||(!lessonEntries.has(target)&&!ownRuntime))return 'course-app-import';
+ }
+ if(source.startsWith('apps/academy/src/')&&target.startsWith('courses/')){
+  if(!courseDirectoryEntries.has(target)&&!courseClientEntries.get(source)?.has(target))return 'private-course-import';
  }
  const targetPackage=owner(target,'packages');
  if(targetPackage&&sourcePackage!==targetPackage){

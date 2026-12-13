@@ -14,3 +14,16 @@
 Каноническая документация приложения: [обзор](../../docs/apps/documentation/index.md), [генерируемые исходники](../../docs/apps/documentation/rules/generated-sources.md), [проверки](../../docs/apps/documentation/sections/verification.md). Новые правила и описания помещать в соответствующие rules/sections.
 
 Учебный индекс содержит только доступные учебные MDX. Чистые операции учебного поиска принадлежат `packages/learning-core/search.mjs`; приложение генерирует отдельный индекс v2 для каждого available course в static/search/courses/<courseId>/search-index.json; клиент лениво загружает только текущий курс и проверяет courseId. Корневой v1 файл — производный compatibility artifact Babylon. Генератор копий проектных документов удалён; predev и prebuild очищают прежние публичные артефакты. Реализация технического поиска и её тесты принадлежат только Documentation. Standalone route и browser contracts сохраняют запрет проектных ресурсов в Academy.
+
+## Внутренние границы Academy (Architecture Evolution)
+
+Целевые владельцы вводятся по мере фактических переносов, а не пустыми каталогами:
+
+- `app/` — композиция и регистрация реализованных адаптеров, подключение feature и platform. Docusaurus `pages/` и `theme/` остаются входами фреймворка.
+- `core/` — чистые платформенные модели, не импортируют React, Docusaurus, браузер, feature, app или course-specific данные. Общие модели, уже принадлежащие packages, не дублировать.
+- `features/` — учебные сценарии (каталог, урок, поиск, прогресс), их UI и состояние; использовать core, shared и явные интеграционные контракты, не импортировать app.
+- `shared/` — переиспользуемое представление и утилиты без знания курсов, маршрутов конкретного курса и feature.
+- `integrations/` — адаптация зарегистрированных курсов и course-specific представление; не переносить сюда канонический runtime курса.
+- `platform/` — браузерные и framework adapters, PWA, storage, lifecycle; чистые операции остаются в core/packages.
+
+В клиентском `src/` прямой импорт из `courses/` разрешён только для публичного course-core и точных metadata entry points из architecture-policy.mjs. Генерируемые проекции — отдельный контракт. Build tools вне src читают канонические источники для генерации и проверок. Текущие пути curriculum/components сохраняются до миграции A03; MDX imports и framework entry points изменять только вместе с потребителями. Не считать целевые внутренние направления уже автоматически проверенными до появления соответствующих тестов.

@@ -25,6 +25,23 @@ test('apps and courses are independent except explicit lesson presentation entry
  assert.equal(boundaryViolation(edge('apps/documentation/src/Doc.tsx','apps/academy/src/model.ts')),'cross-app-import');
  assert.equal(boundaryViolation(edge('apps/academy/src/model.ts','apps/documentation/src/generated/model','generated')),'cross-app-import');
 });
+test('Academy client uses course directory contracts and explicit course metadata adapters',()=>{
+ const adapter='apps/academy/src/curriculum/babylonCourse.ts';
+ const versionPage='apps/academy/src/pages/courses/babylon/versions.tsx';
+ const generic='apps/academy/src/curriculum/courseContextModel.ts';
+ assert.equal(boundaryViolation(edge(generic,'courses/course-core.mjs')),null);
+ assert.equal(boundaryViolation(edge(adapter,'courses/babylon/course.json')),null);
+ assert.equal(boundaryViolation(edge(adapter,'courses/babylon/presentation.json')),null);
+ assert.equal(boundaryViolation(edge(adapter,'courses/babylon/learning-versions.json')),null);
+ assert.equal(boundaryViolation(edge(versionPage,'courses/babylon/learning-versions.json')),null);
+ assert.equal(boundaryViolation(edge(generic,'courses/babylon/course.json')),'private-course-import');
+ assert.equal(boundaryViolation(edge(adapter,'courses/engine/course.json')),'private-course-import');
+ assert.equal(boundaryViolation(edge(versionPage,'courses/babylon/presentation.json')),'private-course-import');
+ assert.equal(boundaryViolation(edge(adapter,'courses/babylon/runtime/SceneCanvas.tsx')),'private-course-import');
+ assert.equal(boundaryViolation(edge(generic,'courses/internal.mjs')),'private-course-import');
+ assert.equal(boundaryViolation(edge('apps/academy/src/pages/courses/babylon/labs/transform.tsx','apps/academy/src/generated/babylon-runtime/demonstrations/TransformStudio','generated')),null);
+ assert.equal(boundaryViolation(edge('apps/academy/scripts/generate.mjs','courses/babylon/course.json')),null);
+});
 test('tracked repository respects import ownership policy',()=>{
  const report=inventory();
  assert.deepEqual(report.diagnostics,[]);
