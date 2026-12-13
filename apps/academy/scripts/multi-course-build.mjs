@@ -1,6 +1,8 @@
 // PF14 actual two-course build. Only run inside a disposable Git archive.
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {classifyRuntimeChunks} from './multi-course-runtime-graph.mjs';
 import {cpSync,existsSync,mkdirSync,readFileSync,readdirSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
 import {join,dirname,relative,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -27,8 +29,8 @@ const patch=(path,before,after)=>{
  assert.equal(text.split(before).length,2,'Expected exactly one patch anchor: '+path);
  writeFileSync(join(repo,path),text.replace(before,after));
 };
-function run(command,args){
- const result=spawnSync(command,args,{cwd:app,stdio:'inherit',timeout:20*60*1000});
+function run(command,args,env=process.env){
+ const result=spawnSync(command,args,{cwd:app,stdio:'inherit',timeout:20*60*1000,env});
  if(result.error)throw result.error;
  assert.equal(result.status,0,command+' '+args.join(' ')+' failed');
 }
@@ -113,7 +115,8 @@ try{
  report.publicationBlocked=true;
  run('npm',['ci']);
  run('npm',['run','typecheck']);
- run('npm',['run','build']);
+ const graphDir=join(reportDir,'client-graph');
+ run('npm',['run','build'],{...process.env,RELEASE_GRAPH_DIR:graphDir});
  const {loadRouteManifest}=await import('./route-manifest.mjs');
  const {inspectBuildRoutes}=await import('./check-build-routes.mjs');
  const {courseLessonRoute}=await import('../../../courses/course-core.mjs');
@@ -144,6 +147,17 @@ try{
  const chunks=walk(build).filter(path=>path.endsWith('.js')&&readFileSync(path,'utf8').includes('pf14runtimeuniquemarker'));
  assert.equal(chunks.length,1,'Expected a unique emitted fixture runtime chunk');
  report.runtimeChunk=relative(build,chunks[0]).split(sep).join('/');
+ const graph=JSON.parse(readFileSync(join(graphDir,'client-modules.json'),'utf8'));
+ assert.equal(graph.sha,report.sha);
+ const clientAssets=walk(build).filter(file=>file.endsWith('.js')&&file!==join(build,'academy-sw.js')).map(file=>({
+  file:relative(build,file).split(sep).join('/'),
+  sha256:createHash('sha256').update(readFileSync(file)).digest('hex'),
+ })).sort((a,b)=>a.file.localeCompare(b.file,'en'));
+ assert.deepEqual(graph.assetHashes,clientAssets,'Client graph must describe the exact emitted JS');
+ const classified=classifyRuntimeChunks(graph);
+ assert.deepEqual(classified.fixture,[report.runtimeChunk],'Fixture marker and module graph disagree');
+ report.babylonRuntimeChunks=classified.babylon;
+ report.clientGraphChunks=graph.chunkCount;
  report.routes=routes.length;
  report.legacyRedirects=77;
  report.lessons={babylon:72,[id]:2};

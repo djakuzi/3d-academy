@@ -57,6 +57,9 @@ jobs:
           assert.equal(browser.progress.independentReset,true);
           assert.equal(browser.switcher.bothDirections,true);
           assert.equal(browser.runtime.explicitRequest,true);
+          assert.equal(browser.reverseRuntime.platformAndFixtureExcluded,true);
+          assert.ok(browser.reverseRuntime.positiveControl.length>0);
+          assert.equal(browser.reverseRuntime.engineChunkCount,build.babylonRuntimeChunks.length);
           NODE
       - name: Save QA evidence only
         if: always()

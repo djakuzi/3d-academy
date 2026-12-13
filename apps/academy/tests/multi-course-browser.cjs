@@ -39,6 +39,9 @@ async function main(){
  const origin='http://127.0.0.1:'+server.address().port;
  const url=route=>origin+base+route.replace(/^\//,'');
  const runtime=url(build.runtimeChunk);
+ assert.ok(Array.isArray(build.babylonRuntimeChunks)&&build.babylonRuntimeChunks.length>0);
+ const engineUrls=new Set(build.babylonRuntimeChunks.map(url));
+ const engineRequests=requests=>Array.from(new Set(requests.filter(request=>engineUrls.has(request))));
  const index=course=>url('/search/courses/'+course+'/search-index.json');
  const contextOptions={serviceWorkers:'block'}; // Measure page network, not an installed PWA cache.
  const watch=(page,requests)=>{
@@ -83,7 +86,9 @@ async function main(){
      else await cardsReady(page);
      await settled(page);
      noRuntime(requests);
-     report.cold.push({viewport,route,runtimeRequested:false,scriptRequests:requests.filter(u=>u.endsWith('.js')).length});
+     const engine=engineRequests(requests);
+     if(route!==firstBabylon)assert.deepEqual(engine,[],'Babylon engine requested on platform or fixture page: '+route);
+     report.cold.push({viewport,route,runtimeRequested:false,babylonRuntimeRequests:engine,scriptRequests:requests.filter(u=>u.endsWith('.js')).length});
     }finally{await context.close();}
    }
   }
@@ -120,7 +125,7 @@ async function main(){
    const runtimeResponse=page.waitForResponse(response=>response.url()===runtime&&response.status()===200);
    await page.getByRole('button',{name:'Run fixture runtime',exact:true}).click();
    await runtimeResponse;
-   await page.locator('[data-fixture-runtime]').getByText('pf14runtimeuniquemarker',{exact:true}).waitFor();
+   await page.waitForFunction(()=>document.querySelector('[data-fixture-runtime]')?.textContent==='pf14runtimeuniquemarker');
    assert.equal(requests.filter(u=>u===runtime).length,1);
    await select(page).selectOption('mastered');await waitSaved(page,fixture,'mastered');
    const fixtureBytes=await progress(page,fixture);
@@ -154,6 +159,25 @@ async function main(){
    report.runtime={coldExcluded:true,explicitRequest:true,markerRendered:true};
    report.switcher={bothDirections:true,scopedNavbar:true};
   }finally{await context.close();}
+  // Positive control: the classified Babylon files must actually be observed
+  // on a real WebGL laboratory. This is a separate cold context.
+  const engineContext=await browser.newContext({...contextOptions,viewport:{width:1440,height:1000}});
+  try{
+   const page=await engineContext.newPage(),requests=[];watch(page,requests);
+   await ready(page,'/courses/babylon/labs/transform/');
+   const start=page.getByRole('button',{name:'Запустить 3D',exact:true});
+   const stop=page.getByRole('button',{name:'Остановить 3D',exact:true});
+   // The lab starts inactive, but tolerate an already-active real scene.
+   await page.locator('.academy-lab').waitFor();
+   if(await start.isVisible())await start.click();
+   else await stop.waitFor();
+   await page.locator('canvas[data-rendered="true"]').waitFor({timeout:60000});
+   await settled(page);
+   const observed=engineRequests(requests);
+   assert.ok(observed.length>0,'Positive control did not request any classified Babylon module chunk');
+   noRuntime(requests);
+   report.reverseRuntime={engineChunkCount:engineUrls.size,positiveControl:observed,platformAndFixtureExcluded:true};
+  }finally{await engineContext.close();}
   assert.deepEqual(report.errors,[]);
   report.success=true;
  }catch(error){report.error=String(error.stack??error);throw error;}

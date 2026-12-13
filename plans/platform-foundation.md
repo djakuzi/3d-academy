@@ -328,6 +328,10 @@ Added independent Platform / Multi-course isolation workflow using an exact SHA 
 
 Added Playwright browser acceptance to the isolated multi-course workflow, after actual build success. Exact SHA build evidence supplies fixture lesson routes and emitted runtime chunk. Eight cold samples (desktop/mobile x home/directory/Babylon lesson/fixture lesson) assert no fixture runtime request; explicit fixture action must fetch its unique chunk and render marker. Desktop real switcher both directions, scoped navbar, search marker 2/0 via separate indexes, identical local lesson ID with separate progress envelopes, reload, reset and directory resume tested. Browser JSON and screenshots are QA only. Service workers blocked intentionally for network measurement; this is not multi-course PWA acceptance, reverse engine chunk isolation or full visual sign-off. The first 4f4da01 workflow 49092027087 was still building; new SHA not yet executed. Publication remains blocked.
 
+## PF14 — reverse engine isolation from exact client graph
+
+Reuse existing client Webpack module graph capture in the disposable two-course build. SHA and emitted JS hashes checked, classify actual @babylonjs modules and fixture runtime by module identifiers (including concatenated modules already handled by collector), reject empty or mixed engine chunks; compare fixture graph with existing unique marker evidence. Browser cold home/directory/fixture lesson samples must request zero Babylon engine chunks; separate real Transform Studio WebGL positive control must render and request classified engine chunks, never fixture runtime. Unit tests cover classification and malformed/mixed evidence. This verifies engine dependency requests, not absence of eagerly loaded course metadata or lightweight course UI, and does not establish PWA isolation. 1af8cfa Academy verify, Technical Documentation, F10 and compose-preview succeeded; browser/routes/labs/composed-browser still running at check. Both first PF14 runs still building. New checks are not yet executed; publication blocked.
+
 ## Этапы
 
 | ID | Результат | Статус |
