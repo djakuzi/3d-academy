@@ -154,6 +154,9 @@ test('PF14: isolated registered second course flows through shared data, routes,
  });
  assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/babylon/beginner/','/fixture/beginner/','/fixture/courses/'+courseId+'/beginner/']);
  assert.equal(data.get(routes[2].modules.courseId),courseId);
+ assert.equal(routes[0].component,'@site/src/features/catalog/LevelCatalogPage.tsx');
+ assert.equal(routes[2].component,routes[0].component);
+ assert.equal(routes[1].component,'@site/src/components/platform/LegacyRedirect.tsx');
  const indexes=await buildSearchIndexes({root,output:publicOutput});
  assert.deepEqual(Array.from(indexes.keys()),['babylon',courseId]);
  const indexA=readJson(new URL(courseSearchPath('babylon').slice(1),publicOutput));

@@ -1,6 +1,6 @@
 import { useCourseContext } from '../../curriculum/useCourseContext';
-import { useProgress } from '../../features/progress/useProgress';
-import LearningVersion from './LearningVersion';
+import { useProgress } from '../progress/useProgress';
+import LearningVersion from '../../components/education/LearningVersion';
 import { LevelCatalogView } from './LevelCatalogView';
 
 export default function LevelCatalogPage({ courseId, levelId }: { courseId: string; levelId: string }) {

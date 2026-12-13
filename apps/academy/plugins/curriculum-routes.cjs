@@ -21,7 +21,7 @@ module.exports = function curriculumRoutes(context) {
         const levelId = await actions.createData(course.courseId+'-'+level.id + '.json', JSON.stringify(level.id));
         actions.addRoute({
           path: context.baseUrl + target.slice(1),
-          component: '@site/src/components/education/LevelCatalogPage.tsx',
+          component: '@site/src/features/catalog/LevelCatalogPage.tsx',
           modules: { levelId, courseId:scope },
           exact: true,
         });

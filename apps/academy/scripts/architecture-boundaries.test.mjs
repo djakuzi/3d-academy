@@ -135,16 +135,38 @@ test('progress hook delegates browser access to the platform adapter',()=>{
  assert.deepEqual(inspect(readFileSync(browser,'utf8'),browser).edges,['./progressStore.ts']);
 });
 test('catalog and version views do not import course data or single-course state',()=>{
- const dir=resolve(root,'apps/academy/src/components/education');
- for(const name of ['LevelCatalogView.tsx','LearningVersionView.tsx']){
+ const dir=resolve(root,'apps/academy/src');
+ for(const name of ['features/catalog/LevelCatalogView.tsx','components/education/LearningVersionView.tsx']){
   const file=resolve(dir,name),source=readFileSync(file,'utf8'),{edges}=inspect(source,file);
-  assert.ok(edges.every(edge=>!/(?:courses\/|curriculum\/catalog$|features\/progress\/use(?:Course)?Progress|LearningVersion$|generated)/.test(edge)),name+' course-specific dependency');
+  assert.ok(edges.every(edge=>!/(?:courses\/|curriculum\/catalog$|(?:features\/)?progress\/use(?:Course)?Progress|LearningVersion$|generated)/.test(edge)),name+' course-specific dependency');
   assert.doesNotMatch(source,/Babylon|Lunar Outpost|Vector3|data-babylon-version/);
  }
 });
+test('catalog route adapter and view have explicit feature ownership',()=>{
+ const dir=resolve(root,'apps/academy/src');
+ const page=resolve(dir,'features/catalog/LevelCatalogPage.tsx');
+ const view=resolve(dir,'features/catalog/LevelCatalogView.tsx');
+ assert.deepEqual(inspect(readFileSync(page,'utf8'),page).edges,[
+  '../../curriculum/useCourseContext','../progress/useProgress','../../components/education/LearningVersion','./LevelCatalogView',
+ ]);
+ const {edges}=inspect(readFileSync(view,'utf8'),view);
+ for(const name of edges){
+  if(name==='react'||name.startsWith('@theme/')||name.startsWith('@docusaurus/'))continue;
+  const target=localTarget(view,name,root);
+  assert.ok(inside(resolve(dir,'core'),target)||[
+   'packages/learning-core/navigation.mjs','packages/learning-core/search.mjs','packages/learning-core/core.mjs',
+  ].some(entry=>target===resolve(root,entry)),view+' unexpected dependency '+name);
+ }
+ for(const name of ['LevelCatalogPage.tsx','LevelCatalogView.tsx']){
+  assert.equal(existsSync(resolve(dir,'components/education',name)),false);
+ }
+ const plugin=readFileSync(resolve(root,'apps/academy/plugins/curriculum-routes.cjs'),'utf8');
+ assert.ok(plugin.includes('@site/src/features/catalog/LevelCatalogPage.tsx'));
+ assert.ok(!plugin.includes('@site/src/components/education/LevelCatalogPage.tsx'));
+});
 test('generic lesson adapters resolve course context rather than importing a selected catalog',()=>{
- const dir=resolve(root,'apps/academy/src/components/education');
- for(const name of ['LessonNavigation.tsx','LessonPrerequisites.tsx','LessonProgress.tsx','LearningVersion.tsx','LevelCatalogPage.tsx']){
+ const dir=resolve(root,'apps/academy/src');
+ for(const name of ['components/education/LessonNavigation.tsx','components/education/LessonPrerequisites.tsx','components/education/LessonProgress.tsx','components/education/LearningVersion.tsx','features/catalog/LevelCatalogPage.tsx']){
   const file=resolve(dir,name),{edges}=inspect(readFileSync(file,'utf8'),file);
   assert.ok(edges.some(edge=>edge.endsWith('/useCourseContext')),name);
   assert.ok(edges.every(edge=>!/(?:courses\/babylon|curriculum\/catalog$|generated)/.test(edge)),name);
