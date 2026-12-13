@@ -1,0 +1,158 @@
+// PF14 actual two-course build. Only run inside a disposable Git archive.
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {cpSync,existsSync,mkdirSync,readFileSync,readdirSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
+import {join,dirname,relative,isAbsolute,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createMultiCourseFixture,fixtureCourseId,fixtureMarker} from './multi-course-fixture.mjs';
+
+const repo=realpathSync(fileURLToPath(new URL('../../../',import.meta.url)));
+const app=join(repo,'apps/academy');
+assert.ok(process.env.RUNNER_TEMP&&process.env.PF14_ISOLATED_ROOT&&process.env.PF14_REPORT_DIR,'Requires isolated CI export');
+const temp=realpathSync(process.env.RUNNER_TEMP);
+const rel=relative(temp,repo);
+assert.ok(rel&&!isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+sep));
+assert.equal(realpathSync(process.env.PF14_ISOLATED_ROOT),repo);
+assert.ok(!existsSync(join(repo,'.git')),'Do not mutate a Git checkout');
+assert.match(process.env.GITHUB_SHA??'',/^[a-f0-9]{40}$/);
+const reportDir=process.env.PF14_REPORT_DIR;
+assert.ok(!existsSync(reportDir),'Use fresh report directory');
+mkdirSync(reportDir,{recursive:true});
+const report={schemaVersion:1,sha:process.env.GITHUB_SHA,success:false,publicationBlocked:false};
+const save=()=>writeFileSync(join(reportDir,'build.json'),JSON.stringify(report,null,2)+'\n');
+const read=path=>readFileSync(join(repo,path),'utf8');
+const write=(path,content)=>{const file=join(repo,path);mkdirSync(dirname(file),{recursive:true});writeFileSync(file,content,{flag:'wx'});};
+const patch=(path,before,after)=>{
+ const text=read(path);
+ assert.equal(text.split(before).length,2,'Expected exactly one patch anchor: '+path);
+ writeFileSync(join(repo,path),text.replace(before,after));
+};
+function run(command,args){
+ const result=spawnSync(command,args,{cwd:app,stdio:'inherit',timeout:20*60*1000});
+ if(result.error)throw result.error;
+ assert.equal(result.status,0,command+' '+args.join(' ')+' failed');
+}
+function walk(dir){
+ return readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(join(dir,entry.name)):[join(dir,entry.name)]);
+}
+let fixture;
+try{
+ assert.deepEqual(JSON.parse(read('courses/registry.json')).courses,['babylon']);
+ fixture=createMultiCourseFixture();
+ const id=fixtureCourseId;
+ for(const courseId of [id,'future-fixture']){
+  const target=join(repo,'courses',courseId);
+  assert.ok(!existsSync(target));
+  cpSync(join(fixture.repository,'courses',courseId),target,{recursive:true,force:false,errorOnExist:true});
+ }
+ patch('courses/registry.json',read('courses/registry.json'),readFileSync(join(fixture.repository,'courses/registry.json'),'utf8'));
+ const policyPath='apps/academy/release/manifest.json';
+ const policy=JSON.parse(read(policyPath));
+ patch(policyPath,read(policyPath),JSON.stringify({...policy,publicationApproved:false},null,2)+'\n');
+ // Only explicit composition adapters are added to the isolated export.
+ patch('apps/academy/course-registration.mjs',
+  "overviewComponent:'@site/src/components/courses/BabylonCourseHome.tsx'}),",
+  "overviewComponent:'@site/src/components/courses/BabylonCourseHome.tsx'}),\n Object.freeze({courseId:'engine-fixture',docsPluginId:'engine-fixture',sidebarPath:'./sidebars/fixture.ts',overviewComponent:'@site/src/components/platform/PlatformEntryPage.tsx'}),");
+ patch('apps/academy/docusaurus.config.ts',
+  "import course from '../../courses/babylon/course.json';",
+  "import course from '../../courses/babylon/course.json';\nimport fixtureCourse from '../../courses/engine-fixture/course.json';\nimport plannedCourse from '../../courses/future-fixture/course.json';");
+ patch('apps/academy/docusaurus.config.ts',
+  'buildCourseDocsConfiguration([course],courseRegistrations,deployment.repositoryUrl)',
+  'buildCourseDocsConfiguration([course,fixtureCourse,plannedCourse],courseRegistrations,deployment.repositoryUrl)');
+ write('apps/academy/sidebars/fixture.ts',[
+  "import snapshot from '../src/curriculum/generated/courses/engine-fixture.json';",
+  "import {readCourseSnapshot} from '../../../packages/learning-core/snapshot.mjs';",
+  "import {createCourseSidebar} from '../src/curriculum/createCourseSidebar';",
+  "export default createCourseSidebar('engine-fixture',readCourseSnapshot(snapshot,'engine-fixture'));",
+ ].join('\n')+'\n');
+ write('apps/academy/src/curriculum/fixtureCourse.ts',[
+  "import descriptor from '../../../../courses/engine-fixture/course.json';",
+  "import snapshot from './generated/courses/engine-fixture.json';",
+  "import versions from '../../../../courses/engine-fixture/versions.json';",
+  "import {createCourseContext} from './courseContextModel';",
+  "export const fixtureCourse=createCourseContext(descriptor,snapshot,{searchPlaceholder:'Search fixture',levels:{}},{version:versions.renderer,languageVersion:'5.9.3',verifiedLevels:[],hasEvidence:false});",
+ ].join('\n')+'\n');
+ patch('apps/academy/src/curriculum/courseComposition.ts',
+  "import { babylonCourse } from './babylonCourse';",
+  "import { babylonCourse } from './babylonCourse';\nimport {fixtureCourse} from './fixtureCourse';");
+ patch('apps/academy/src/curriculum/courseComposition.ts',
+  "[{courseId:'babylon',context:babylonCourse}],",
+  "[{courseId:'babylon',context:babylonCourse},{courseId:'engine-fixture',context:fixtureCourse}],");
+ // The existing Babylon-specific manifest is preserved. Supply only the
+ // explicitly implemented fixture routes in this disposable composition.
+ patch('apps/academy/scripts/route-manifest.mjs',
+  ' return {platform,canonical,redirects};',
+  " canonical.push(...platform.routes.filter(route=>route.courseId==='engine-fixture'&&route.kind!=='course').map(route=>({id:route.id,url:route.path.slice(1),...(route.source?{source:route.source}:{})})));\n return {platform,canonical,redirects};");
+ for(const section of ['roadmap','versions']){
+  write('apps/academy/src/pages/courses/'+id+'/'+section+'.tsx',[
+   "import Layout from '@theme/Layout';",
+   "import Link from '@docusaurus/Link';",
+   "import {useCourseContext} from '../../../curriculum/useCourseContext';",
+   "import LearningVersion from '../../../components/education/LearningVersion';",
+   "export default function FixtureSection(){const course=useCourseContext('engine-fixture');return <Layout title={'Fixture "+section+"'}><main className=\"academy-shell\"><h1>Fixture "+section+"</h1><LearningVersion/><Link to={course.routes.level('beginner')}>Beginner</Link></main></Layout>;}",
+  ].join('\n')+'\n');
+ }
+ // A test-only lazy module gives the browser acceptance a concrete unique
+ // marker to track; neither Babylon nor shared components import it.
+ write('apps/academy/src/components/courses/FixtureRuntime.ts',"export function runFixture(){return 'pf14runtimeuniquemarker';}\n");
+ write('apps/academy/src/components/courses/FixtureRuntimeProbe.tsx',[
+  "import {useState} from 'react';",
+  "export default function FixtureRuntimeProbe(){const [result,setResult]=useState('');return <div><button type=\"button\" onClick={async()=>setResult((await import('./FixtureRuntime')).runFixture())}>Run fixture runtime</button><output data-fixture-runtime>{result}</output></div>;}",
+ ].join('\n')+'\n');
+ const {loadRegisteredCourse}=await import('../../../courses/load.mjs');
+ const {lessonSource}=await import('../../../packages/learning-core/core.mjs');
+ const {releaseErrors,publicationErrors,releasePolicy}=await import('./release-gate.mjs');
+ const courses=['babylon',id].map(courseId=>loadRegisteredCourse(courseId));
+ const second=courses[1];
+ const lesson=second.curriculum.registries[0].modules[0].lessons[0];
+ const lessonPath=second.descriptor.curriculumRoot+'/'+lessonSource(lesson);
+ patch(lessonPath,"import LessonProgress from '@site/src/components/education/LessonProgress';","import LessonProgress from '@site/src/components/education/LessonProgress';\nimport FixtureRuntimeProbe from '@site/src/components/courses/FixtureRuntimeProbe';");
+ patch(lessonPath,'<LessonProgress id="'+lesson.id+'" />','<FixtureRuntimeProbe />\n\n<LessonProgress id="'+lesson.id+'" />');
+ assert.ok(releaseErrors(courses).some(error=>error.includes('Available course outside release scope')));
+ assert.ok(publicationErrors(courses,releasePolicy).some(error=>error.includes('Publication not approved')));
+ report.publicationBlocked=true;
+ run('npm',['ci']);
+ run('npm',['run','typecheck']);
+ run('npm',['run','build']);
+ const {loadRouteManifest}=await import('./route-manifest.mjs');
+ const {inspectBuildRoutes}=await import('./check-build-routes.mjs');
+ const {courseLessonRoute}=await import('../../../courses/course-core.mjs');
+ const {courseSearchPath}=await import('../../../packages/learning-core/search.mjs');
+ const routes=loadRouteManifest(),build=join(app,'build');
+ assert.equal(routes.length,164);
+ assert.equal(routes.filter(route=>route.redirectTo).length,77);
+ assert.deepEqual(inspectBuildRoutes(build,routes),{missing:[],unexpected:[],count:164});
+ const paths=fixture.lessonIds.map(lessonId=>courseLessonRoute(id,second.curriculum.registries[0].modules[0].lessons.find(item=>item.id===lessonId)));
+ const html=path=>readFileSync(join(build,path.slice(1),'index.html'),'utf8');
+ const directory=html('/courses/');
+ assert.ok(directory.includes('/courses/babylon/')&&directory.includes('/courses/engine-fixture/'));
+ assert.ok(html('/courses/'+id+'/').includes('Synthetic renderer'));
+ for(const path of paths){
+  const page=html(path);
+  assert.ok(page.includes(fixtureMarker)&&page.includes('Fixture module'));
+  assert.ok(page.includes('0.1.0'));
+  assert.ok(!page.includes('data-babylon-version'));
+ }
+ const a=courses[0].curriculum.registries[0].modules[0].lessons[0];
+ assert.ok(!html(courseLessonRoute('babylon',a)).includes(fixtureMarker));
+ assert.ok(!existsSync(join(build,'courses/future-fixture')));
+ const index=courseId=>JSON.parse(readFileSync(join(build,courseSearchPath(courseId).slice(1)),'utf8'));
+ assert.equal(Object.keys(index('babylon').lessons).length,72);
+ assert.deepEqual(Object.keys(index(id).lessons),fixture.lessonIds);
+ assert.ok(Object.values(index(id).lessons).every(text=>text.includes(fixtureMarker)));
+ assert.ok(Object.values(index('babylon').lessons).every(text=>!text.includes(fixtureMarker)));
+ const chunks=walk(build).filter(path=>path.endsWith('.js')&&readFileSync(path,'utf8').includes('pf14runtimeuniquemarker'));
+ assert.equal(chunks.length,1,'Expected a unique emitted fixture runtime chunk');
+ report.runtimeChunk=relative(build,chunks[0]).split(sep).join('/');
+ report.routes=routes.length;
+ report.legacyRedirects=77;
+ report.lessons={babylon:72,[id]:2};
+ report.fixtureLessonPaths=paths;
+ report.success=true;
+}catch(error){
+ report.error=String(error.stack??error);
+ throw error;
+}finally{
+ if(fixture)rmSync(fixture.workspace,{recursive:true,force:true});
+ save();
+}

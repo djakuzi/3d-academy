@@ -1,0 +1,47 @@
+name: Platform / Multi-course isolation
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/platform-multi-course.yml'
+      - 'apps/academy/**'
+      - 'courses/**'
+      - 'packages/**'
+      - 'scripts/platform/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-renderer-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Export isolated checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          root="$(mktemp -d "$RUNNER_TEMP/academy-pf14.XXXXXX")"
+          git archive HEAD | tar -xf - -C "$root"
+          echo "PF14_ISOLATED_ROOT=$root" >> "$GITHUB_ENV"
+          echo "PF14_REPORT_DIR=$RUNNER_TEMP/academy-pf14-report" >> "$GITHUB_ENV"
+      - name: Build and verify actual two-course renderer
+        run: node "$PF14_ISOLATED_ROOT/apps/academy/scripts/multi-course-build.mjs"
+      - name: Save QA evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: platform-multi-course-evidence
+          path: ${{ runner.temp }}/academy-pf14-report
+          if-no-files-found: warn
+      - name: Confirm canonical checkout is untouched
+        if: always()
+        run: |
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git show HEAD:apps/academy/release/manifest.json | cmp - apps/academy/release/manifest.json
