@@ -3,7 +3,7 @@ import Link from '@docusaurus/Link';
 import { useCourseContext } from '../../../integrations/useCourseContext';
 import { useProgress } from '../../../features/progress/useProgress';
 import { courseLearningResume } from '../../../core/learningResume';
-import profile from '../../../curriculum/roadmap-profile.json';
+import profile from '../../../../../../courses/babylon/roadmap-profile.json';
 
 export default function Roadmap() {
  const course=useCourseContext();

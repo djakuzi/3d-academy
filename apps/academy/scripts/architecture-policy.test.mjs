@@ -34,6 +34,10 @@ test('Academy client uses course directory contracts and explicit course metadat
  assert.equal(boundaryViolation(edge(adapter,'courses/babylon/presentation.json')),null);
  assert.equal(boundaryViolation(edge(adapter,'courses/babylon/learning-versions.json')),null);
  assert.equal(boundaryViolation(edge(versionPage,'courses/babylon/learning-versions.json')),null);
+ const roadmapPage='apps/academy/src/pages/courses/babylon/roadmap.tsx';
+ assert.equal(boundaryViolation(edge(roadmapPage,'courses/babylon/roadmap-profile.json')),null);
+ assert.equal(boundaryViolation(edge(generic,'courses/babylon/roadmap-profile.json')),'private-course-import');
+ assert.equal(boundaryViolation(edge(roadmapPage,'courses/engine/roadmap-profile.json')),'private-course-import');
  assert.equal(boundaryViolation(edge(generic,'courses/babylon/course.json')),'private-course-import');
  assert.equal(boundaryViolation(edge(adapter,'courses/engine/course.json')),'private-course-import');
  assert.equal(boundaryViolation(edge(versionPage,'courses/babylon/presentation.json')),'private-course-import');
@@ -59,4 +63,8 @@ test('tracked repository respects import ownership policy',()=>{
  assert.deepEqual(report.diagnostics,[]);
  assert.deepEqual(report.skipped,[]);
  assert.deepEqual(boundaryViolations(report.edges),[]);
+ // Retire the unused single-course compatibility module only after this
+ // tracked JS/TS/MDX dependency proof succeeds on the integrated SHA.
+ assert.deepEqual(report.edges.filter(edge=>edge.target==='apps/academy/src/curriculum/catalog.ts'),[],'legacy catalog still has tracked module consumers');
+ assert.ok(!report.edges.some(edge=>edge.target==='apps/academy/src/curriculum/roadmap-profile.json'),'retired roadmap path still has a consumer');
 });

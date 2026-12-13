@@ -9,6 +9,7 @@ const packageEntries={
 const courseClientEntries=new Map([
  ['apps/academy/src/integrations/babylonCourse.ts',new Set(['courses/babylon/course.json','courses/babylon/presentation.json','courses/babylon/learning-versions.json'])],
  ['apps/academy/src/pages/courses/babylon/versions.tsx',new Set(['courses/babylon/learning-versions.json'])],
+ ['apps/academy/src/pages/courses/babylon/roadmap.tsx',new Set(['courses/babylon/roadmap-profile.json'])],
 ]);
 const courseDirectoryEntries=new Set(['courses/course-core.mjs','courses/course-core.d.mts']);
 const lessonEntries=new Set(['LessonPrerequisites.tsx','LessonProgress.tsx','KnowledgeCheck.tsx'].map(name=>'apps/academy/src/components/education/'+name));

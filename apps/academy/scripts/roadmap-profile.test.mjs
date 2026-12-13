@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 test('roadmap descriptors cover every canonical level and match established project names',()=>{
  const {levels}=JSON.parse(read('../../../courses/babylon/curriculum/levels.json'));
- const profile=JSON.parse(read('../src/curriculum/roadmap-profile.json'));
+ const profile=JSON.parse(read('../../../courses/babylon/roadmap-profile.json'));
  const architecture=read('../../../docs/project/curriculum/index.md');
  assert.deepEqual(Object.keys(profile),levels.map(level=>level.id));
  for(const level of levels){
