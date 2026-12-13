@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {planRelease,validateRequest,assertHead,inspectVersion,awaitVersionState} from './release-publication.mjs';
 const main='refs/heads/main',sha='a'.repeat(40),other='b'.repeat(40);
 const request={schemaVersion:1,version:'v2.0.0',title:'Foundation 2.0',notes:'Fixture'};
@@ -62,4 +63,23 @@ test('release visibility retry is bounded and fails immediately on a conflict',a
  reads=0;pauses=0;
  await assert.rejects(awaitVersionState(()=>{reads++;throw Error('Existing tag differs from release SHA');},s=>s.released,{attempts:8,pause:async()=>{pauses++;}}),/Existing tag differs/);
  assert.equal(reads,1);assert.equal(pauses,0);
+});
+
+test('publication requires same-workflow multi-course acceptance and dry-run can request it without publication',()=>{
+ const workflow=readFileSync(new URL('../../../.github/workflows/documentation-verify.yml',import.meta.url),'utf8');
+ const isolation=readFileSync(new URL('../../../.github/workflows/platform-multi-course.yml',import.meta.url),'utf8');
+ assert.match(isolation,/^  workflow_call:$/m);
+ const job=workflow.match(/^  multi-course:\n([\s\S]*?)(?=^  [a-z][a-z-]+:\n)/m)?.[1];
+ assert.ok(job,'Missing reusable multi-course job');
+ assert.match(job,/needs: intent/);
+ assert.match(job,/if: needs\.intent\.outputs\.publish == 'true' \|\| \(github\.event_name == 'workflow_dispatch' && needs\.intent\.outputs\.scalability == 'true'\)/);
+ assert.match(job,/uses: \.\/\.github\/workflows\/platform-multi-course\.yml/);
+ const deploy=workflow.match(/^  deploy:\n([\s\S]*?)(?=^  [a-z][a-z-]+:\n)/m)?.[1];
+ assert.ok(deploy,'Missing deploy job');
+ assert.match(deploy,/needs: \[[^\]\n]*\bmulti-course\b[^\]\n]*\]/);
+ assert.match(deploy,/needs\.intent\.outputs\.publish == 'true'/);
+ assert.match(deploy,/needs\.multi-course\.result == 'success'/);
+ assert.match(isolation,/assert\.equal\(build\.sha,process\.env\.GITHUB_SHA\)/);
+ assert.match(isolation,/assert\.equal\(browser\.sha,build\.sha\)/);
+ assert.doesNotMatch(isolation,/actions\/(?:upload-pages-artifact|deploy-pages)@/);
 });

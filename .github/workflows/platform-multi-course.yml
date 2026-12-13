@@ -9,6 +9,7 @@ on:
       - 'packages/**'
       - 'scripts/platform/**'
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:

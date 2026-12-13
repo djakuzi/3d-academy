@@ -332,6 +332,10 @@ Added Playwright browser acceptance to the isolated multi-course workflow, after
 
 Reuse existing client Webpack module graph capture in the disposable two-course build. SHA and emitted JS hashes checked, classify actual @babylonjs modules and fixture runtime by module identifiers (including concatenated modules already handled by collector), reject empty or mixed engine chunks; compare fixture graph with existing unique marker evidence. Browser cold home/directory/fixture lesson samples must request zero Babylon engine chunks; separate real Transform Studio WebGL positive control must render and request classified engine chunks, never fixture runtime. Unit tests cover classification and malformed/mixed evidence. This verifies engine dependency requests, not absence of eagerly loaded course metadata or lightweight course UI, and does not establish PWA isolation. 1af8cfa Academy verify, Technical Documentation, F10 and compose-preview succeeded; browser/routes/labs/composed-browser still running at check. Both first PF14 runs still building. New checks are not yet executed; publication blocked.
 
+## PF13/PF14 — bind multi-course evidence to the release workflow
+
+Confirmed actual two-course build 4f4da01, run 49092027087, job 151010496956, artifact 16666872674: TypeScript and Docusaurus succeeded, 164 routes, 77 exact redirects, 72 Babylon navigation pages, 72/2 search documents and 338 scripts checked. F10 8d38c28 run 49091855432 passed 127/127 budget checks, 572 synthetic lessons and 662 routes. These are separate SHAs. At this check 7eeaff7 browser verification and 1884290 build were running; full acceptance remains open. Made PF14 workflow callable, added a same-run required multi-course job for every publication request and for explicit manual scalability dry-runs. Deploy requires its success; no additional publication authority, permissions, policy or content scope. Added source contract test for the dependency, exact SHA and QA-only artifact. Ordinary push still uses standalone workflow when relevant; no redundant PF14 caller on routine pushes. New CI not yet verified.
+
 ## Этапы
 
 | ID | Результат | Статус |

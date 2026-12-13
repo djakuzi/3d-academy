@@ -16,7 +16,7 @@ on:
         default: false
         required: false
       scalability_audit:
-        description: 'Run isolated six-level scalability audit without requiring publication'
+        description: 'Run isolated six-level and multi-course audits without requiring publication'
         type: boolean
         default: false
         required: false
@@ -121,6 +121,11 @@ jobs:
     needs: intent
     if: needs.intent.outputs.scalability == 'true'
     uses: ./.github/workflows/foundation-scalability.yml
+
+  multi-course:
+    needs: intent
+    if: needs.intent.outputs.publish == 'true' || (github.event_name == 'workflow_dispatch' && needs.intent.outputs.scalability == 'true')
+    uses: ./.github/workflows/platform-multi-course.yml
 
   compose-preview:
     needs: [verify, technical-documentation]
@@ -401,8 +406,8 @@ jobs:
           if-no-files-found: warn
 
   deploy:
-    needs: [intent, verify, browser, routes, laboratories, visuals, security, compose-preview, composed-browser, scalability]
-    if: github.ref == 'refs/heads/main' && needs.intent.outputs.publish == 'true' && needs.scalability.result == 'success'
+    needs: [intent, verify, browser, routes, laboratories, visuals, security, compose-preview, composed-browser, scalability, multi-course]
+    if: github.ref == 'refs/heads/main' && needs.intent.outputs.publish == 'true' && needs.scalability.result == 'success' && needs.multi-course.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
