@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {inventory} from './architecture-inventory.mjs';
+import {execFileSync} from 'node:child_process';
+import {readFileSync,existsSync} from 'node:fs';
 import {boundaryViolation,boundaryViolations} from './architecture-policy.mjs';
 
 const edge=(source,target,resolution='tracked',specifier=target)=>({source,target,resolution,specifier,line:1});
@@ -88,8 +90,18 @@ test('tracked repository respects import ownership policy',()=>{
  assert.deepEqual(report.diagnostics,[]);
  assert.deepEqual(report.skipped,[]);
  assert.deepEqual(boundaryViolations(report.edges),[]);
- // Retire the unused single-course compatibility module only after this
- // tracked JS/TS/MDX dependency proof succeeds on the integrated SHA.
+ // The retired single-course compatibility module must not regain consumers.
  assert.deepEqual(report.edges.filter(edge=>edge.target==='apps/academy/src/curriculum/catalog.ts'),[],'legacy catalog still has tracked module consumers');
  assert.ok(!report.edges.some(edge=>edge.target==='apps/academy/src/curriculum/roadmap-profile.json'),'retired roadmap path still has a consumer');
+});
+
+test('curriculum directory contains no tracked implementation or retired catalog file references',()=>{
+ const root=new URL('../../../',import.meta.url);
+ const tracked=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
+ assert.deepEqual(tracked.filter(path=>path.startsWith('apps/academy/src/curriculum/')),[],'curriculum is generated-only');
+ assert.equal(existsSync(new URL('apps/academy/src/curriculum/catalog.ts',root)),false);
+ const retired=/(?:^|[^\w-])curriculum\/catalog(?:\.ts)?(?=$|[^\w./-])/;
+ const own='apps/academy/scripts/architecture-policy.test.mjs';
+ const stale=tracked.filter(path=>path!==own&&/\.(?:[cm]?[jt]s|[jt]sx|mdx|json|ya?ml|sh|toml)$/.test(path)&&retired.test(readFileSync(new URL(path,root),'utf8')));
+ assert.deepEqual(stale,[],'retired catalog path remains in executable source or configuration');
 });
