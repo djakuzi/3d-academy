@@ -7,6 +7,19 @@ sidebar_position: 6
 
 Локальная команда npm run verify выполняется в apps/academy. Она включает валидацию curriculum, unit-тесты, lint, TypeScript, сборку и проверку состава маршрутов. Независимые примеры устанавливаются и собираются отдельно.
 
+## Выборочные unit-тесты
+
+Из `apps/academy` после `npm ci`:
+
+```bash
+npm run test:list
+npm run test:suite -- architecture
+npm run test:suite -- tooling
+npm test
+```
+
+Доступные области: architecture, platform, learning, babylon, tooling, release. Каноническое распределение файлов — `apps/academy/scripts/test-suites.json`: каждый unit-тест зарегистрирован ровно один раз. Выборочный запуск выполняет тот же pretest, проверяет целостность списка и запускает только одну указанную область. `npm test` выполняет полный набор, а `npm run verify` дополнительно проверяет приложение целиком. Выборочные тесты предназначены для локальной итерации и не заменяют обязательные CI, браузерные, security и release gates.
+
 ## Проверки CI
 
 | Задание | Что проверяет |

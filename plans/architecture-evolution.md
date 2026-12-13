@@ -39,7 +39,7 @@ Keep apps/academy, apps/documentation, courses/<courseId>, packages/learning-cor
 | A05 | UI / CSS | token, component and feature ownership; four-mode regression; accessible controls | started: global cascade and first colocated CSS Modules |
 | A06 | CLI and generation | deterministic, validated course/level/module/lesson/lab scaffolding; dry-run, no overwrite, planned by default | started: planned-course scaffold prepared |
 | A07 | Test/CI structure | discoverable owner-based suites; same mandatory coverage and artifact lineage | started: explicit unit test ownership inventory prepared |
-| A08 | Documentation | project/apps/courses/packages ownership, stable slugs, links/index checks | pending |
+| A08 | Documentation | project/apps/courses/packages ownership, stable slugs, links/index checks | started: verification and setup documentation sync |
 | A09 | Agent tooling | scoped AGENTS, skill sources and manifests, no duplicate skills; report actual activation separately | pending |
 | A10 | Acceptance | exact-SHA full CI, synthetic second course + six-level budgets, no content or storage regressions, actual publication after explicit intent | pending |
 
@@ -209,3 +209,11 @@ Classify every Academy unit test into architecture, platform, learning, Babylon,
 ## A07 — filtered owner runner (prepared)
 
 Add test:list and test:suite scripts with validated exact selection, no shell or arbitrary test flags. Preserve the existing full npm test command, verify chain, generated pretest and all workflow gates. Filtered runner validates complete file coverage before selection, fails on missing/duplicate/unsafe entries and propagates child process failure. Four local runner contract tests passed in a temporary fixture populated with the exact 85 manifest filenames and a minimal package scripts fixture; these are not the full application unit tests. Verify actual tracked file membership separately. A05 full automated CI on 3a7a475 succeeded (49160308305, including four visual jobs and Inspector/security); independent human scoring still open. Full exact-SHA A06/A07 acceptance remains pending.
+
+## A07 — tracked inventory and partial CI evidence
+
+At exact main SHA a89ddadac418259c9e932b3a04cbb2752ae97870, the complete Git tree (not truncated) contains 85 tracked top-level Academy unit test files, matching the six manifest suites exactly (no missing or extra entries). Platform / Multi-course isolation [49163491955](https://github.com/djakuzi/3d-academy/actions/runs/49163491955) and Foundation / Scalability [49163491869](https://github.com/djakuzi/3d-academy/actions/runs/49163491869) succeeded. Documentation / Verify [49163491989](https://github.com/djakuzi/3d-academy/actions/runs/49163491989) was pending at inspection; A06/A07 remain open.
+
+## A08 — verification and setup documentation (prepared)
+
+Document owner-filtered test commands in Academy's existing verification page; distinguish local iteration from full gates. Correct the obsolete pre-Foundation release statement on the setup page: GitHub latest stable release is v4.0.0, published 2026-12-13. Preserve both document paths, frontmatter slugs and independent Documentation build. No dependency, curriculum, CI gate, publication or tag change. Documentation link/index/build acceptance remains pending.
