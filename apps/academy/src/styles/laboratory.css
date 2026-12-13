@@ -112,3 +112,31 @@
     overflow-wrap:break-word;
   }
 }
+
+/* Relay parameters follow the learner's task order. Native fieldsets keep
+   the group name available to assistive technology; nothing is collapsed. */
+.relay-control-groups { container:relay-controls / inline-size; }
+.relay-control-groups .lab-control-group {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--academy-space-2);
+  padding:var(--academy-space-2);
+  min-width:0;
+}
+.relay-control-groups .lab-control-group > label { min-width:0; }
+.relay-control-groups .lab-slider span { flex-wrap:wrap; }
+.relay-control-groups .lab-slider output { flex-shrink:0; }
+@media (min-width:997px) {
+  @container relay-controls (min-width:17rem) {
+    .relay-control-groups .lab-control-group .lab-slider {
+      grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+      align-items:center;
+      gap:var(--academy-space-2);
+    }
+    .relay-control-groups .lab-control-group .lab-slider > span {
+      font-size:.875rem;
+      line-height:1.4;
+    }
+    .relay-control-groups .lab-control-group .lab-slider input { min-width:0; }
+  }
+}

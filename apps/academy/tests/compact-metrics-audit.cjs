@@ -4,7 +4,10 @@ const path=require('node:path');
 const cases=[
  {id:'camera',suffix:'cameras-fov',name:'Camera Simulator',count:6},
  {id:'material',suffix:'materials-diffuse',name:'Material Studio',count:6},
- {id:'relay',suffix:'practice-reproduce',name:'Relay Workshop',count:4}
+ {id:'relay',suffix:'practice-reproduce',name:'Relay Workshop',count:4,groups:[['geometry',3],['architecture',2],['camera',3],['lighting',3],['appearance',2]]},
+ {id:'relay-composition',suffix:'practice-geometry-composition',name:'Relay Workshop',count:3,groups:[['geometry',3]],extra:true},
+ {id:'relay-architecture',suffix:'practice-architecture-scene',name:'Relay Workshop',count:4,groups:[['geometry',3],['architecture',2]],extra:true},
+ {id:'relay-presentation',suffix:'practice-camera-light-practice',name:'Relay Workshop',count:4,groups:[['camera',3],['lighting',3]],extra:true}
 ];
 const modes=[
  {width:320,height:720,theme:'light',mobile:true},
@@ -14,6 +17,46 @@ const modes=[
  {width:1440,height:1000,theme:'light',mobile:false},
  {width:1440,height:1000,theme:'dark',mobile:false}
 ];
+const casesFor=mode=>cases.filter(entry=>!entry.extra||(mode.width===390&&mode.theme==='light')||(mode.width===1440&&mode.theme==='dark'));
+async function auditRelayGroups(lab,entry,mode){
+ const groups=lab.locator('.relay-control-groups > fieldset');
+ const data=await groups.evaluateAll(nodes=>nodes.map(node=>{
+  const r=node.getBoundingClientRect();
+  const inputs=[...node.querySelectorAll('input,select')];
+  return {id:node.dataset.relayGroup,legend:node.querySelector('legend')?.textContent,
+   height:r.height,controls:inputs.map(input=>{
+    const b=input.getBoundingClientRect(),style=getComputedStyle(input);
+    return {name:input.getAttribute('aria-label')||input.closest('label')?.textContent?.trim(),
+     type:input.type,height:b.height,width:b.width,visible:style.visibility==='visible'&&b.width>0&&b.height>0,
+     inside:b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1};
+   })};
+ }));
+ assert.deepEqual(data.map(g=>[g.id,g.controls.length]),entry.groups,'Task-specific parameter groups');
+ assert.ok(data.every(g=>g.legend&&g.controls.every(c=>c.name&&c.visible&&c.inside)));
+ assert.equal(await lab.locator('.lab-controls input,.lab-controls select').count(),entry.groups.reduce((n,g)=>n+g[1],0));
+ const slider=lab.locator('.lab-controls input[type=range]').first();
+ const baseline=await slider.inputValue();
+ const code=lab.locator('.lab-code pre code');
+ const baselineCode=await code.innerText();
+ const end=await slider.getAttribute('max');
+ await slider.press(baseline===end?'Home':'End');
+ assert.notEqual(await slider.inputValue(),baseline,'Keyboard control remains functional');
+ assert.notEqual(await code.innerText(),baselineCode,'Code reflects edited parameter');
+ await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+ assert.equal(await slider.inputValue(),baseline);
+ assert.equal(await code.innerText(),baselineCode);
+ if(entry.id==='relay'){
+  const controls=lab.locator('.lab-controls input,.lab-controls select');
+  const snapshot=()=>controls.evaluateAll(nodes=>nodes.map(n=>n.type==='checkbox'?n.checked:n.value));
+  const before=await snapshot();
+  await lab.getByRole('button',{name:'Эталон',exact:true}).click();
+  assert.equal(await lab.locator('.lab-controls input:enabled,.lab-controls select:enabled').count(),0);
+  await lab.getByRole('button',{name:'Моя сцена',exact:true}).click();
+  assert.deepEqual(await snapshot(),before);
+  assert.equal(await lab.locator('.lab-controls input:enabled,.lab-controls select:enabled').count(),before.length);
+ }
+ return data;
+}
 async function auditCompactMetrics(browser,address,output){
  await fs.mkdir(output,{recursive:true});
  const report={sha:process.env.GITHUB_SHA||null,rows:[]};
@@ -24,7 +67,7 @@ async function auditCompactMetrics(browser,address,output){
    const page=await context.newPage();let errors=[];
    page.on('pageerror',error=>errors.push(error.message));
    try{
-    for(const entry of cases){
+    for(const entry of casesFor(mode)){
      errors=[];
      const row={...mode,case:entry.id};report.rows.push(row);
      const prefix=mode.width+'-'+mode.theme+'-'+entry.id;
@@ -68,6 +111,17 @@ async function auditCompactMetrics(browser,address,output){
       }
       assert.ok(row.layout.controls.length>0);
       if(mode.mobile)assert.ok(row.layout.controls.every(height=>height>=43.5),'Preserve 44px range controls');
+      if(entry.groups){
+       row.groups=await auditRelayGroups(lab,entry,mode);
+       const panel=lab.locator('.relay-control-groups');
+       await panel.evaluate(el=>{
+        const nav=document.querySelector('.navbar');
+        window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-Math.max(0,nav?.getBoundingClientRect().bottom||0)-12,behavior:'instant'});
+       });
+       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+       row.controlsFile=prefix+'-control-groups.png';
+       await page.screenshot({path:path.join(output,row.controlsFile),animations:'disabled'});
+      }
       const group=lab.locator('.academy-stat-grid').first();
       await group.evaluate(el=>{
        const nav=document.querySelector('.navbar');
@@ -87,7 +141,7 @@ async function auditCompactMetrics(browser,address,output){
    }finally{await context.close();}
   }
  }finally{await fs.writeFile(path.join(output,'compact-metrics.json'),JSON.stringify(report,null,2)+'\n');}
- assert.equal(report.rows.filter(row=>row.success).length,cases.length*modes.length);
+ assert.equal(report.rows.filter(row=>row.success).length,modes.reduce((sum,mode)=>sum+casesFor(mode).length,0));
  console.log('Compact laboratory metrics: '+report.rows.length+' layout cases passed.');
 }
 module.exports={auditCompactMetrics};

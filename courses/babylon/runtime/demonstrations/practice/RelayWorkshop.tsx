@@ -16,6 +16,12 @@ const controls=[
  {id:'fill',label:'Заполняющий свет',min:0,max:.75,step:.05,group:'presentation'},
  {id:'azimuth',label:'Азимут света',min:-180,max:180,step:15,group:'presentation'},
 ] as const;
+const controlGroups=[
+ {id:'geometry',title:'Геометрия',parameters:['baseWidth','towerHeight','towerX']},
+ {id:'architecture',title:'Архитектура',parameters:['roofWidth','roofY']},
+ {id:'camera',title:'Камера',parameters:['alpha','beta','radius']},
+ {id:'lighting',title:'Освещение',parameters:['key','fill','azimuth']},
+] as const;
 const palette=[{value:'#527f96',name:'Серо-синий'},{value:'#bb7555',name:'Терракотовый'},{value:'#369f91',name:'Бирюзовый'}];
 function RelayPlan({p,showRoof}:{p:Parameters;showRoof:boolean}){
  const footprints=relayFootprints(p);
@@ -42,9 +48,15 @@ export default function RelayWorkshop({mode}:{mode:Mode}){
   <p>Платформа, корпус, крыша, дверь, панели, мачта и маяк собраны из примитивов. Положение мачты и маяка связано с высотой платформы и мачты. Камера управляется только контролами, чтобы сравнения были воспроизводимыми.</p>
   {mode==='reproduce'&&<div className="lab-tabs" role="group" aria-label="Сравнение сцен"><button aria-pressed={!showRef} onClick={()=>setShowRef(false)}>Моя сцена</button><button aria-pressed={showRef} onClick={()=>setShowRef(true)}>Эталон</button></div>}
   <div className="lab-layout">{active?<SceneCanvas parameters={showRef?reference:p} loadScene={loadScene} resetVersion={0} label={showRef?'Эталон станции':'Рабочая сцена станции'}/>:<div className="lab-viewport lab-preview" data-viewport-state="stopped"><div>WebGL не запущен.<p>Запустите сцену для визуального сравнения.</p></div></div>}
-   <div className="lab-controls" role="group" aria-label="Параметры эксперимента">
-    {controls.filter(c=>visible(c.group)).map(({id,label,min,max,step})=><label key={id} className="lab-slider"><span>{label} <output>{p[id]}</output></span><input aria-label={label} type="range" min={min} max={max} step={step} disabled={showRef} value={p[id]} onChange={e=>change(id,e.target.valueAsNumber)}/></label>)}
-    {mode==='reproduce'&&<><label>Цвет корпуса<select aria-label="Цвет корпуса" value={p.bodyColor} disabled={showRef} onChange={e=>change('bodyColor',e.target.value)}>{palette.map(c=><option key={c.value} value={c.value}>{c.name}</option>)}</select></label><label><input type="checkbox" checked={p.beacon} disabled={showRef} onChange={e=>change('beacon',e.target.checked)}/> Маяк</label></>}
+   <div className="lab-controls relay-control-groups" role="group" aria-label="Параметры эксперимента">
+    {controlGroups.map(({id,title,parameters})=>{
+     const members=controls.filter(c=>visible(c.group)&&parameters.some(parameter=>parameter===c.id));
+     if(!members.length)return null;
+     return <fieldset key={id} className="lab-control-group" data-relay-group={id}><legend>{title}</legend>
+      {members.map(({id,label,min,max,step})=><label key={id} className="lab-slider"><span>{label} <output>{p[id]}</output></span><input aria-label={label} type="range" min={min} max={max} step={step} disabled={showRef} value={p[id]} onChange={e=>change(id,e.target.valueAsNumber)}/></label>)}
+     </fieldset>;
+    })}
+    {mode==='reproduce'&&<fieldset className="lab-control-group" data-relay-group="appearance"><legend>Оформление</legend><label>Цвет корпуса<select aria-label="Цвет корпуса" value={p.bodyColor} disabled={showRef} onChange={e=>change('bodyColor',e.target.value)}>{palette.map(c=><option key={c.value} value={c.value}>{c.name}</option>)}</select></label><label><input type="checkbox" checked={p.beacon} disabled={showRef} onChange={e=>change('beacon',e.target.checked)}/> Маяк</label></fieldset>}
    </div></div>
   <RelayPlan p={showRef?reference:p} showRoof={mode!=='composition'}/>
   {showRef&&<p className="academy-note">План и 3D показывают эталон. Числа зазоров и код ниже по-прежнему описывают вашу рабочую конфигурацию.</p>}
