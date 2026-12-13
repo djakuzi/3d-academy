@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useCourseContext } from './useCourseContext';
 import type { CourseContext } from './courseContextModel';
-import { type Milestone } from './progress';
+import { type Milestone } from '../core/progress';
 import { createProgressStore,type ProgressSnapshot } from '../platform/progressStore';
 import { getProgressStorage, subscribeProgress, publishProgressChange } from '../platform/progressBrowser';
 

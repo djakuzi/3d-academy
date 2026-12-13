@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { matchesProgressFilter, moduleIsOpen } from '../src/curriculum/catalogDisplay.ts';
+import { matchesProgressFilter, moduleIsOpen } from '../src/core/catalogDisplay.ts';
 
 test('ordinary catalogue opens next module and respects explicit user choices',()=>{
  assert.equal(moduleIsOpen('intro','intro',false,{}),true);

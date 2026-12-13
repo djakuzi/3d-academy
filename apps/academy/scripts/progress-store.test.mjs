@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createProgressStore} from '../src/platform/progressStore.ts';
 import {createCatalog} from '../../../packages/learning-core/core.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
-import {LEGACY_STORAGE_KEY,progressStorageKey,encodeCourseProgress} from '../src/curriculum/progress.ts';
+import {LEGACY_STORAGE_KEY,progressStorageKey,encodeCourseProgress} from '../src/core/progress.ts';
 
 const ids=new Set(['a','b']);
 const key=progressStorageKey('babylon');

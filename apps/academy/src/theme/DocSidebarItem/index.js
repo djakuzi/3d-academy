@@ -4,7 +4,7 @@ import React from 'react';
 import DocSidebarItem from '@theme-original/DocSidebarItem';
 import { useOptionalCourseContext } from '../../curriculum/useCourseContext';
 import { useProgress } from '../../curriculum/useProgress';
-import { summarizeProgress, lessonSidebarStatus } from '../../curriculum/sidebarProgress';
+import { summarizeProgress, lessonSidebarStatus } from '../../core/sidebarProgress';
 
 function ProgressItem({ meta, originalProps, course }) {
   const { progress, loaded } = useProgress(course.id);

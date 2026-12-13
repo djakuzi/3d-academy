@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { decodeProgress, changeProgress, isApplied, progressStorageKey, encodeCourseProgress, decodeCourseProgress } from '../src/curriculum/progress.ts';
+import { decodeProgress, changeProgress, isApplied, progressStorageKey, encodeCourseProgress, decodeCourseProgress } from '../src/core/progress.ts';
 
 const ids = new Set(['a', 'b']);
 test('invalid or corrupted local storage is ignored', () => {

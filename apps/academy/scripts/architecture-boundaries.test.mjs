@@ -82,7 +82,7 @@ test('Academy core contains only pure, acyclic platform models',()=>{
  const dir=resolve(root,'apps/academy/src/core'),files=sources(dir);
  assert.ok(files.length>0);
  graphCheck(files,dir,{pure:true});
- for(const name of ['catalogPresentation.ts','courseRouteScope.ts']){
+ for(const name of ['catalogPresentation.ts','courseRouteScope.ts','progress.ts','sidebarProgress.ts','catalogDisplay.ts']){
   assert.ok(existsSync(resolve(dir,name)),name);
   assert.equal(existsSync(resolve(root,'apps/academy/src/curriculum',name)),false,name+' duplicate implementation');
  }

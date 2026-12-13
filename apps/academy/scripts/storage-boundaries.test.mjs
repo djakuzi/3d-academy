@@ -4,7 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {resolve,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import ts from 'typescript';
-import {LEGACY_STORAGE_KEY,progressStorageKey} from '../src/curriculum/progress.ts';
+import {LEGACY_STORAGE_KEY,progressStorageKey} from '../src/core/progress.ts';
 import {rubricStorageKey} from '../../../courses/babylon/examples/lunar-outpost/src/outpostModel.ts';
 
 const root=fileURLToPath(new URL('../../../',import.meta.url));

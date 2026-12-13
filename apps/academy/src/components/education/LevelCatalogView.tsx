@@ -6,10 +6,10 @@ import type { LessonRoutes } from '../../../../../packages/learning-core/navigat
 import type { CatalogPresentation } from '../../core/catalogPresentation';
 import { matchesLesson, readCourseSearchIndex } from '../../../../../packages/learning-core/search.mjs';
 import type { AcademyCatalog, LevelCatalog as LevelData } from '../../../../../packages/learning-core/core.mjs';
-import { labels, type Progress } from '../../curriculum/progress';
+import { labels, type Progress } from '../../core/progress';
 import { levelLearningResume } from '../../curriculum/learningResume';
-import { summarizeProgress } from '../../curriculum/sidebarProgress';
-import { matchesProgressFilter, moduleIsOpen } from '../../curriculum/catalogDisplay';
+import { summarizeProgress } from '../../core/sidebarProgress';
+import { matchesProgressFilter, moduleIsOpen } from '../../core/catalogDisplay';
 
 type CatalogViewProps = {
   courseId: string; catalog: AcademyCatalog; level: LevelData; routes: LessonRoutes;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeProgress, lessonSidebarStatus } from '../src/curriculum/sidebarProgress.ts';
+import { summarizeProgress, lessonSidebarStatus } from '../src/core/sidebarProgress.ts';
 
 const lessons = [
  {id:'a',status:'ready'}, {id:'b',status:'ready'}, {id:'c',status:'ready'},

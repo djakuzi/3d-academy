@@ -1,4 +1,4 @@
-import { changeProgress, decodeProgress, decodeCourseProgress, encodeCourseProgress, progressStorageKey, LEGACY_STORAGE_KEY, type Milestone, type Progress } from '../curriculum/progress.ts';
+import { changeProgress, decodeProgress, decodeCourseProgress, encodeCourseProgress, progressStorageKey, LEGACY_STORAGE_KEY, type Milestone, type Progress } from '../core/progress.ts';
 
 type StoragePort = Pick<Storage,'getItem'|'setItem'>;
 export type ProgressSnapshot = {progress:Progress;storageAvailable:boolean};

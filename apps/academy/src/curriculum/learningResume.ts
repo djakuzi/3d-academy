@@ -1,4 +1,4 @@
-import { isApplied, type Progress } from './progress.ts';
+import { isApplied, type Progress } from '../core/progress.ts';
 import type { Lesson, LevelCatalog } from '../../../../packages/learning-core/core.mjs';
 import type { CourseContext } from './courseContextModel.ts';
 

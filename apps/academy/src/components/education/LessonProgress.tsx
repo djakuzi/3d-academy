@@ -1,5 +1,5 @@
 import { useCourseContext } from '../../curriculum/useCourseContext';
-import { labels, milestones, type Milestone } from '../../curriculum/progress';
+import { labels, milestones, type Milestone } from '../../core/progress';
 import { useProgress } from '../../curriculum/useProgress';
 import LessonNavigation from './LessonNavigation';
 

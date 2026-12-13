@@ -34,7 +34,7 @@ Keep apps/academy, apps/documentation, courses/<courseId>, packages/learning-cor
 | --- | --- | --- | --- |
 | A01 | Inventory and baseline | tracked ownership + AST dependency inventory, UI baseline green, documented debt | accepted: published UI 7591b68; inventory and verify on d854f63 |
 | A02 | Ownership and public contracts | local rules, explicit boundaries, import tests, no parallel sources | started: package entry contracts and repository import guard |
-| A03 | Academy internals | move by feature in slices, preserve generated/MDX/theme entry contracts, behavior regressions green | started: pure core and progress browser adapter; verification pending |
+| A03 | Academy internals | move by feature in slices, preserve generated/MDX/theme entry contracts, behavior regressions green | started: pure core models and progress browser adapter; verification pending |
 | A04 | Course registration | second isolated course demonstrates version, docs, context, route and renderer adapters with no accidental Babylon loading; legacy retained | pending |
 | A05 | UI / CSS | token, component and feature ownership; four-mode regression; accessible controls | pending |
 | A06 | CLI and generation | deterministic, validated course/level/module/lesson/lab scaffolding; dry-run, no overwrite, planned by default | pending |
@@ -77,3 +77,7 @@ Move the existing dependency-free courseRouteScope and catalogPresentation model
 ## A03 — progress platform adapter
 
 Move the existing port-driven progressStore to src/platform and extract browser storage access, storage-event subscription, scoped custom events and cleanup into progressBrowser. useProgress retains React state, course selection and the same read-before-subscribe order. The existing progress.ts model remains in curriculum for the next pure-core migration; this is a temporary explicit dependency. No change to v1/v2 keys, envelope, fallback, migration or lesson identity. Update actual storage-owner inventory, store tests, multi-course isolation imports and AST hook guard. Add event isolation and unsubscribe tests using an injected EventTarget; no browser is accessed at import time. Generated and MDX contracts are untouched. Acceptance depends on exact-SHA CI; do not infer passing tests from the commit.
+
+## A03 — pure progress models
+
+Move progress, sidebarProgress and catalogDisplay unchanged into src/core. The storage adapter, React hook, resume helper, catalogue view, lesson progress and sidebar now consume the new core paths. Update the existing unit and storage-contract tests; extend the core purity and duplicate-path guard. The original source blobs are retained verbatim at their new locations; no forwarding modules, persistence migration changes, UI changes or generated content changes. learningResume still depends on the curriculum context type and public shared types; move it in a separate slice with an explicit type-only boundary. No claim of CI acceptance until exact-SHA checks complete.
