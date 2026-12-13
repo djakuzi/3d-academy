@@ -22,6 +22,28 @@ assert.ok(!existsSync(reportDir),'Use fresh report directory');
 mkdirSync(reportDir,{recursive:true});
 const report={schemaVersion:1,sha:process.env.GITHUB_SHA,success:false,publicationBlocked:false};
 const save=()=>writeFileSync(join(reportDir,'build.json'),JSON.stringify(report,null,2)+'\n');
+// Shared infrastructure must be exercised verbatim. Only canonical registry,
+// explicit adapters, fixture pages/content and publication policy may change.
+const sharedInfrastructure=[
+ 'apps/academy/docusaurus.config.ts',
+ 'apps/academy/course-docs-config.mjs',
+ 'apps/academy/scripts/route-manifest.mjs',
+ 'apps/academy/scripts/implemented-course-scope.mjs',
+ 'apps/academy/scripts/generate-curriculum.mjs',
+ 'apps/academy/scripts/search-index.mjs',
+ 'apps/academy/plugins/curriculum-routes.cjs',
+ 'apps/academy/plugins/platform-entry-routes.cjs',
+ 'apps/academy/src/integrations/courseContextModel.ts',
+ 'apps/academy/src/integrations/courseContextRegistry.ts',
+ 'apps/academy/src/integrations/useCourseContext.ts',
+ 'apps/academy/src/platform/createCourseSidebar.ts',
+ 'apps/academy/src/features/progress/useCourseProgress.ts',
+];
+const hashSource=path=>createHash('sha256').update(readFileSync(join(repo,path))).digest('hex');
+const sharedHashes=Object.fromEntries(sharedInfrastructure.map(path=>[path,hashSource(path)]));
+function assertSharedInfrastructure(){
+ for(const [path,hash] of Object.entries(sharedHashes))assert.equal(hashSource(path),hash,'Fixture changed shared infrastructure: '+path);
+}
 const read=path=>readFileSync(join(repo,path),'utf8');
 const write=(path,content)=>{const file=join(repo,path);mkdirSync(dirname(file),{recursive:true});writeFileSync(file,content,{flag:'wx'});};
 const patch=(path,before,after)=>{
@@ -102,6 +124,7 @@ try{
  assert.ok(releaseErrors(courses).some(error=>error.includes('Available course outside release scope')));
  assert.ok(publicationErrors(courses,releasePolicy).some(error=>error.includes('Publication not approved')));
  report.publicationBlocked=true;
+ assertSharedInfrastructure();
  run('npm',['ci']);
  run('npm',['run','typecheck']);
  const graphDir=join(reportDir,'client-graph');
@@ -151,6 +174,8 @@ try{
  report.legacyRedirects=77;
  report.lessons={babylon:72,[id]:2};
  report.fixtureLessonPaths=paths;
+ assertSharedInfrastructure();
+ report.unchangedSharedInfrastructure=sharedHashes;
  report.success=true;
 }catch(error){
  report.error=String(error.stack??error);

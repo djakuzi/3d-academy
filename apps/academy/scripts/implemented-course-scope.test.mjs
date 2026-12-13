@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,dirname,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {assertImplementedCourseScope} from './implemented-course-scope.mjs';
+import {courseRegistrations} from '../course-registration.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import {loadRouteManifest,availableSearchIds} from './route-manifest.mjs';
 import {buildSearchIndexes} from './search-index.mjs';
@@ -58,4 +59,16 @@ test('route scope rejects unimplemented available courses without restricting in
  write('courses/engine/course.json',{...engine,status:'available'});
  assert.throws(()=>assertImplementedCourseScope(root),/implemented Academy route scope/);
  assert.equal(loadRegisteredCourse('babylon',root).descriptor.id,'babylon');
+ const adapter={courseId:'engine',docsPluginId:'engine',sidebarPath:'./sidebars/engine.ts',overviewComponent:'@site/src/components/platform/PlatformEntryPage.tsx'};
+ const registrations=[...courseRegistrations,adapter];
+ assert.deepEqual(assertImplementedCourseScope(root,registrations),['babylon','engine']);
+ // Registry membership alone is not sufficient for generators and routes.
+ for(const [patch,error] of [
+  [{docsPluginId:'default'},/Invalid renderer docs plugin identity/],
+  [{sidebarPath:'./sidebars.ts'},/Invalid or duplicate renderer sidebar/],
+  [{overviewComponent:undefined},/Missing or invalid course overview registration/],
+ ])assert.throws(()=>assertImplementedCourseScope(root,[...courseRegistrations,{...adapter,...patch}]),error);
+ assert.throws(()=>assertImplementedCourseScope(root,[...registrations,adapter]),/Duplicate renderer course/);
+ write('courses/engine/course.json',engine);
+ assert.throws(()=>assertImplementedCourseScope(root,registrations),/Renderer outside available course scope/);
 });
