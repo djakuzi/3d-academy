@@ -8,6 +8,7 @@ const {auditUiLabs}=require('./ui-lab-audit.cjs');
 const {auditUiSidebar}=require('./ui-sidebar-audit.cjs');
 const {auditUiMobile}=require('./ui-mobile-audit.cjs');
 const {auditPlatform}=require('./ui-platform-audit.cjs');
+const {auditPwaPresentation}=require('./ui-pwa-presentation-audit.cjs');
 async function auditRoutes(browser,address,output){
  const {loadRouteManifest}=await import('../scripts/route-manifest.mjs');
  const {createFontAudit}=await import('../../../scripts/release/font-audit.mjs');
@@ -120,7 +121,7 @@ async function auditRoutes(browser,address,output){
  // The aggregate still fails CI for any direct-route or interaction failure.
  const uiFailures=[];
  try{assert.deepEqual(failed,[],'Route, theme, lazy WebGL or layout checks failed');}catch(error){uiFailures.push(error);}
- for(const audit of [auditPlatform,auditUiNavigation,auditUiLessons,auditUiLabs,auditUiSidebar,auditUiMobile]){
+ for(const audit of [auditPlatform,auditPwaPresentation,auditUiNavigation,auditUiLessons,auditUiLabs,auditUiSidebar,auditUiMobile]){
   try{await audit(browser,address,output);}catch(error){uiFailures.push(error);}
  }
  if(uiFailures.length)throw new AggregateError(uiFailures,'Route or UI interaction audits failed');

@@ -16,7 +16,7 @@ const order=[
  "home.css",
  "roadmap.css",
  "interactions.css",
- "learning-refinements.css"
+ "learning-visuals.css"
 ];
 
 test('global stylesheet is an explicit ordered entry, with every global CSS file loaded once',()=>{
@@ -147,5 +147,5 @@ test('navbar install action owns local styling for desktop and mobile',()=>{
 test('expanded disclosure interaction stays at the end of the interaction stylesheet',()=>{
  const css=read('interactions.css');
  assert.ok(css.trimEnd().endsWith('.academy-module-toggle[aria-expanded=true] { border-end-start-radius:0; border-end-end-radius:0; --module-track:var(--academy-progress-hover-track); }'));
- assert.doesNotMatch(read('learning-refinements.css'),/\.academy-module-toggle\b/);
+ assert.doesNotMatch(read('learning-visuals.css'),/\.academy-module-toggle\b/);
 });
