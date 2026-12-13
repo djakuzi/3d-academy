@@ -28,10 +28,9 @@ export function loadLegacyRouteManifest(){
  const {curriculum:{manifest,registries}}=loadRegisteredCourse('babylon');
  return buildRouteManifest(manifest,registries);
 }
-function loadLearningRouteInventory(){
- assertImplementedCourseScope();
- const legacy=loadLegacyRouteManifest();
- const platform=loadPlatformCatalog();
+// Keep historical Babylon IDs and aliases as a compatibility projection.
+// Every other implemented course uses the canonical scoped platform routes.
+export function buildLearningRouteInventory(platform,legacy){
  // Activate only migrations whose canonical Docusaurus page and legacy stub exist.
  const active=new Set(legacy.filter(isMigratedRoute).map(route=>route.id));
  const aliases=new Map(createLegacyAliases(platform,'babylon',legacy).map(a=>[a.from,a.to]));
@@ -45,7 +44,14 @@ function loadLearningRouteInventory(){
   return {...route,url:target.slice(1)};
  });
  if(redirects.length!==selectPublishedLegacyRoutes(legacy).length)throw Error('Published route migration is incomplete');
+ canonical.push(...platform.routes.filter(route=>route.courseId&&route.courseId!=='babylon'&&route.kind!=='course').map(route=>({
+  id:route.id,url:route.path.slice(1),...(route.source?{source:route.source}:{}),
+ })));
  return {platform,canonical,redirects};
+}
+function loadLearningRouteInventory(){
+ assertImplementedCourseScope();
+ return buildLearningRouteInventory(loadPlatformCatalog(),loadLegacyRouteManifest());
 }
 function entryPagesFor({platform,canonical}){
  return buildPlatformEntryPages(platform,new Set(canonical.map(route=>'/'+route.url)));
@@ -53,12 +59,14 @@ function entryPagesFor({platform,canonical}){
 export function loadPlatformEntryPages(){
  return entryPagesFor(loadLearningRouteInventory());
 }
-export function loadRouteManifest(){
- const inventory=loadLearningRouteInventory();
+export function buildImplementedRouteManifest(inventory){
  const entries=entryPagesFor(inventory).map(({id,path})=>({id,url:path.slice(1)}));
  const manifest=[...inventory.canonical,...inventory.redirects,...entries];
  if(new Set(manifest.map(r=>r.id)).size!==manifest.length||new Set(manifest.map(r=>r.url)).size!==manifest.length)throw Error('Duplicate implemented route');
  return manifest;
+}
+export function loadRouteManifest(){
+ return buildImplementedRouteManifest(loadLearningRouteInventory());
 }
 export function availableSearchIds(routes){
  return routes.filter(r=>r.scope!=='project'&&r.source?.endsWith('.mdx')).map(r=>r.id).sort();

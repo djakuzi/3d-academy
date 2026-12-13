@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadRegisteredCourse} from '../../../courses/load.mjs';
-import {buildRouteManifest,availableSearchIds} from './route-manifest.mjs';
+import {loadRegisteredCourse,loadPlatformCatalog} from '../../../courses/load.mjs';
+import {createMultiCourseFixture} from './multi-course-fixture.mjs';
+import {rmSync} from 'node:fs';
+import {buildRouteManifest,availableSearchIds,buildLearningRouteInventory,buildImplementedRouteManifest,loadRouteManifest} from './route-manifest.mjs';
 const load=()=>loadRegisteredCourse('babylon').curriculum;
 test('all 78 existing routes, including Transform Studio, are represented',()=>{
  const {manifest,registries}=load();const routes=buildRouteManifest(manifest,registries);
@@ -32,4 +34,32 @@ test('learner route and search manifests contain no project resources',()=>{
  assert.ok(routes.every(r=>!r.url.startsWith('project-sources/')&&r.url!=='project-search.json'));
  assert.equal(availableSearchIds(routes).length,72);
  assert.ok(availableSearchIds(routes).every(id=>!id.startsWith('project-doc:')));
+});
+
+test('implemented route manifest includes scoped second-course routes without mutating Babylon aliases',t=>{
+ const {manifest,registries}=load();
+ const legacy=buildRouteManifest(manifest,registries);
+ const baseline=buildImplementedRouteManifest(buildLearningRouteInventory(loadPlatformCatalog(),legacy));
+ assert.deepEqual(baseline,loadRouteManifest());
+ assert.equal(baseline.length,157);
+ const fixture=createMultiCourseFixture();
+ t.after(()=>rmSync(fixture.workspace,{recursive:true,force:true}));
+ const platform=loadPlatformCatalog(fixture.root);
+ const multi=buildImplementedRouteManifest(buildLearningRouteInventory(platform,legacy));
+ const added=multi.filter(route=>route.id.startsWith('course:'+fixture.courseId+':'));
+ const expected=platform.routes.filter(route=>route.courseId===fixture.courseId).map(route=>({
+  id:route.id,url:route.path.slice(1),...(route.source?{source:route.source}:{}),
+ }));
+ assert.deepEqual([...added].sort((a,b)=>a.id.localeCompare(b.id)),expected.sort((a,b)=>a.id.localeCompare(b.id)));
+ assert.equal(added.length,7);
+ assert.deepEqual(multi.filter(route=>!route.id.startsWith('course:'+fixture.courseId+':')),baseline);
+ assert.deepEqual(multi.filter(route=>route.redirectTo),baseline.filter(route=>route.redirectTo));
+ assert.ok(multi.every(route=>!route.url.includes('future-fixture')));
+ assert.equal(new Set(multi.map(route=>route.id)).size,multi.length);
+ assert.equal(new Set(multi.map(route=>route.url)).size,multi.length);
+ assert.equal(availableSearchIds(multi).length,74);
+ for(const id of fixture.lessonIds){
+  assert.ok(availableSearchIds(multi).includes(id));
+  assert.ok(availableSearchIds(multi).includes('course:'+fixture.courseId+':lesson:'+id));
+ }
 });

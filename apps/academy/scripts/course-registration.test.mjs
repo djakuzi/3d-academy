@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {courseRegistrations,buildCourseDocsOptions,createCourseRendererRegistry,buildCourseDocsConfiguration} from '../course-registration.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import {implementedCourseIds} from './implemented-course-scope.mjs';
+import {loadCourseDocsConfiguration} from '../course-docs-config.mjs';
+import {createMultiCourseFixture} from './multi-course-fixture.mjs';
+import {rmSync} from 'node:fs';
 
 test('Babylon retains classic docs identity and canonical source/edit paths',()=>{
  const course=loadRegisteredCourse('babylon').descriptor;
@@ -75,4 +78,27 @@ test('docs configuration preserves classic Babylon and builds independent named 
  assert.throws(()=>buildCourseDocsConfiguration([babylon,planned],[...courseRegistrations,adapter],repo),/outside available course scope/);
  assert.throws(()=>buildCourseDocsConfiguration([fixture],[adapter],repo),/Missing classic docs registration/);
  assert.throws(()=>buildCourseDocsConfiguration([babylon,babylon],courseRegistrations,repo),/Duplicate docs course descriptor/);
+});
+
+test('build-time docs configuration discovers descriptors without fixture-specific config patches',t=>{
+ const repositoryUrl='https://example.test/repo';
+ const baseline=loadCourseDocsConfiguration(courseRegistrations,repositoryUrl);
+ const previous=buildCourseDocsConfiguration([loadRegisteredCourse('babylon').descriptor],courseRegistrations,repositoryUrl);
+ assert.deepEqual({...baseline.defaultDocs,editUrl:null},{...previous.defaultDocs,editUrl:null});
+ assert.equal(baseline.defaultDocs.editUrl({docPath:'index.md'}),previous.defaultDocs.editUrl({docPath:'index.md'}));
+ assert.deepEqual(baseline.additionalDocsPlugins,[]);
+ const fixture=createMultiCourseFixture();
+ t.after(()=>rmSync(fixture.workspace,{recursive:true,force:true}));
+ const adapter={courseId:fixture.courseId,docsPluginId:fixture.courseId,sidebarPath:'./sidebars/fixture.ts',overviewComponent:'@site/src/components/platform/PlatformEntryPage.tsx'};
+ assert.throws(()=>loadCourseDocsConfiguration(courseRegistrations,repositoryUrl,fixture.root),/Missing course renderer registration/);
+ const multi=loadCourseDocsConfiguration([...courseRegistrations,adapter],repositoryUrl,fixture.root);
+ assert.deepEqual({...multi.defaultDocs,editUrl:null},{...baseline.defaultDocs,editUrl:null});
+ assert.equal(multi.additionalDocsPlugins.length,1);
+ const [name,options]=multi.additionalDocsPlugins[0];
+ assert.equal(name,'@docusaurus/plugin-content-docs');
+ assert.equal(options.id,fixture.courseId);
+ assert.equal(options.path,'../../courses/'+fixture.courseId+'/curriculum');
+ assert.equal(options.routeBasePath,'courses/'+fixture.courseId+'/learn');
+ assert.equal(options.editUrl({docPath:'index.md'}),repositoryUrl+'/edit/main/courses/'+fixture.courseId+'/curriculum/index.md');
+ assert.throws(()=>loadCourseDocsConfiguration([...courseRegistrations,adapter,{...adapter,courseId:'future-fixture',docsPluginId:'future-fixture',sidebarPath:'./sidebars/future.ts'}],repositoryUrl,fixture.root),/outside available course scope/);
 });

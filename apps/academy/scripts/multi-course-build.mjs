@@ -55,12 +55,6 @@ try{
  patch('apps/academy/course-registration.mjs',
   "overviewComponent:'@site/src/components/courses/BabylonCourseHome.tsx'}),",
   "overviewComponent:'@site/src/components/courses/BabylonCourseHome.tsx'}),\n Object.freeze({courseId:'engine-fixture',docsPluginId:'engine-fixture',sidebarPath:'./sidebars/fixture.ts',overviewComponent:'@site/src/components/platform/PlatformEntryPage.tsx'}),");
- patch('apps/academy/docusaurus.config.ts',
-  "import course from '../../courses/babylon/course.json';",
-  "import course from '../../courses/babylon/course.json';\nimport fixtureCourse from '../../courses/engine-fixture/course.json';\nimport plannedCourse from '../../courses/future-fixture/course.json';");
- patch('apps/academy/docusaurus.config.ts',
-  'buildCourseDocsConfiguration([course],courseRegistrations,deployment.repositoryUrl)',
-  'buildCourseDocsConfiguration([course,fixtureCourse,plannedCourse],courseRegistrations,deployment.repositoryUrl)');
  write('apps/academy/sidebars/fixture.ts',[
   "import snapshot from '../src/curriculum/generated/courses/engine-fixture.json';",
   "import {readCourseSnapshot} from '../../../packages/learning-core/snapshot.mjs';",
@@ -80,11 +74,6 @@ try{
  patch('apps/academy/src/app/courseComposition.ts',
   "[{courseId:'babylon',context:babylonCourse}],",
   "[{courseId:'babylon',context:babylonCourse},{courseId:'engine-fixture',context:fixtureCourse}],");
- // The existing Babylon-specific manifest is preserved. Supply only the
- // explicitly implemented fixture routes in this disposable composition.
- patch('apps/academy/scripts/route-manifest.mjs',
-  ' return {platform,canonical,redirects};',
-  " canonical.push(...platform.routes.filter(route=>route.courseId==='engine-fixture'&&route.kind!=='course').map(route=>({id:route.id,url:route.path.slice(1),...(route.source?{source:route.source}:{})})));\n return {platform,canonical,redirects};");
  for(const section of ['roadmap','versions']){
   write('apps/academy/src/pages/courses/'+id+'/'+section+'.tsx',[
    "import Layout from '@theme/Layout';",

@@ -2,12 +2,12 @@ import type { Config } from '@docusaurus/types';
 import type { Options, ThemeConfig } from '@docusaurus/preset-classic';
 import { themes } from 'prism-react-renderer';
 import { deployment } from '../../scripts/platform/deployment.cjs';
-import course from '../../courses/babylon/course.json';
-import { courseRegistrations, buildCourseDocsConfiguration } from './course-registration.mjs';
+import { courseRegistrations } from './course-registration.mjs';
+import { loadCourseDocsConfiguration } from './course-docs-config.mjs';
 
-// Production still supplies only the canonical Babylon descriptor.
-// Isolated builds supply their own complete descriptor and adapter lists.
-const {defaultDocs,additionalDocsPlugins}=buildCourseDocsConfiguration([course],courseRegistrations,deployment.repositoryUrl);
+// Load descriptors from the canonical directory at build time. Renderer
+// registrations remain explicit; planned courses never receive docs plugins.
+const {defaultDocs,additionalDocsPlugins}=loadCourseDocsConfiguration(courseRegistrations,deployment.repositoryUrl);
 
 const config: Config = {
   title: deployment.name,
