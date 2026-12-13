@@ -67,17 +67,17 @@ try{
   "import {createCourseSidebar} from '../src/platform/createCourseSidebar';",
   "export default createCourseSidebar('engine-fixture',readCourseSnapshot(snapshot,'engine-fixture'));",
  ].join('\n')+'\n');
- write('apps/academy/src/curriculum/fixtureCourse.ts',[
+ write('apps/academy/src/integrations/fixtureCourse.ts',[
   "import descriptor from '../../../../courses/engine-fixture/course.json';",
-  "import snapshot from './generated/courses/engine-fixture.json';",
+  "import snapshot from '../curriculum/generated/courses/engine-fixture.json';",
   "import versions from '../../../../courses/engine-fixture/versions.json';",
-  "import {createCourseContext} from './courseContextModel';",
+  "import {createCourseContext} from '../curriculum/courseContextModel';",
   "export const fixtureCourse=createCourseContext(descriptor,snapshot,{searchPlaceholder:'Search fixture',levels:{}},{version:versions.renderer,languageVersion:'5.9.3',verifiedLevels:[],hasEvidence:false});",
  ].join('\n')+'\n');
- patch('apps/academy/src/curriculum/courseComposition.ts',
-  "import { babylonCourse } from './babylonCourse';",
-  "import { babylonCourse } from './babylonCourse';\nimport {fixtureCourse} from './fixtureCourse';");
- patch('apps/academy/src/curriculum/courseComposition.ts',
+ patch('apps/academy/src/app/courseComposition.ts',
+  "import { babylonCourse } from '../integrations/babylonCourse';",
+  "import { babylonCourse } from '../integrations/babylonCourse';\nimport {fixtureCourse} from '../integrations/fixtureCourse';");
+ patch('apps/academy/src/app/courseComposition.ts',
   "[{courseId:'babylon',context:babylonCourse}],",
   "[{courseId:'babylon',context:babylonCourse},{courseId:'engine-fixture',context:fixtureCourse}],");
  // The existing Babylon-specific manifest is preserved. Supply only the

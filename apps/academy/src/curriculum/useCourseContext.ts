@@ -1,6 +1,6 @@
 import { useLocation } from '@docusaurus/router';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
-import { courseContexts } from './courseComposition';
+import { courseContexts } from '../app/courseComposition';
 import type { CourseContext } from './courseContextModel';
 
 // The global PWA Root does not install a selected course.

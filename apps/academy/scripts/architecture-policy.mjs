@@ -7,7 +7,7 @@ const packageEntries={
 // Current explicit client adapters. Build tooling has a separate role: it
 // reads canonical course inputs to generate or validate projections.
 const courseClientEntries=new Map([
- ['apps/academy/src/curriculum/babylonCourse.ts',new Set(['courses/babylon/course.json','courses/babylon/presentation.json','courses/babylon/learning-versions.json'])],
+ ['apps/academy/src/integrations/babylonCourse.ts',new Set(['courses/babylon/course.json','courses/babylon/presentation.json','courses/babylon/learning-versions.json'])],
  ['apps/academy/src/pages/courses/babylon/versions.tsx',new Set(['courses/babylon/learning-versions.json'])],
 ]);
 const courseDirectoryEntries=new Set(['courses/course-core.mjs','courses/course-core.d.mts']);

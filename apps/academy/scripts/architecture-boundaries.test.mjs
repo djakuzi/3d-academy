@@ -181,8 +181,24 @@ test('course context registry and generic hooks do not import course-specific co
  assert.deepEqual(model.host,[]);
  assert.ok(model.edges.every(edge=>!/(?:generated|babylon|useProgress|react|docusaurus)/i.test(edge)));
  const edges=inspect(readFileSync(hook,'utf8'),hook).edges;
- assert.ok(edges.includes('./courseComposition'));
+ assert.ok(edges.includes('../app/courseComposition'));
  assert.ok(edges.every(edge=>!/(?:generated|babylon|courses\/)/i.test(edge)));
+});
+test('application composition and Babylon integration are explicit',()=>{
+ const dir=resolve(root,'apps/academy/src');
+ const composition=resolve(dir,'app/courseComposition.ts');
+ const adapter=resolve(dir,'integrations/babylonCourse.ts');
+ assert.deepEqual(inspect(readFileSync(composition,'utf8'),composition).edges,[
+  '../../course-registration.mjs','../integrations/babylonCourse','../curriculum/courseContextRegistry',
+ ]);
+ assert.deepEqual(inspect(readFileSync(adapter,'utf8'),adapter).edges,[
+  '../../../../courses/babylon/course.json','../curriculum/generated/courses/babylon.json',
+  '../../../../courses/babylon/presentation.json','../../../../courses/babylon/learning-versions.json','../curriculum/courseContextModel',
+ ]);
+ for(const name of ['courseComposition.ts','babylonCourse.ts'])assert.equal(existsSync(resolve(dir,'curriculum',name)),false);
+ const fixture=readFileSync(resolve(root,'apps/academy/scripts/multi-course-build.mjs'),'utf8');
+ assert.ok(fixture.includes('apps/academy/src/app/courseComposition.ts'));
+ assert.ok(fixture.includes('apps/academy/src/integrations/fixtureCourse.ts'));
 });
 test('lesson navigation has explicit feature ownership and keeps the MDX progress entry',()=>{
  const dir=resolve(root,'apps/academy/src');

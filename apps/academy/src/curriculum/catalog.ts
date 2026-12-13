@@ -1,6 +1,6 @@
 // Compatibility exports for the remaining Babylon-specific pages and storage.
 // Generic lesson components resolve their explicit route course context instead.
-import { babylonCourse } from './babylonCourse';
+import { babylonCourse } from '../integrations/babylonCourse';
 
 export type { Lesson } from '../../../../packages/learning-core/core.mjs';
 export const academy=babylonCourse.catalog;
