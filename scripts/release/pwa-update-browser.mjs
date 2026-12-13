@@ -61,7 +61,7 @@ export async function auditPwaUpdate(browser,{root,basePath,output,sha}){
  const openHome=async p=>{
   assert.equal((await p.goto(base.href,{waitUntil:'load',timeout:60000}))?.status(),200);
   await p.waitForFunction(()=>navigator.serviceWorker.controller);
-  await p.getByRole('button',{name:'Скачать Академию для офлайн-работы',exact:true}).waitFor();
+  await p.getByRole('button',{name:'Скачать',exact:true}).waitFor();
  };
  const resume=p=>p.locator('.academy-course-directory article[data-course-id="babylon"] .academy-course-progress[data-loaded=true]');
  const update=p=>p.getByRole('button',{name:'Обновить приложение',exact:true});
@@ -122,7 +122,7 @@ export async function auditPwaUpdate(browser,{root,basePath,output,sha}){
   const gate={arrived:false};
   gate.promise=new Promise(resolve=>{gate.release=resolve;});
   hold=gate;
-  const download=page.getByRole('button',{name:'Скачать Академию для офлайн-работы',exact:true});
+  const download=page.getByRole('button',{name:'Скачать',exact:true});
   await download.click();
   const deadline=Date.now()+15000;
   while(!gate.arrived&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,30));
@@ -144,7 +144,7 @@ export async function auditPwaUpdate(browser,{root,basePath,output,sha}){
   await Promise.all([reloadA,reloadB,update(other).click()]);
   for(const p of [page,other]){
    await p.waitForLoadState('load');
-   await p.getByRole('button',{name:'Скачать Академию для офлайн-работы',exact:true}).waitFor();
+   await p.getByRole('button',{name:'Скачать',exact:true}).waitFor();
    const current=await status(p);assert.equal(current.version,versionB);assert.equal(current.ready,false);
    await resume(p).getByRole('link',{name:'Продолжить обучение',exact:true}).waitFor();
    assert.equal(await resume(p).locator('progress').getAttribute('value'),'1');
@@ -158,7 +158,7 @@ export async function auditPwaUpdate(browser,{root,basePath,output,sha}){
   report.cacheIsolation=true;report.noAutomaticDownload=true;
   await page.screenshot({path:join(output,'academy-pwa-update-complete.png')});
   // Confirm the replacement worker can build a new, verified offline package.
-  await page.getByRole('button',{name:'Скачать Академию для офлайн-работы',exact:true}).click();
+  await page.getByRole('button',{name:'Скачать',exact:true}).click();
   await page.getByRole('button',{name:'Удалить офлайн-копию',exact:true}).waitFor({timeout:240000});
   assert.equal((await status(page)).ready,true);
   const final=await snapshots();assert.deepEqual(final.current,[newCache]);assert.deepEqual(final.protected,protectedCaches);

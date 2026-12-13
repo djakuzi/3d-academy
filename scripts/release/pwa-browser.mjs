@@ -3,7 +3,7 @@ import {join} from 'node:path';
 // The service worker may already control a reloaded page before React effects run.
 // A real status reply proves that Root registered its event listeners and hydrated.
 async function fireInstallPrompt(page){
- await page.getByRole('button',{name:'Скачать Академию для офлайн-работы',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Скачать',exact:true}).waitFor();
  await page.evaluate(()=>window.dispatchEvent(new Event('academy-test-install')));
  // The navbar action is rendered only after Root processes the install event.
  await page.locator('.academy-install-nav').first().waitFor({state:'attached'});
@@ -102,7 +102,7 @@ export async function auditPwa(browser,base,output){
   assert.equal(new URL(manifest.start_url,url('pwa/manifest.webmanifest')).href,base.href);
   assert.equal(new URL(manifest.scope,url('pwa/manifest.webmanifest')).href,base.href);
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/academy-sw.js'));
-  const download=page.getByRole('button',{name:'Скачать Академию для офлайн-работы'});
+  const download=page.getByRole('button',{name:'Скачать'});
   await download.waitFor();
   const metadata=await(await context.request.get(url('pwa/inventory.json'))).json();
   assert.ok(metadata.files>0&&metadata.bytes>0&&metadata.bytes<=150*1024*1024,'Offline package exceeds build budget');
@@ -183,8 +183,8 @@ export async function auditPwa(browser,base,output){
   await page.screenshot({path:join(output,'academy-pwa-offline-lab.png')});
   await page.goto(url(''),{waitUntil:'load'});
   await page.getByRole('button',{name:'Удалить офлайн-копию'}).click();
-  await page.getByRole('button',{name:'Скачать Академию для офлайн-работы'}).waitFor();
-  assert.equal(await page.getByRole('button',{name:'Скачать Академию для офлайн-работы'}).isDisabled(),true,'Offline download must be disabled');
+  await page.getByRole('button',{name:'Скачать'}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Скачать'}).isDisabled(),true,'Offline download must be disabled');
   assert.deepEqual(await page.evaluate(async prefix=> (await caches.keys()).filter(key=>key.startsWith(prefix)),'babylon-academy-offline-v1:'+base.pathname+':'),[],'Current deployment snapshot must actually be removed');
   await assertProtected();
   const fallback=await page.goto(url('courses/babylon/learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
