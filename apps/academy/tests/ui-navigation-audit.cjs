@@ -196,6 +196,9 @@ async function auditUiNavigation(browser,address,output){
    await toggles.first().click();
    assert.equal(await expand.count(),1,'Mixed state must offer expansion');
    await expand.click();await collapse.click();
+   // Restore the ordinary one-open state before testing the filtered scope.
+   await toggles.first().click();
+   assert.equal(await page.locator('.academy-module-toggle[aria-expanded="true"]').count(),1);
    row.catalogDisclosure={allExpanded:true,allCollapsed:true,keyboard:true,singleToggle:true,mixedState:true};
    const query=page.getByRole('searchbox',{name:'Поиск по программе'});
    const available=page.getByRole('checkbox',{name:'Только доступные уроки'});
