@@ -96,6 +96,16 @@ test('generic lesson adapters resolve course context rather than importing a sel
  const file=resolve(root,'apps/academy/src/curriculum/courseContextModel.ts');
  assert.ok(inspect(readFileSync(file,'utf8'),file).edges.every(edge=>!/(?:generated|babylon|useProgress|react|docusaurus)/i.test(edge)));
 });
+test('course context registry and generic hooks do not import course-specific composition data directly',()=>{
+ const dir=resolve(root,'apps/academy/src/curriculum');
+ const registry=resolve(dir,'courseContextRegistry.ts'),hook=resolve(dir,'useCourseContext.ts');
+ const model=inspect(readFileSync(registry,'utf8'),registry,true);
+ assert.deepEqual(model.host,[]);
+ assert.ok(model.edges.every(edge=>!/(?:generated|babylon|useProgress|react|docusaurus)/i.test(edge)));
+ const edges=inspect(readFileSync(hook,'utf8'),hook).edges;
+ assert.ok(edges.includes('./courseComposition'));
+ assert.ok(edges.every(edge=>!/(?:generated|babylon|courses\/)/i.test(edge)));
+});
 test('sidebar factory has no implicit generated catalog or selected course',()=>{
  const file=resolve(root,'apps/academy/src/curriculum/createCourseSidebar.ts');
  const source=readFileSync(file,'utf8'),{edges}=inspect(source,file);

@@ -312,6 +312,10 @@ Entry pages consume an explicit canonical route inventory rather than reversing 
 
 Added createCourseRendererRegistry with exact available scope, unique course/docs/sidebar identities and explicit overview component paths. The actual entry plugin delegates to registerPlatformEntryRoutes: the full directory/overview registration plan is checked before any Docusaurus createData/addRoute side effect. Production continues to supply the frozen Babylon-only registration; isolated fixture supplies its own second generic overview adapter and checks actual route action payloads, correct component selection, missing registration/overview rejection without partial writes. No global mutable fixture registration, environment bypass or production scope change. This proves route registration only: second docs plugin, runtime composition, real build and browser acceptance remain open. Verify 1af8cfa run 49091520418 was in progress at start. New SHA tests and CI pending; publication blocked.
 
+## PF14 — isolated CourseContext composition
+
+Added pure createCourseContextRegistry: validates exact implemented scope, explicit adapter identity and uniqueness; exposes read-only lookup/route resolution/required context without fallback. Generic Docusaurus hooks now delegate to a separate production courseComposition module, which checks its Babylon-only context against explicit renderer registrations. Existing Babylon context, evidence, progress and runtime imports are unchanged. Unit and integrated PF14 tests cover missing/foreign/duplicate/mismatched context, planned/root/directory routes, both base-relative and app-relative lesson URLs, and two scopes sharing local lesson IDs. AST guard forbids engine/generated imports in registry and direct Babylon imports in generic hook. This is synchronous context composition, not lazy chunk isolation or actual second docs plugin/browser evidence. New CI not yet verified; 84aac6e Verify pending and 1af8cfa in progress at start. Production scope and publication block unchanged.
+
 ## Этапы
 
 | ID | Результат | Статус |

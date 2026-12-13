@@ -19,6 +19,7 @@ import {buildCourseDocsOptions,courseRegistrations} from '../course-registration
 import {assertImplementedCourseScope} from './implemented-course-scope.mjs';
 import {releaseErrors,publicationErrors,releasePolicy} from './release-gate.mjs';
 import {createCourseContext} from '../src/curriculum/courseContextModel.ts';
+import {createCourseContextRegistry} from '../src/curriculum/courseContextRegistry.ts';
 import {courseNavigation} from '../src/curriculum/courseNavModel.ts';
 import {createCourseSidebar} from '../src/curriculum/createCourseSidebar.ts';
 import {createProgressStore} from '../src/curriculum/progressStore.ts';
@@ -115,12 +116,23 @@ test('PF14: isolated registered second course flows through shared data, routes,
   return context;
  });
  const [ca,cb]=contexts;
+ const contextRegistry=createCourseContextRegistry(contexts.map(context=>({courseId:context.id,context})),registrations.map(r=>r.courseId));
+ assert.equal(contextRegistry.get('future-fixture'),null);
+ assert.equal(contextRegistry.get(courseId),cb);
+ assert.equal(contextRegistry.get('babylon'),ca);
  for(const base of ['/','/fixture/','/3d-academy/']){
   assert.equal(courseNavigation(nav,base,base).active,null);
+  assert.equal(contextRegistry.resolve(base,base).context,null);
+  assert.equal(contextRegistry.resolve(base+'courses/',base).context,null);
+  assert.equal(contextRegistry.resolve(base+'courses/future-fixture/',base).context,null);
   assert.equal(courseNavigation(nav,base+'courses/',base).active,null);
   for(const context of contexts){
    const active=courseNavigation(nav,base+context.routes.lesson(context.catalog.byId.get(first)).slice(1),base).active;
    assert.equal(active.id,context.id);
+   const href=context.routes.lesson(context.catalog.byId.get(first));
+   assert.equal(contextRegistry.require(base+href.slice(1),base,context.id),context);
+   assert.equal(contextRegistry.require(href,base),context);
+   assert.throws(()=>contextRegistry.require(href,base,context.id==='babylon'?courseId:'babylon'),/Missing or mismatched course context/);
    assert.equal(active.version.to,context.version().href);
    assert.ok(active.learn.to.startsWith('/courses/'+context.id+'/'));
   }

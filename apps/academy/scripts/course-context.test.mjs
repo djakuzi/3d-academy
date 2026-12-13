@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createCourseContext,routeCourseId,normalizeCourseRoute} from '../src/curriculum/courseContextModel.ts';
+import {createCourseContextRegistry} from '../src/curriculum/courseContextRegistry.ts';
 import {createCourseSnapshot} from '../../../packages/learning-core/snapshot.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 
@@ -41,4 +42,26 @@ test('course context isolates catalog, routes, presentation and evidence for ide
  assert.equal(b.version().verified,false);
  assert.equal(b.version('beginner').href,'/courses/other/versions/');
  assert.throws(()=>createCourseContext(second,createCourseSnapshot('babylon',original.curriculum),copy,policy),/snapshot identity/);
+});
+
+test('context registry rejects missing, duplicate, foreign and mismatched adapters before route resolution',()=>{
+ const course=loadRegisteredCourse('babylon');
+ const snapshot=createCourseSnapshot('babylon',course.curriculum);
+ const context=createCourseContext(course.descriptor,snapshot,{searchPlaceholder:'Search',levels:{}},
+  {version:course.version,languageVersion:'5.9.3',verifiedLevels:[],hasEvidence:false});
+ const adapter={courseId:'babylon',context};
+ const registry=createCourseContextRegistry([adapter],['babylon']);
+ assert.equal(registry.get('babylon'),context);
+ assert.equal(registry.get('other'),null);
+ assert.equal(registry.resolve('/fixture/courses/other/','/fixture/').context,null);
+ assert.equal(registry.resolve('/fixture/courses/','/fixture/').context,null);
+ assert.equal(registry.require('/fixture/courses/babylon/','/fixture/','babylon'),context);
+ assert.throws(()=>registry.require('/fixture/courses/babylon/','/fixture/','other'),/Missing or mismatched course context/);
+ assert.throws(()=>registry.require('/fixture/','/fixture/'),/resolved=none/);
+ assert.throws(()=>createCourseContextRegistry([adapter],['babylon','other']),/Missing course context registration/);
+ assert.throws(()=>createCourseContextRegistry([adapter,adapter],['babylon']),/Duplicate course context/);
+ assert.throws(()=>createCourseContextRegistry([adapter],['other']),/outside implemented course scope/);
+ assert.throws(()=>createCourseContextRegistry([{...adapter,courseId:'other'}],['other']),/identity mismatch/);
+ assert.throws(()=>createCourseContextRegistry([adapter],['babylon','babylon']),/Duplicate implemented context/);
+ assert.ok(Object.isFrozen(registry));
 });
