@@ -1,0 +1,25 @@
+/* Home: a compact learning entry point, not a second course catalogue. */
+.academy-home .academy-hero { padding-bottom:var(--academy-space-8); border-bottom:1px solid var(--academy-border); }
+.academy-home .academy-hero h1 { font-size:clamp(2rem,4.5vw,3.8rem); max-width:18ch; }
+.academy-home .academy-hero > * { min-width:0; }
+.academy-home-overview { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--academy-space-4); align-items:stretch; margin-top:var(--academy-space-8); }
+.academy-home-facts { display:grid; gap:var(--academy-space-2); }
+.academy-home-facts > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--academy-space-3); padding:var(--academy-space-4); border:1px solid var(--academy-border); border-radius:var(--academy-radius-panel); background:var(--academy-surface); }
+.academy-home-facts strong { font-size:1.75rem; color:var(--academy-accent); font-variant-numeric:tabular-nums; }
+.academy-home-facts span { color:var(--academy-muted); }
+.academy-home-resume { border:1px solid var(--academy-border); border-inline-start:3px solid var(--academy-accent); border-radius:var(--academy-radius-panel); padding:var(--academy-space-6); background:var(--academy-surface); min-width:0; }
+.academy-home-resume h2 { font-size:1.4rem; overflow-wrap:anywhere; }
+.academy-home-resume p { margin-bottom:var(--academy-space-3); }
+.academy-home-resume .button { margin-top:var(--academy-space-3); min-height:var(--academy-touch-target); white-space:normal; }
+.academy-home-labs,.academy-home .academy-home-method { margin-top:clamp(2rem,5vw,4rem); }
+.academy-home-lab-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:var(--academy-space-4); margin:var(--academy-space-4) 0; }
+.academy-home-lab-grid article { display:flex; flex-direction:column; padding:var(--academy-space-4); border:1px solid var(--academy-border); border-radius:var(--academy-radius-panel); background:var(--academy-surface); min-width:0; }
+.academy-home-lab-grid article a { margin-top:auto; display:flex; align-items:center; min-height:var(--academy-touch-target); }
+.academy-home-capstone { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.8fr); gap:var(--academy-space-6); align-items:center; }
+.academy-home-capstone > * { min-width:0; }
+.academy-home-capstone .academy-actions { margin-bottom:0; }
+.academy-outpost-preview { margin:0; }
+.academy-outpost-preview svg { display:block; width:100%; height:auto; }
+.academy-outpost-preview figcaption { font-size:.8rem; color:var(--academy-muted); margin-top:var(--academy-space-2); }
+@media (max-width:760px) { .academy-home-overview,.academy-home-capstone { grid-template-columns:minmax(0,1fr); } .academy-home-resume { padding:var(--academy-space-4); } }
+

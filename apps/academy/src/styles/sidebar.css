@@ -1,0 +1,12 @@
+/* Learning-only sidebar: native collapse buttons and anchors remain intact. */
+.academy-sidebar-level > .menu__list-item-collapsible > .menu__link { font-weight:700; }
+.academy-sidebar-module > .menu__list-item-collapsible > .menu__link { font-size:.88rem; line-height:1.45; }
+.academy-sidebar-lesson > .menu__link { font-size:.84rem; line-height:1.5; border-inline-start:2px solid transparent; overflow-wrap:anywhere; }
+.academy-sidebar-lesson > .menu__link[aria-current='page'] { border-inline-start-color:var(--academy-accent); background:var(--academy-accent-subtle); color:var(--academy-accent); font-weight:600; }
+.academy-sidebar-lesson--applied > .menu__link,.academy-sidebar-lesson--mastered > .menu__link,.academy-sidebar-complete > .menu__list-item-collapsible > .menu__link { color:var(--academy-accent); }
+.academy-sidebar-level > .menu__list-item-collapsible,.academy-sidebar-module > .menu__list-item-collapsible { min-width:0; }
+.academy-sidebar-level > .menu__list-item-collapsible > .menu__link,.academy-sidebar-module > .menu__list-item-collapsible > .menu__link { overflow-wrap:anywhere; }
+@media (max-width:996px) {
+  .academy-sidebar-lesson > .menu__link,.academy-sidebar-module > .menu__list-item-collapsible > .menu__link,.academy-sidebar-level > .menu__list-item-collapsible > .menu__link { min-height:var(--academy-touch-target); }
+}
+

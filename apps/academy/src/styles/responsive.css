@@ -1,0 +1,30 @@
+/* Mobile navigation: keep native Docusaurus drawer transitions and both
+   menu panels on the same width variable. No parallel mobile menu. */
+@media (max-width:996px) {
+  .navbar { --ifm-navbar-sidebar-width:min(92vw,23rem); }
+  .navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back { min-height:var(--academy-touch-target); min-width:var(--academy-touch-target); }
+  .navbar__toggle,.navbar-sidebar__close { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .navbar__toggle > svg,.navbar-sidebar__close > svg { display:block; flex-shrink:0; }
+  .navbar-sidebar__brand > div:has(> button.clean-btn) { width:var(--academy-touch-target); height:var(--academy-touch-target); flex-shrink:0; }
+  .navbar-sidebar__item { overscroll-behavior-y:contain; }
+  .navbar-sidebar .menu__link { min-height:var(--academy-touch-target); overflow-wrap:anywhere; }
+  .navbar-sidebar .menu__list-item-collapsible > .menu__link { min-width:0; }
+  .navbar-sidebar .menu__list-item-collapsible > .menu__caret { min-width:var(--academy-touch-target); min-height:var(--academy-touch-target); }
+  .navbar-sidebar .academy-navbar-version { white-space:normal; }
+  .navbar__brand { min-width:0; }
+  .navbar__title { overflow:hidden; text-overflow:ellipsis; }
+}
+@media (max-width:480px) {
+  .academy-shell { width:calc(100% - 1.5rem); padding-block:var(--academy-space-8); }
+  .academy-shell h1 { font-size:clamp(2rem,9vw,2.65rem); overflow-wrap:anywhere; }
+  .academy-shell .academy-actions .button { min-height:var(--academy-touch-target); white-space:normal; max-width:100%; }
+  .academy-catalog .academy-check { min-height:var(--academy-touch-target); margin:0; }
+  .academy-catalog .academy-check input,.academy-knowledge-check .academy-option input { width:1.15rem; height:1.15rem; flex-shrink:0; }
+  .academy-filter input[type=search],.academy-progress-control select,.academy-experiment select,.academy-experiment textarea,.academy-lab select { font-size:1rem; }
+  .academy-catalog-actions > .button { flex:1 1 8rem; }
+  .academy-catalog-resume .button { width:100%; }
+  .academy-lesson-nav-grid a { min-height:var(--academy-touch-target); }
+  .academy-version-link { display:inline-flex; align-items:center; min-height:var(--academy-touch-target); }
+  .academy-knowledge-check > .button { min-height:var(--academy-touch-target); white-space:normal; max-width:100%; }
+}
+

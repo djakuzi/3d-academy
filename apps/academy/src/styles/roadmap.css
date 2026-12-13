@@ -1,0 +1,27 @@
+/* Roadmap: an ordered competency track, not a gate or invented completion score. */
+.academy-roadmap .academy-roadmap-track { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--academy-space-6); margin:var(--academy-space-8) 0; }
+.academy-roadmap-track > li { display:grid; grid-template-columns:3rem minmax(0,1fr); position:relative; gap:var(--academy-space-4); border:0; border-radius:0; padding:0; background:transparent; min-width:0; }
+.academy-roadmap-track > li:not(:last-child)::before { content:''; position:absolute; inset-inline-start:1.45rem; top:3rem; bottom:calc(-1 * var(--academy-space-6)); border-inline-start:2px solid var(--academy-border); }
+.academy-roadmap-node { display:grid; place-items:center; align-self:start; width:3rem; height:3rem; border:1px solid var(--academy-border); border-radius:50%; font-family:var(--ifm-font-family-monospace); color:var(--academy-muted); background:var(--academy-surface); position:relative; }
+.academy-roadmap-track [data-level-status=available] .academy-roadmap-node { background:var(--academy-accent-subtle); color:var(--academy-accent); border-color:var(--academy-accent); font-weight:700; }
+.academy-roadmap-card { padding:clamp(.85rem,2.5vw,1.5rem); background:var(--academy-surface); border:1px solid var(--academy-border); border-radius:var(--academy-radius-panel); min-width:0; overflow-wrap:anywhere; }
+.academy-roadmap-track [data-level-status=available] .academy-roadmap-card { border-inline-start:3px solid var(--academy-accent); }
+.academy-roadmap-heading { display:flex; flex-wrap:wrap; align-items:start; justify-content:space-between; gap:var(--academy-space-2); }
+.academy-roadmap-heading .academy-kicker { margin:0; }
+.academy-roadmap-heading h2 { margin:.25rem 0 .5rem; }
+.academy-roadmap-status { font-size:.8rem; border:1px solid var(--academy-border); padding:.25rem .5rem; border-radius:var(--academy-radius-control); color:var(--academy-muted); }
+.academy-roadmap-track [data-level-status=available] .academy-roadmap-status { color:var(--academy-accent); background:var(--academy-accent-subtle); }
+.academy-roadmap-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--academy-space-4); }
+.academy-roadmap-details section { min-width:0; }
+.academy-roadmap-details h3 { font-size:.95rem; margin:0 0 .5rem; }
+.academy-roadmap-details p { margin:0 0 .5rem; }
+.academy-roadmap-skills { display:flex; flex-wrap:wrap; gap:.4rem; }
+.academy-roadmap-skills span { border:1px solid var(--academy-border); border-radius:var(--academy-radius-control); padding:.3rem .5rem; font-size:.85rem; max-width:100%; }
+.academy-roadmap-project { grid-column:1/-1; background:var(--academy-canvas); padding:var(--academy-space-3); border-radius:var(--academy-radius-control); }
+.academy-roadmap-project strong { display:block; margin-bottom:.3rem; }
+.academy-roadmap-progress,.academy-roadmap-planned { margin-top:var(--academy-space-4); }
+.academy-roadmap-progress p { margin-bottom:.4rem; }
+.academy-roadmap-progress .button { margin-top:var(--academy-space-2); min-height:var(--academy-touch-target); white-space:normal; }
+.academy-roadmap-planned { color:var(--academy-muted); font-size:.85rem; margin-bottom:0; }
+@media (max-width:760px) { .academy-roadmap-details { grid-template-columns:minmax(0,1fr); } .academy-roadmap-track > li { grid-template-columns:2rem minmax(0,1fr); gap:var(--academy-space-2); } .academy-roadmap-node { width:2rem; height:2rem; font-size:.8rem; } .academy-roadmap-track > li:not(:last-child)::before { inset-inline-start:.95rem; top:2rem; } }
+

@@ -1,0 +1,135 @@
+/* Interaction states: keep the existing box geometry and use its border.
+   Borderless controls retain a visible outline; a filled or selected control
+   also needs a distinguishable indicator when its border already has accent. */
+:focus-visible {
+  outline:var(--academy-focus-width) solid var(--academy-focus-color);
+  outline-offset:0;
+}
+:is(.button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,.lab-tabs button,
+    .academy-filter input[type=search],.academy-progress-control select,
+    .academy-lab select,.academy-experiment select,.academy-experiment textarea,.lab-controls input[type=color]):focus-visible {
+  border-color:var(--academy-focus-color);
+  outline:none;
+  box-shadow:inset 0 0 0 1px var(--academy-focus-color);
+}
+.button.button--primary:not(.button--outline):focus-visible,
+.button.button--secondary:not(.button--outline):focus-visible {
+  border-color:var(--academy-focus-color);
+  box-shadow:inset 0 0 0 var(--academy-focus-width) currentColor;
+}
+:is(.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,.lab-tabs button):hover:not(:disabled):not([aria-disabled=true]),
+:is(.academy-filter input[type=search],.academy-progress-control select,.academy-lab select,.academy-experiment select,.academy-experiment textarea,.lab-controls input[type=color]):hover:not(:disabled) {
+  border-color:var(--academy-accent);
+}
+:is(.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link):active:not(:disabled):not([aria-disabled=true]) {
+  background:var(--academy-accent-subtle);
+}
+.lab-tabs button[aria-pressed=true] {
+  border-color:var(--academy-accent);
+  background:var(--academy-accent-subtle);
+}
+.lab-tabs button:not(:disabled):not([aria-disabled=true]):active {
+  background:var(--academy-accent);
+  color:var(--academy-canvas);
+}
+:is(.academy-filter input[type=search],.academy-progress-control select,.academy-lab select,.academy-experiment select,.academy-experiment textarea):is([aria-invalid=true],:user-invalid) {
+  border-color:var(--academy-invalid);
+}
+:is(.academy-filter input[type=search],.academy-progress-control select,.academy-lab select,.academy-experiment select,.academy-experiment textarea):is([aria-invalid=true],:user-invalid):focus-visible {
+  border-color:var(--academy-invalid);
+  box-shadow:inset 0 0 0 1px var(--academy-focus-color);
+}
+:is(.button,.lab-tabs button,.academy-module-toggle,input,select,textarea):disabled,
+.button[aria-disabled=true] {
+  cursor:not-allowed;
+}
+.academy-knowledge-check .academy-option:has(input:focus-visible) {
+  border-color:var(--academy-focus-color);
+  box-shadow:inset 0 0 0 1px var(--academy-focus-color);
+}
+/* Preserve the native radio indicator as well: the checked card can already
+   have the accent border, so focus must identify the actual radio control. */
+.academy-knowledge-check .academy-option:has(input:focus-visible) input:focus-visible {
+  outline-offset:0;
+}
+:is(.academy-module-toggle,.menu__link,.menu__caret,.navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back):focus-visible {
+  outline-offset:calc(-1 * var(--academy-focus-width));
+}
+.lab-canvas:focus-visible {
+  outline-color:var(--academy-focus-on-viewport);
+  outline-offset:calc(-1 * var(--academy-focus-width));
+}
+@media (forced-colors:active) {
+  :focus-visible,
+  :is(.button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,.lab-tabs button,
+      .academy-filter input[type=search],.academy-progress-control select,.academy-lab select,
+      .academy-experiment select,.academy-experiment textarea,.lab-controls input[type=color]):focus-visible,
+  .academy-knowledge-check .academy-option:has(input:focus-visible) input:focus-visible {
+    outline:var(--academy-focus-width) solid Highlight;
+    outline-offset:calc(-1 * var(--academy-focus-width));
+    box-shadow:none;
+  }
+}
+
+/* The full disclosure, including its progress track, is a single native button.
+   Expanded lesson content remains a separate reading and navigation surface. */
+.academy-catalog .academy-module {
+  --module-track: var(--academy-control-border);
+  transition: background-color var(--academy-interaction-duration) ease, border-color var(--academy-interaction-duration) ease;
+}
+.academy-module-progress {
+  appearance:none; border:0; border-radius:999px; overflow:hidden;
+  background:var(--module-track); color:var(--academy-accent);
+  transition:background-color var(--academy-interaction-duration) ease;
+}
+.academy-module-progress::-webkit-progress-bar { background:var(--module-track); border-radius:999px; }
+.academy-module-progress::-webkit-progress-value { background:var(--academy-accent); border-radius:999px; }
+.academy-module-progress::-moz-progress-bar { background:var(--academy-accent); border-radius:999px; }
+.academy-catalog .academy-module:has(.academy-module-toggle:focus-visible) { border-color:var(--academy-accent); }
+.academy-catalog .academy-module:has(.academy-module-toggle[aria-expanded=false]:focus-visible) { background:var(--academy-accent-subtle); }
+.academy-module-toggle:focus-visible { --module-track:var(--academy-progress-hover-track); background:var(--academy-accent-subtle); }
+.academy-module-toggle[aria-expanded=false]:focus-visible { background:transparent; }
+@media (hover:hover) {
+  .academy-catalog .academy-module:has(.academy-module-toggle:hover) { border-color:var(--academy-accent); }
+  .academy-catalog .academy-module:has(.academy-module-toggle[aria-expanded=false]):hover { background:var(--academy-accent-subtle); }
+  .academy-module-toggle:hover { --module-track:var(--academy-progress-hover-track); background:var(--academy-accent-subtle); }
+  .academy-module-toggle[aria-expanded=false]:hover { background:transparent; }
+  .academy-home-lab-grid article:has(a:hover),.academy-roadmap-card:has(a:hover) { border-color:var(--academy-accent); background:var(--academy-accent-subtle); }
+  .lab-tabs button:not(:disabled):not([aria-disabled=true]):hover:not(:active) { background:var(--academy-accent-subtle); }
+  .button.button--outline:not(:disabled):not([aria-disabled=true]):hover { background:var(--academy-accent-subtle); color:var(--academy-accent); border-color:var(--academy-accent); }
+  .academy-knowledge-check .academy-option:not(:has(input:disabled)):hover { border-color:var(--academy-accent); background:var(--academy-accent-subtle); }
+}
+.academy-catalog .academy-module:has(.academy-module-toggle:active) { border-color:var(--academy-accent); transition-duration:0ms; }
+.academy-catalog .academy-module:has(.academy-module-toggle[aria-expanded=false]:active:not(:disabled)) { background:var(--academy-accent-pressed); }
+.academy-module-toggle:active:not(:disabled) { --module-track:var(--academy-progress-hover-track); background:var(--academy-accent-pressed); transition-duration:0ms; }
+.academy-module-toggle[aria-expanded=false]:active:not(:disabled) { background:transparent; }
+:is(.button,.lab-tabs button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,
+    .menu__link,.menu__caret,.navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back,.navbar button.clean-btn,
+    .academy-module-toggle,.academy-knowledge-check .academy-option) {
+  transition:background-color var(--academy-interaction-duration) ease, color var(--academy-interaction-duration) ease,
+    border-color var(--academy-interaction-duration) ease, box-shadow var(--academy-interaction-duration) ease,
+    transform 90ms ease;
+}
+:is(.button,.lab-tabs button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,
+    .menu__link,.menu__caret,.navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back,.navbar button.clean-btn):not(:disabled):not([aria-disabled=true]):active {
+  filter:brightness(.88); transition-duration:0ms; transform:translateY(1px);
+}
+:is(.button,.lab-tabs button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link):not(:disabled):not([aria-disabled=true]):not(:focus-visible):active {
+  box-shadow:inset 0 2px 3px rgb(0 0 0 / .18);
+}
+.academy-knowledge-check .academy-option:not(:has(input:disabled)):active { background:var(--academy-accent-pressed); transition-duration:0ms; }
+.academy-module-chevron { transition:transform var(--academy-interaction-duration) ease; }
+@media (prefers-reduced-motion:reduce) {
+  .academy-catalog .academy-module,.academy-module-progress,.academy-module-chevron,
+  :is(.button,.lab-tabs button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,.menu__link,.menu__caret,
+      .navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back,.navbar button.clean-btn,
+      .academy-module-toggle,.academy-knowledge-check .academy-option) { transition:none; }
+  :is(.button,.lab-tabs button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,.menu__link,.menu__caret,
+      .navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back,.navbar button.clean-btn):not(:disabled):not([aria-disabled=true]):active { transform:none; }
+}
+@media (forced-colors:active) {
+  .academy-module-progress { appearance:auto; forced-color-adjust:auto; }
+  .academy-catalog .academy-module:has(.academy-module-toggle:hover),
+  .academy-catalog .academy-module:has(.academy-module-toggle:active) { border-color:Highlight; }
+}
+
