@@ -42,6 +42,18 @@ test('Academy client uses course directory contracts and explicit course metadat
  assert.equal(boundaryViolation(edge('apps/academy/src/pages/courses/babylon/labs/transform.tsx','apps/academy/src/generated/babylon-runtime/demonstrations/TransformStudio','generated')),null);
  assert.equal(boundaryViolation(edge('apps/academy/scripts/generate.mjs','courses/babylon/course.json')),null);
 });
+test('broken literal local dependencies cannot bypass the ownership guard',()=>{
+ const source='apps/academy/src/theme/DocItem/Paginator/index.js';
+ const missing=edge(source,'apps/academy/src/curriculum/courseRouteScope','unresolved-local','../../../curriculum/courseRouteScope');
+ assert.equal(boundaryViolation(missing),'invalid-local-import');
+ assert.deepEqual(boundaryViolations([missing]),[{rule:'invalid-local-import',source,line:1,specifier:missing.specifier,target:missing.target}]);
+ for(const resolution of ['unresolved-alias','ambiguous-local','outside-repository']){
+  assert.equal(boundaryViolation(edge(source,null,resolution)),'invalid-local-import');
+ }
+ assert.equal(boundaryViolation(edge(source,'apps/academy/src/core/courseRouteScope.ts')),null);
+ assert.equal(boundaryViolation(edge(source,null,'framework','@theme/Layout')),null);
+ assert.equal(boundaryViolation(edge(source,null,'computed',null)),null);
+});
 test('tracked repository respects import ownership policy',()=>{
  const report=inventory();
  assert.deepEqual(report.diagnostics,[]);

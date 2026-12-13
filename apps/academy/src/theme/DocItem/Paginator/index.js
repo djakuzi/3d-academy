@@ -5,7 +5,7 @@ import Paginator from '@theme-original/DocItem/Paginator';
 import {useLocation} from '@docusaurus/router';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {useOptionalCourseContext} from '../../../curriculum/useCourseContext';
-import {normalizeCourseRoute} from '../../../curriculum/courseRouteScope';
+import {normalizeCourseRoute} from '../../../core/courseRouteScope';
 
 export default function PaginatorWrapper(props){
   const {pathname}=useLocation();

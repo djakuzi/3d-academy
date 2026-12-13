@@ -24,6 +24,9 @@ export function boundaryViolation(edge){
   if(resolution==='external'||resolution==='framework'||resolution==='computed')return 'shared-nonlocal-import';
   if(resolution!=='tracked'||!target||owner(target,'packages')!==sourcePackage)return 'shared-package-escape';
  }
+ // The tracked-path resolver is deliberately approximate, but previously
+ // resolved literal local imports must not silently disappear after a move.
+ if(['unresolved-local','unresolved-alias','ambiguous-local','outside-repository'].includes(resolution))return 'invalid-local-import';
  if(!target||!['tracked','generated'].includes(resolution))return null;
  const app=owner(source,'apps'),targetApp=owner(target,'apps');
  if(app&&targetApp&&app!==targetApp)return 'cross-app-import';
