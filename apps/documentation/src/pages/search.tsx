@@ -39,7 +39,7 @@ export default function ProjectSearchPage(){
  },[index]);
  const terms=useMemo(()=>queryTerms(query),[query]);
  const hits=useMemo(()=>index?searchProject(index.entries,query):[],[index,query]);
- return <Layout title="Поиск по проектной документации" description="Поиск по технической документации Babylon.js AI: архитектура Academy и Documentation, правила разработки, лаборатории, сборка и выпуск.">
+ return <Layout title="Поиск по проектной документации" description="Поиск по технической документации 3D Academy: архитектура Academy и Documentation, правила разработки, лаборатории, сборка и выпуск.">
   <main className={styles.main}>
    <p><Link to="/">← Документация проекта</Link></p>
    <h1>Поиск по проектной документации</h1>

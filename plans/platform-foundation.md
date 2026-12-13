@@ -346,6 +346,10 @@ PF14 passed on 5bc850339a77aa49580b1b4f70ec8c7acdaf4988: Platform / Multi-course
 
 PF15 starts with a single-SHA dry-run: both [visual-audit] and [scalability-audit] markers, with PF14 reusable job enabled for the same scalability intent as F10. Publication remains false; no release marker/tag or Pages upload. Existing independent PF14 push workflow can also run. Earlier evidence: 1af8cfa run 49091520418 routes 314/314, labs 50/50, composed-browser 14/14 including PWA offline/update lifecycle and typography; F10 8d38c28 127/127 budgets. These are historical partial acceptance results, not a substitute for the new exact-SHA regression. Getting Started/Inspector and security results, full four-mode visual capture and qualitative review, and remaining PF01–PF13 ownership/compatibility acceptance still require review. No overall release approval.
 
+## PF15 — exact-SHA regression evidence
+
+Documentation / Verify run 49092882957 on 063c0b49f0c221fabe553e3dd4e5a162f71dd2f0: all 15 verification jobs succeeded (intent, Academy, Technical Documentation, F10, PF14, browser including Getting Started and Inspector V2, routes, laboratories, composed preview/browser, four visual jobs, security). Deploy/public-check/release skipped. Visual captures: 296 placements across four modes, 1360 automatically checked states, no reported capture failures; primary contact-sheet review and selected full-resolution states, not exhaustive qualitative scoring of every state. Minor UI candidates: floating scroll-to-top overlap, rubric control alignment, narrow Documentation navbar title, selected grid legibility. Source comparison against v3.1.1: 72 MDX retained with path changes only, 14 pure models and 4 illustrations identical, 12 scene factories and 23 demonstration components import-only changes, ProjectRubric writes only after explicit edits, 5 lifecycle/identity sources identical or import-only, two standalone examples retain runtime behavior. PF16 updates display branding and stale architecture descriptions; compatibility IDs, dependencies and authorization unchanged. External old Pages URLs, physical PWA migration and real AI client activation not confirmed. Publication blocked.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -364,8 +368,8 @@ PF15 starts with a single-SHA dry-run: both [visual-audit] and [scalability-audi
 | PF12 | AI Core: общие и course skills, AGENTS, manifests, tests | В работе: ownership registry, course AGENTS, compatibility manifests; runtime sign-off открыт |
 | PF13 | CI/CD: multi-course validation, compose, security, release gates | В работе: единый inventory npm projects/build/security; course release scope впереди |
 | PF14 | Изолированный второй synthetic course + F10, без попадания fixture в deploy | Принят на 5bc8503: two-course build/browser, двусторонняя runtime isolation; повтор в PF15 |
-| PF15 | Регрессия 72 уроков, 25 labs, 2 examples, 4 visual modes, search, progress, PWA, docs | В работе: единый dry-run без публикации |
-| PF16 | Branding, финальная независимая приёмка, явное разрешение, v4.0.0 и public smoke | planned |
+| PF15 | Регрессия 72 уроков, 25 labs, 2 examples, 4 visual modes, search, progress, PWA, docs | Автоматическая приёмка пройдена на 063c0b4; выборочный визуальный review, финальная доводка в PF16 |
+| PF16 | Branding, финальная независимая приёмка, явное разрешение, v4.0.0 и public smoke | В работе: branding и актуализация архитектуры; повторная проверка и разрешение впереди |
 
 Порядок допускает предварительные согласованные изменения base/CI перед PF02–PF04 для устранения риска rename, но не публикацию промежуточного состояния. Каждый шаг фиксирует SHA, фактическое evidence и открытые блокеры. Никаких planned материалов в опубликованном build. После завершения перенести постоянные решения в канонические docs; рабочий план убрать после проверки ссылок, сохранить историю SHA.
 
