@@ -8,7 +8,7 @@ slug: /project/agents/setup
 
 Codex: в локальном marketplace установите `babylon-academy` и при работе с Babylon.js — `babylon-course`. Claude Code: подтвердите доверие проекту; при необходимости добавьте marketplace командой `/plugin marketplace add ./.ai-core`, затем установите `babylon-academy@babylon-academy-local` и `babylon-course@babylon-academy-local`. Проверьте `/plugin`, `/babylon-academy:curriculum-architect` и `/babylon-course:babylonjs-development`. Прежняя команда `/babylon-academy:babylonjs-development` заменена новой; обновите локальный кэш/перезагрузите плагины, чтобы исключить старую копию. При отсутствии обнаружения читайте SKILL.md напрямую.
 
-Справка: https://developers.openai.com/plugins/build/plugins и https://code.claude.com/docs/en/plugins. Реальная загрузка в обоих клиентах ещё не проверена.
+Справка: https://developers.openai.com/plugins/build/plugins и https://code.claude.com/docs/en/plugins. Структурные проверки обоих плагинов прошли в [Verify №551](https://github.com/djakuzi/3d-academy/actions/runs/49164771647) на c7be833: 12 уникальных skills (11 общих и 1 Babylon). Реальная загрузка в обоих клиентах не проверена; это явное ограничение приёмки репозитория. До подтверждения используйте прямое чтение SKILL.md.
 
 ## Автоматический контроль
 

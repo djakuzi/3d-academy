@@ -36,12 +36,12 @@ Keep apps/academy, apps/documentation, courses/<courseId>, packages/learning-cor
 | A02 | Ownership and public contracts | local rules, explicit boundaries, import tests, no parallel sources | accepted: full Verify and tracked dependency guard on 5ea17ea |
 | A03 | Academy internals | move by feature in slices, preserve generated/MDX/theme entry contracts, behavior regressions green | accepted: full route, lab, browser and composition regression on 5ea17ea |
 | A04 | Course registration | second isolated course demonstrates version, docs, context, route and renderer adapters with no accidental Babylon loading; legacy retained | accepted for synthetic course: isolated build/browser on 5ea17ea |
-| A05 | UI / CSS | token, component and feature ownership; four-mode regression; accessible controls | started: global cascade and first colocated CSS Modules |
-| A06 | CLI and generation | deterministic, validated course/level/module/lesson/lab scaffolding; dry-run, no overwrite, planned by default | started: planned-course scaffold prepared |
-| A07 | Test/CI structure | discoverable owner-based suites; same mandatory coverage and artifact lineage | started: explicit unit test ownership inventory prepared |
-| A08 | Documentation | project/apps/courses/packages ownership, stable slugs, links/index checks | started: verification and setup documentation sync |
-| A09 | Agent tooling | scoped AGENTS, skill sources and manifests, no duplicate skills; report actual activation separately | started: independently installable scoped plugins |
-| A10 | Acceptance | exact-SHA full CI, synthetic second course + six-level budgets, no content or storage regressions, actual publication after explicit intent | started: integrated non-publishing candidate requested |
+| A05 | UI / CSS | token, component and feature ownership; four-mode regression; accessible controls | accepted for architecture: four-mode CI and representative AI review on c7be833; UX follow-ups remain |
+| A06 | CLI and generation | deterministic, validated course/level/module/lesson/lab scaffolding; dry-run, no overwrite, planned by default | accepted: full Verify on c7be833 |
+| A07 | Test/CI structure | discoverable owner-based suites; same mandatory coverage and artifact lineage | accepted: full unfiltered Verify on c7be833 |
+| A08 | Documentation | project/apps/courses/packages ownership, stable slugs, links/index checks | accepted: independent build and composed-browser on c7be833 |
+| A09 | Agent tooling | scoped AGENTS, skill sources and manifests, no duplicate skills; report actual activation separately | accepted for repository: structure tests on c7be833; actual client activation not verified |
+| A10 | Acceptance | exact-SHA full CI, synthetic second course + six-level budgets, no content or storage regressions, actual publication after explicit intent | technical candidate accepted on c7be833; evidence migration verification pending; publication not requested |
 
 ## Execution rules
 
@@ -246,3 +246,35 @@ This commit requests existing [visual-audit] and [scalability-audit] modes witho
 | Publication | Explicit owner intent, release gates, public exact-SHA check only if authorized | Not requested; no deploy or release expected |
 
 Cancelled, skipped mandatory or still-running checks are not success. Expected deploy/public-check/release skips in non-publishing verification do not imply public acceptance. Actual Engine activation remains blocked until architecture acceptance and separate course integration work. Retire this working plan only after evidence reconciliation and permanent knowledge migration; do not erase unresolved limitations.
+
+## A05–A10 — integrated acceptance evidence, 2026-12-13
+
+Tested source: [`c7be8330d66531cf175bd231fd71351580373e1d`](https://github.com/djakuzi/3d-academy/commit/c7be8330d66531cf175bd231fd71351580373e1d). [Documentation / Verify #551](https://github.com/djakuzi/3d-academy/actions/runs/49164771647) completed successfully: 15 successful jobs, deploy/public-check/release skipped by non-publishing intent. [Independent Platform / Multi-course isolation #40](https://github.com/djakuzi/3d-academy/actions/runs/49164771638) also succeeded. The evidence-recording commit is documentation-only; its own verification is separate and must not be reported as already green.
+
+- A05: all four automated visual jobs and route/PWA regression succeeded. Downloaded the four original visual ZIP artifacts, checked visuals.json identity, unique placement IDs and PNG counts. Representative AI screenshot review covered all 74 placements in each mode (296 placement/mode pairs); no critical defect identified in that sample. This is not human rubric scoring or independent review of every captured interactive state.
+- A06/A07: unfiltered Academy Verify passed 483/483 tests, including scaffold and test-suite ownership/runner contracts; standalone example builds and architecture inventory succeeded. No real Engine scaffolding was applied to the production registry.
+- A08: independent Documentation Verify passed 16 unit and 5 composition tests; 27 technical routes, 26 canonical Markdown documents and search, independent client graph and combined preview/browser passed. Existing slugs retained.
+- A09: the registered skill checks passed; 12 unique canonical skills (11 common, 1 Babylon). Actual Codex and Claude Code discovery/activation not observed; direct SKILL.md fallback remains. This explicit limitation satisfies the repository acceptance alternative, not client runtime certification.
+- A10: 157 Academy routes, 77 legacy redirects, 72 actual / 572 synthetic lessons, 127 scalability checks, 662 synthetic routes; isolated second-course build/browser and independent platform workflow passed (164 routes, 77 redirects, 72 Babylon / 2 engine-fixture search entries). Browser job confirmed progress persistence/cross-tab/delete/fallback, WebGL/catalog/challenge/reset/restart/mobile overflow; standalone Getting Started and Official Inspector V2 checks succeeded. Laboratories, composed browser and security passed. Production dependency audits found zero vulnerabilities; full dev install reported 30 moderate advisories covered by the existing security policy, not a claim of zero development dependency risk.
+- Comparison against v4.0.0: 72 canonical MDX lesson files unchanged; no teaching content or lesson IDs changed; no canonical course curriculum/runtime/laboratory/example/asset, course registry/descriptor, learning version, package lock or release configuration changes. Progress pure model retained original blob, store moved with import adjustment and browser event adapter preserving scoped keys/semantics; actual persistence regression passed. Stable v4.0.0 tag verified unchanged at 95f010834aad73d07c82e78b1036c8b30bc139b1. No public exact-SHA check or real Engine integration was performed.
+
+### Visual evidence and open UX observations
+
+| Mode | Artifact | Placements | PNGs | Overflow / heading-hit failures |
+| --- | --- | ---: | ---: | ---: |
+| Mobile Light | [16697797089](https://github.com/djakuzi/3d-academy/actions/runs/49164771647/artifacts/16697797089) | 74 | 958 | 0 / 0 |
+| Mobile Dark | [16697618660](https://github.com/djakuzi/3d-academy/actions/runs/49164771647/artifacts/16697618660) | 74 | 958 | 0 / 0 |
+| Desktop Light | [16697863109](https://github.com/djakuzi/3d-academy/actions/runs/49164771647/artifacts/16697863109) | 74 | 957 | 0 / 0 |
+| Desktop Dark | [16697608041](https://github.com/djakuzi/3d-academy/actions/runs/49164771647/artifacts/16697608041) | 74 | 957 | 0 / 0 |
+
+Three follow-up observations, provisionally P2 usability improvements, not resolved defects. Confirm severity by interaction before publication; escalate if an action is actually blocked. No CSS change in the evidence commit.
+
+| ID | Observation / evidence | Follow-up acceptance |
+| --- | --- | --- |
+| UX-A05-01 | Mobile Dark BEG-V006 FirstSceneLab initial viewport, floating back-to-top button overlaps the control area near cube size; mobile samples in both themes show similar proximity. Hit-test obstruction not independently confirmed. | No overlap with active controls or readouts at 320/390 px in either theme; preserve keyboard focus and scroll-to-top access. Reproduce actual hit testing before assigning final severity. |
+| UX-A05-02 | Long mobile lab sections increase scroll before observing results; BEG-V071 RelayWorkshop reproduce 4519 CSS px, BEG-V039 CameraSimulator 3437, BEG-V055 MaterialStudio diffuse 3425 in both mobile reports. Section height alone is not proof of a defect. | Keep instructional content and usable touch targets; make primary observation and actions reachable with less unnecessary scrolling, verify representative tasks. |
+| UX-A05-03 | Complex desktop lab panels remain tall; BEG-V071 3470 CSS px, BEG-V067 2622, BEG-V069 2592. These are candidates for better grouping, not a mandatory height cap. | Improve grouping without hiding required controls or compromising mathematical/learning semantics; check keyboard and four modes. |
+
+Other evidence: [browser QA](https://github.com/djakuzi/3d-academy/actions/runs/49164771647/artifacts/16698427520), [laboratory audit](https://github.com/djakuzi/3d-academy/actions/runs/49164771647/artifacts/16698365428), [route audit](https://github.com/djakuzi/3d-academy/actions/runs/49164771647/artifacts/16698176234), [scalability metrics](https://github.com/djakuzi/3d-academy/actions/runs/49164771647/artifacts/16697309998), [multi-course](https://github.com/djakuzi/3d-academy/actions/runs/49164771647/artifacts/16697946153), [security audit](https://github.com/djakuzi/3d-academy/actions/runs/49164771647/artifacts/16697813205).
+
+Architecture implementation is technically accepted on the tested source; preserve separate follow-up work for UX, human scoring, physical devices, client activation and any future authorized publication. The permanent architecture document records the accepted contracts and limits. Retire this working plan only after checking the documentation-only evidence update itself. Do not equate synthetic Engine isolation with a real Engine course.
