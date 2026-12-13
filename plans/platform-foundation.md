@@ -304,6 +304,10 @@ Added multi-course-fixture.mjs creates fresh temporary repository with copied ca
 
 Verify c5a115f job 150731948889: six release-gate tests failed in structuredClone at fixture creation, before assertions (Node 22 URL curriculumRoot from loadRegisteredCourse). Test fixture now clones only descriptor/curriculum used by content gate, retaining all original assertions and production policy. Security job 150732387486 failed because documentation-qa/inspector.json absent after verify failure, not a confirmed vulnerability. F10 c5a115f success. Actual route/composed artifacts 74df0e2 (16629516822/16629246864): 314/314 routes, 44/44 UI navigation screenshots, 6/6 breakpoint checks, 62 typography checks, no-JS and storage fallback pass, offline directory/lesson/search/WebGL/cache isolation pass; 22057693 bytes/491 files. Full Verify 74df0e2 success, two-worker-version fixture still unconfirmed. Newer SHA requires full regression; publication blocked.
 
+## PF14 — canonical entry page model
+
+Entry pages consume an explicit canonical route inventory rather than reversing Babylon legacy aliases. Production route manifest and Docusaurus entry plugin share one inventory loader; implemented-scope guard and redirect policy remain unchanged. Unit assertions reject a legacy-only destination and route collisions; isolated second-course fixture covers overview/learn/roadmap/versions/level destinations without requiring aliases. Its inventory is synthetic, not a second actual build. No new production course or renderer enabled. The ca0d9a3 Documentation / Verify run 49005891131 reports success; the exact new SHA still requires full CI, F10 and actual two-course renderer/browser acceptance. Publication blocked.
+
 ## Этапы
 
 | ID | Результат | Статус |

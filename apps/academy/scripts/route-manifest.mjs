@@ -28,13 +28,13 @@ export function loadLegacyRouteManifest(){
  const {curriculum:{manifest,registries}}=loadRegisteredCourse('babylon');
  return buildRouteManifest(manifest,registries);
 }
-export function loadRouteManifest(){
+function loadLearningRouteInventory(){
  assertImplementedCourseScope();
  const legacy=loadLegacyRouteManifest();
- const entries=buildPlatformEntryPages(legacy).map(({id,path})=>({id,url:path.slice(1)}));
+ const platform=loadPlatformCatalog();
  // Activate only migrations whose canonical Docusaurus page and legacy stub exist.
  const active=new Set(legacy.filter(isMigratedRoute).map(route=>route.id));
- const aliases=new Map(createLegacyAliases(loadPlatformCatalog(),'babylon',legacy).map(a=>[a.from,a.to]));
+ const aliases=new Map(createLegacyAliases(platform,'babylon',legacy).map(a=>[a.from,a.to]));
  selectPublishedLegacyRoutes(legacy); // Fail closed rather than silently dropping a published URL.
  const redirects=[];
  const canonical=legacy.map(route=>{
@@ -45,7 +45,18 @@ export function loadRouteManifest(){
   return {...route,url:target.slice(1)};
  });
  if(redirects.length!==selectPublishedLegacyRoutes(legacy).length)throw Error('Published route migration is incomplete');
- const manifest=[...canonical,...redirects,...entries];
+ return {platform,canonical,redirects};
+}
+function entryPagesFor({platform,canonical}){
+ return buildPlatformEntryPages(platform,new Set(canonical.map(route=>'/'+route.url)));
+}
+export function loadPlatformEntryPages(){
+ return entryPagesFor(loadLearningRouteInventory());
+}
+export function loadRouteManifest(){
+ const inventory=loadLearningRouteInventory();
+ const entries=entryPagesFor(inventory).map(({id,path})=>({id,url:path.slice(1)}));
+ const manifest=[...inventory.canonical,...inventory.redirects,...entries];
  if(new Set(manifest.map(r=>r.id)).size!==manifest.length||new Set(manifest.map(r=>r.url)).size!==manifest.length)throw Error('Duplicate implemented route');
  return manifest;
 }

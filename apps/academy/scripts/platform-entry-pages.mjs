@@ -1,25 +1,15 @@
-// Transitional entry pages: only routes backed by real Docusaurus components.
-import {loadPlatformCatalog} from '../../../courses/load.mjs';
-import {courseDirectoryCards,courseLevelRoute,courseSectionRoute,createLegacyAliases} from '../../../courses/platform-catalog.mjs';
-import {implementedCourseIds} from './implemented-course-scope.mjs';
-import {isMigratedRoute} from './route-migration.mjs';
+// Pure entry page model. The caller supplies implemented canonical destinations;
+// legacy aliases and renderer selection belong to the composition layer.
+import {courseDirectoryCards,courseLevelRoute,courseSectionRoute} from '../../../courses/platform-catalog.mjs';
 
-// The caller provides the current learning routes, not future course routes.
-export function buildPlatformEntryPages(legacyRoutes,platform=loadPlatformCatalog()){
+export function buildPlatformEntryPages(platform,implementedPaths){
+ if(!(implementedPaths instanceof Set))throw Error('Missing implemented route inventory');
  const targets=new Set(platform.routes.map(route=>route.path));
- const aliases=createLegacyAliases(platform,'babylon',legacyRoutes);
- const legacyByTarget=new Map(aliases.map(alias=>[alias.to,alias.from]));
- const existing=new Map(legacyRoutes.map(route=>['/'+route.url,route]));
  function existingLink(target){
-  const href=legacyByTarget.get(target);
-  if(!href||!existing.has(href))throw Error('Missing implemented route: '+target);
-  return isMigratedRoute(existing.get(href))?target:href;
+  if(!targets.has(target)||!implementedPaths.has(target))throw Error('Missing implemented route: '+target);
+  return target;
  }
  const cards=courseDirectoryCards(platform);
- for(const card of cards){
-  if(!implementedCourseIds.includes(card.id))throw Error('Course entry requires implemented learning routes: '+card.id);
-  if(!targets.has(card.href))throw Error('Missing course overview: '+card.id);
- }
  const pages=[{id:'platform:courses',path:'/courses/',page:{kind:'directory',courses:cards}}];
  for(const course of platform.courses){
   const card=cards.find(item=>item.id===course.id);
@@ -29,6 +19,6 @@ export function buildPlatformEntryPages(legacyRoutes,platform=loadPlatformCatalo
    roadmapHref:existingLink(courseSectionRoute(course.id,'roadmap')),
    versionsHref:existingLink(courseSectionRoute(course.id,'versions'))}});
  }
- if(new Set(pages.map(p=>p.path)).size!==pages.length||pages.some(p=>existing.has(p.path)||!targets.has(p.path)))throw Error('Platform entry route collision');
+ if(new Set(pages.map(p=>p.path)).size!==pages.length||pages.some(p=>implementedPaths.has(p.path)||!targets.has(p.path)))throw Error('Platform entry route collision');
  return pages;
 }

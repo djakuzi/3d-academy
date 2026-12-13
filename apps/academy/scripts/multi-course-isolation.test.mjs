@@ -14,6 +14,7 @@ import {writeCourseSnapshots} from './generate-curriculum.mjs';
 import {generatePlatformCatalog} from './generate-platform-catalog.mjs';
 import {buildSearchIndexes} from './search-index.mjs';
 import {buildRouteManifest} from './route-manifest.mjs';
+import {buildPlatformEntryPages} from './platform-entry-pages.mjs';
 import {buildCourseDocsOptions,courseRegistrations} from '../course-registration.mjs';
 import {assertImplementedCourseScope} from './implemented-course-scope.mjs';
 import {releaseErrors,publicationErrors,releasePolicy} from './release-gate.mjs';
@@ -51,6 +52,18 @@ test('PF14: isolated registered second course flows through shared data, routes,
   assert.notEqual(aa.route.path,bb.route.path);
   assert.equal(aa.route.source,bb.route.source);
  }
+ // Explicit synthetic renderer inventory, not evidence of a two-course build.
+ const implementedPaths=new Set(platform.routes.filter(r=>r.kind!=='directory'&&r.kind!=='course').map(r=>r.path));
+ const entries=buildPlatformEntryPages(platform,implementedPaths);
+ assert.deepEqual(entries.map(p=>p.path),['/courses/','/courses/babylon/','/courses/'+courseId+'/']);
+ assert.deepEqual(entries[0].page.courses.map(c=>c.id),['babylon',courseId]);
+ const overview=entries[2].page;
+ assert.equal(overview.learningHref,'/courses/'+courseId+'/learn/');
+ assert.equal(overview.roadmapHref,'/courses/'+courseId+'/roadmap/');
+ assert.equal(overview.versionsHref,'/courses/'+courseId+'/versions/');
+ assert.deepEqual(overview.levels.filter(l=>l.href).map(l=>l.href),['/courses/'+courseId+'/beginner/']);
+ implementedPaths.delete(overview.versionsHref);
+ assert.throws(()=>buildPlatformEntryPages(platform,implementedPaths),/Missing implemented route: .*engine-fixture.*versions/);
  const generated=pathToFileURL(join(fixture.workspace,'generated')+'/');
  const publicOutput=pathToFileURL(join(fixture.workspace,'static')+'/');
  writeCourseSnapshots(courses,generated);

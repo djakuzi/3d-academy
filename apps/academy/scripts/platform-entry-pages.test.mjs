@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {buildPlatformEntryPages} from './platform-entry-pages.mjs';
-import {loadLegacyRouteManifest,loadRouteManifest,availableSearchIds} from './route-manifest.mjs';
+import {loadLegacyRouteManifest,loadRouteManifest,loadPlatformEntryPages,availableSearchIds} from './route-manifest.mjs';
+import {loadPlatformCatalog} from '../../../courses/load.mjs';
 import platformEntryRoutes from '../plugins/platform-entry-routes.cjs';
 
 test('entry pages register only implemented destinations, preserving all legacy learning routes',()=>{
- const legacy=loadLegacyRouteManifest(),pages=buildPlatformEntryPages(legacy);
+ const legacy=loadLegacyRouteManifest(),pages=loadPlatformEntryPages();
  assert.equal(legacy.length,78);
  assert.deepEqual(pages.map(p=>p.path),['/courses/','/courses/babylon/']);
  const [directory,overview]=pages;
@@ -26,7 +27,15 @@ test('entry pages register only implemented destinations, preserving all legacy 
  assert.equal(manifest.filter(r=>r.redirectTo).length,77);
  for(const r of legacy.filter(r=>r.url))assert.deepEqual(manifest.find(a=>a.id==='legacy:'+r.id),{id:'legacy:'+r.id,url:r.url,redirectTo:'courses/babylon/'+r.url});
  assert.deepEqual(availableSearchIds(manifest),availableSearchIds(legacy));
- assert.throws(()=>buildPlatformEntryPages(legacy.filter(r=>r.id!=='catalog-beginner')),/Missing implemented route/);
+ const paths=new Set(manifest.filter(r=>!r.redirectTo&&!pages.some(p=>p.id===r.id)).map(r=>'/'+r.url));
+ const platform=loadPlatformCatalog();
+ assert.deepEqual(buildPlatformEntryPages(platform,paths),pages);
+ paths.delete('/courses/babylon/beginner/');
+ paths.add('/beginner/'); // A legacy alias is not an implemented canonical destination.
+ assert.throws(()=>buildPlatformEntryPages(platform,paths),/Missing implemented route/);
+ paths.add('/courses/babylon/beginner/');
+ paths.add('/courses/');
+ assert.throws(()=>buildPlatformEntryPages(platform,paths),/Platform entry route collision/);
 });
 test('Docusaurus plugin and route manifest register the same entry routes under a nondefault base',async()=>{
  const siteDir=fileURLToPath(new URL('../',import.meta.url));
