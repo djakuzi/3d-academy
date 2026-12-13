@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {courseNavigationEntries} from '../../../courses/platform-catalog.mjs';
 import {loadPlatformCatalog} from '../../../courses/load.mjs';
-import {courseNavigation} from '../src/curriculum/courseNavModel.ts';
+import {courseNavigation} from '../src/core/courseNavModel.ts';
 
 test('platform routes never implicitly select Babylon and course routes select their own links',()=>{
  const entries=courseNavigationEntries(loadPlatformCatalog());

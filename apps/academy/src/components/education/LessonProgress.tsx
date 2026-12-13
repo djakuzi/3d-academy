@@ -1,7 +1,7 @@
 import { useCourseContext } from '../../curriculum/useCourseContext';
 import { labels, milestones, type Milestone } from '../../core/progress';
 import { useProgress } from '../../features/progress/useProgress';
-import LessonNavigation from './LessonNavigation';
+import LessonNavigation from '../../features/navigation/LessonNavigation';
 
 export default function LessonProgress({ id }: { id: string }) {
   const course=useCourseContext();

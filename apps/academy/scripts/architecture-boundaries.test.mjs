@@ -92,7 +92,7 @@ test('Academy core contains only pure, acyclic platform models',()=>{
  const dir=resolve(root,'apps/academy/src/core'),files=sources(dir);
  assert.ok(files.length>0);
  graphCheck(files,dir,{pure:true,sharedTypes:coreSharedTypes});
- for(const name of ['catalogPresentation.ts','courseRouteScope.ts','progress.ts','sidebarProgress.ts','catalogDisplay.ts','learningResume.ts']){
+ for(const name of ['catalogPresentation.ts','courseRouteScope.ts','progress.ts','sidebarProgress.ts','catalogDisplay.ts','learningResume.ts','courseNavModel.ts']){
   assert.ok(existsSync(resolve(dir,name)),name);
   assert.equal(existsSync(resolve(root,'apps/academy/src/curriculum',name)),false,name+' duplicate implementation');
  }
@@ -166,7 +166,7 @@ test('catalog route adapter and view have explicit feature ownership',()=>{
 });
 test('generic lesson adapters resolve course context rather than importing a selected catalog',()=>{
  const dir=resolve(root,'apps/academy/src');
- for(const name of ['components/education/LessonNavigation.tsx','components/education/LessonPrerequisites.tsx','components/education/LessonProgress.tsx','components/education/LearningVersion.tsx','features/catalog/LevelCatalogPage.tsx']){
+ for(const name of ['features/navigation/LessonNavigation.tsx','components/education/LessonPrerequisites.tsx','components/education/LessonProgress.tsx','components/education/LearningVersion.tsx','features/catalog/LevelCatalogPage.tsx']){
   const file=resolve(dir,name),{edges}=inspect(readFileSync(file,'utf8'),file);
   assert.ok(edges.some(edge=>edge.endsWith('/useCourseContext')),name);
   assert.ok(edges.every(edge=>!/(?:courses\/babylon|curriculum\/catalog$|generated)/.test(edge)),name);
@@ -183,6 +183,20 @@ test('course context registry and generic hooks do not import course-specific co
  const edges=inspect(readFileSync(hook,'utf8'),hook).edges;
  assert.ok(edges.includes('./courseComposition'));
  assert.ok(edges.every(edge=>!/(?:generated|babylon|courses\/)/i.test(edge)));
+});
+test('lesson navigation has explicit feature ownership and keeps the MDX progress entry',()=>{
+ const dir=resolve(root,'apps/academy/src');
+ const feature=resolve(dir,'features/navigation/LessonNavigation.tsx');
+ const {edges}=inspect(readFileSync(feature,'utf8'),feature);
+ assert.deepEqual(edges,[
+  '@docusaurus/Link','../../curriculum/useCourseContext',
+  '../../../../../packages/learning-core/navigation.mjs','../../../../../packages/learning-core/core.mjs',
+ ]);
+ const entry=resolve(dir,'components/education/LessonProgress.tsx');
+ assert.ok(inspect(readFileSync(entry,'utf8'),entry).edges.includes('../../features/navigation/LessonNavigation'));
+ assert.equal(existsSync(resolve(dir,'components/education/LessonNavigation.tsx')),false);
+ const navbar=resolve(dir,'theme/NavbarItem/CourseNavbarItems.tsx');
+ assert.ok(inspect(readFileSync(navbar,'utf8'),navbar).edges.includes('../../core/courseNavModel'));
 });
 test('sidebar factory has no implicit generated catalog or selected course',()=>{
  const file=resolve(root,'apps/academy/src/curriculum/createCourseSidebar.ts');

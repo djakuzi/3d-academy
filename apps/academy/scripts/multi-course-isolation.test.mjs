@@ -20,7 +20,7 @@ import {assertImplementedCourseScope} from './implemented-course-scope.mjs';
 import {releaseErrors,publicationErrors,releasePolicy} from './release-gate.mjs';
 import {createCourseContext} from '../src/curriculum/courseContextModel.ts';
 import {createCourseContextRegistry} from '../src/curriculum/courseContextRegistry.ts';
-import {courseNavigation} from '../src/curriculum/courseNavModel.ts';
+import {courseNavigation} from '../src/core/courseNavModel.ts';
 import {createCourseSidebar} from '../src/curriculum/createCourseSidebar.ts';
 import {createProgressStore} from '../src/platform/progressStore.ts';
 import {courseLearningResume} from '../src/core/learningResume.ts';

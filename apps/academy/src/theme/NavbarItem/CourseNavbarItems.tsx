@@ -3,7 +3,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import DefaultNavbarItem from '@theme/NavbarItem/DefaultNavbarItem';
 import DropdownNavbarItem from '@theme/NavbarItem/DropdownNavbarItem';
 import type { ComponentProps } from 'react';
-import {courseNavigation,type CourseNavSection} from '../../curriculum/courseNavModel';
+import {courseNavigation,type CourseNavSection} from '../../core/courseNavModel';
 import navigation from '../../curriculum/generated/course-navigation.json';
 
 // Forward native navbar props (including the mobile close handler).
