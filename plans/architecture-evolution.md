@@ -1,0 +1,48 @@
+# Architecture Evolution — 3D Academy
+
+Approved direction: improve the structure of 3D Academy before integrating Engine, taking Blind's module ownership and ChatForge AI's application layering as references. Read-only references; do not modify those repositories. Work directly on main, in small verified changes.
+
+## A01 — baseline, 2026-12-13
+
+- Academy baseline: [2762dab](https://github.com/djakuzi/3d-academy/commit/2762dabd202cf4f266795ee3d7eb1b01d71cefcb), 493 tracked blobs in the complete Git tree (not truncated). apps/academy 216, apps/documentation 21, courses 164 (Babylon 159), packages 15, docs 26, scripts 18, .ai-core 16; remaining root/config/CI/plans files outside those counts.
+- Academy src: 52 tracked files, 45 JS/TS/JSX/TSX modules; current roots components, curriculum, pages, styles, theme. Generated projections are excluded from tracked counts.
+- [ChatForge AI development](https://github.com/djakuzi/ChatForgeAI/tree/5ddb5f48c4d3a6893ea0ab62ce5449dbbd723939): 321 tracked blobs; verified extension app/core/integrations/platform layout and area-specific documentation.
+- [Blind main](https://github.com/djakuzi/blind/tree/e0637b12a1c0c6e156130f248f1866cee99ffa58): 849 tracked blobs; independent apps, Engine/Game package export boundaries, scoped agents/skills; Engine/Game implementation is still developing.
+- The stable v4.0.0 tag must not move. UI follow-ups use site-only publication and exact-SHA gates. Before structural changes, obtain green verification/public smoke for the UI baseline. Route audit on 75cf5ea (49106079662, job 151056573647) found an inconsistent test setup after the single-toggle scenario: ordinary expansion was 0 while the subsequent filter restoration assertion expected 1. Restore one module before that scenario; retain the original restoration assertion and all existing checks. This is a test setup correction, not a change to user expansion behavior.
+- Reviewed the actual source for course registration, composition, context, progress store/hook, version checker, architecture boundary tests, package commands, migration inventory, AGENTS and documentation. Full AST graph of tracked app/MDX/build-tool consumers is not yet complete; do not claim A01 fully accepted until it is.
+
+### Verified structural hotspots
+
+| Area | Finding | Direction |
+| --- | --- | --- |
+| App ownership | curriculum mixes pure models, React hooks, browser persistence, route adapters, Babylon composition and generated data | Separate ownership and dependencies, not merely file names |
+| Course integration | course-registration requires Babylon default docs adapter; courseComposition explicitly imports Babylon; release version checker is Babylon-specific | Preserve compatibility at an explicit adapter; unify registration/version contracts before Engine |
+| Progress | useProgress owns React state, window events and storage access; progressStore contains historical Babylon migration | Separate browser adapter, retain scoped v2 keys and legacy fallback semantics |
+| UI | education/platform component directories mix page adapters, views, controls, PWA; Root owns installation and offline lifecycle | Split by feature and platform integration, retain Docusaurus entry points |
+| Shared packages | pure learning/laboratory contracts exist; direct relative imports are used | Introduce documented public entry points only where real consumers justify them; no npm workspace migration by default |
+| AI | 12 skills under a single academy plugin; ownership metadata distinguishes Babylon from platform | Separate scope-specific plugins only with manifest/discovery checks and client validation limits |
+| Docs | historical /apps/documentation slug describes Academy; current technical-docs app has independent scope; AGENTS still describes completed PF migration | Organize by owner while preserving public slugs; close historical plan only after link/evidence migration |
+| Tooling | existing architecture AST guard, migration inventory, generators, multi-course fixture, independent CI | Extend these rather than introducing competing toolchains |
+
+## Target structure and invariants
+
+Keep apps/academy, apps/documentation, courses/<courseId>, packages/learning-core, packages/laboratory-core, scripts/platform and scripts/release. Within Academy introduce app, core, features, shared, integrations, platform only when a real owner/consumer exists; Docusaurus pages/theme remain framework entry points, generated files remain generated. Course-specific code stays in the course or explicit projection. Keep six levels, 72 current lessons, 25 labs, 2 standalone examples, canonical content IDs, historical redirects, scoped search/progress, PWA id/scope/cache and version evidence. Preserve current lockfiles unless a justified dependency change is reviewed. Do not copy Blind's simulation or ChatForge's automation; do not introduce backend, workspaces, Nx, Turborepo or new dependencies without a concrete need. No import from shared core into an app or engine; no cross-app internal imports; course renderers cannot reach other courses' private modules. Preserve existing fail-closed checks and all current tests.
+
+## Work sequence
+
+| ID | Stage | Acceptance | Status |
+| --- | --- | --- | --- |
+| A01 | Inventory and baseline | tracked ownership + AST dependency inventory, UI baseline green, documented debt | started; tree and selected source reviewed |
+| A02 | Ownership and public contracts | local rules, explicit boundaries, import tests, no parallel sources | pending |
+| A03 | Academy internals | move by feature in slices, preserve generated/MDX/theme entry contracts, behavior regressions green | pending |
+| A04 | Course registration | second isolated course demonstrates version, docs, context, route and renderer adapters with no accidental Babylon loading; legacy retained | pending |
+| A05 | UI / CSS | token, component and feature ownership; four-mode regression; accessible controls | pending |
+| A06 | CLI and generation | deterministic, validated course/level/module/lesson/lab scaffolding; dry-run, no overwrite, planned by default | pending |
+| A07 | Test/CI structure | discoverable owner-based suites; same mandatory coverage and artifact lineage | pending |
+| A08 | Documentation | project/apps/courses/packages ownership, stable slugs, links/index checks | pending |
+| A09 | Agent tooling | scoped AGENTS, skill sources and manifests, no duplicate skills; report actual activation separately | pending |
+| A10 | Acceptance | exact-SHA full CI, synthetic second course + six-level budgets, no content or storage regressions, actual publication after explicit intent | pending |
+
+## Execution rules
+
+One logical change at a time; update consumers and tests together. Never weaken a test to hide an actual regression. Ordinary architecture commits verify without publishing; site-only update of already requested UI fixes may proceed through all gates. Before a production deployment require exact current main SHA and all mandatory checks. Preserve immutable release tags and evidence. Record actual verification results and blockers after each step; do not mark stages complete based on written tests. Do not activate real Engine yet; A10 is the gate to the next course. Preserve and reconcile permanent documentation at completion, then retire working plan with its immutable history reference.
