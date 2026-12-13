@@ -386,3 +386,8 @@ Documentation / Verify run 49092882957 on 063c0b49f0c221fabe553e3dd4e5a162f71dd2
 ## PF16 — targeted visual polish
 
 Scope: align Lunar Outpost assessment controls independently of criterion length, maintain 44px touch height, wrap the Documentation drawer title at 320px. Added rubric geometry assertions to four-mode visual audit and drawer title overflow assertion/screenshot to composed browser. No changes to learning logic, storage, scene lighting or navigation functionality. Scroll-to-top overlap and grid legibility remain qualitative review candidates; do not hide navigation or alter physically meaningful scene contrast without separate evidence. New CI pending; publication blocked.
+
+
+## PF16 — branding regression correction
+
+63f7bb7 Documentation / Verify run 49095236079, job 151020662024: 419 passed, 2 failed because Getting Started fixtures still expected the old First Scene HTML title. Security job 151021018386 lacked Inspector QA artifact following Verify failure; not evidence of a new advisory. Updated the shared expected title and both development and production-preview browser assertions; test verifies the exact title-only variant and retains all 53 exercise fixtures. No test disabled, no release authorization. CSS and branding require new exact-SHA regression. Publication blocked.

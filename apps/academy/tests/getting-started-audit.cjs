@@ -11,7 +11,7 @@ const source=path.resolve(__dirname,'../../../courses/babylon/examples/first-sce
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
-const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants,materialOwnershipVariants,materialColorVariants,materialOpticsVariants,debuggingVariants}=require('./getting-started-fixtures.cjs');
+const {firstSceneTitle,variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants,materialOwnershipVariants,materialColorVariants,materialOpticsVariants,debuggingVariants}=require('./getting-started-fixtures.cjs');
 const {relayArchitectureVariant}=require('./relay-architecture-fixture.cjs');
 const {relayCameraLightVariant}=require('./relay-camera-light-fixture.cjs');
 const {relayReproduceVariant}=require('./relay-reproduce-fixture.cjs');
@@ -234,7 +234,7 @@ async function main(){
      }
      if(c.id==='dev-baseline'){
       baseline=state;baselineImage=await fs.readFile(path.join(output,shot.file));
-      assert.equal(state.meshes.length,1);assert.equal(row.title,'First Scene — Babylon.js AI');
+      assert.equal(state.meshes.length,1);assert.equal(row.title,firstSceneTitle);
       await drag(page,canvas);
       await page.waitForFunction(initial=>{const v=window.__qaReadScene().orbit;return Math.abs(v[0]-initial[0])+Math.abs(v[1]-initial[1])>.01;},state.orbit);
       row.orbitAfterDrag=(await read()).orbit;
@@ -1366,7 +1366,7 @@ async function main(){
     if(shot.foreground>50&&shot.colors>5)break;
    }
    assert.ok(shot.foreground>50&&shot.colors>5);row.files.push(shot);
-   assert.equal(await page.title(),'First Scene — Babylon.js AI');assert.deepEqual(row.errors,[]);
+   assert.equal(await page.title(),firstSceneTitle);assert.deepEqual(row.errors,[]);
    row.buildFiles=(await fs.readdir(path.join(artifact,'first-scene','assets'))).filter(name=>name.endsWith('.js'));
    assert.ok(row.buildFiles.length>0);
   }catch(error){row.failed=true;row.error=String(error);}

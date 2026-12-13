@@ -10,6 +10,9 @@ test('Getting Started fixture generator follows current MDX and canonical source
  const base=byId['dev-baseline'];
  assert.equal(byId['dev-title'].main,base.main);
  assert.equal(byId['dev-title'].world,base.world);
+ assert.equal(fixtures.firstSceneTitle,'First Scene — Babylon.js · 3D Academy');
+ assert.ok(base.html.includes('<title>'+fixtures.firstSceneTitle+'</title>'));
+ assert.equal(byId['dev-title'].html,base.html.replace('<title>'+fixtures.firstSceneTitle+'</title>','<title>QA — Geometry Lab</title>'));
  assert.notEqual(byId['dev-title'].html,base.html);
  assert.ok(!byId['missing-canvas'].html.includes('<canvas'));
  assert.ok(!byId['no-loop'].main.includes('engine.runRenderLoop(render);'));

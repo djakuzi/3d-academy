@@ -4,6 +4,8 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const source=path.resolve(__dirname,'../../../courses/babylon/examples/first-scene');
 const curriculum=path.resolve(__dirname,'../../../courses/babylon/curriculum/beginner/getting-started');
+// Explicit branding contract for both fixture generation and browser acceptance.
+const firstSceneTitle='First Scene — Babylon.js · 3D Academy';
 function substitute(text,from,to){
  assert.equal(text.split(from).length,2,'Expected a unique source fragment: '+from);
  return text.replace(from,to);
@@ -41,7 +43,7 @@ async function variants(){
  const base={main,world,html};
  const cases=[
   {id:'dev-baseline',...base},
-  {id:'dev-title',...base,html:substitute(html,'<title>First Scene — Babylon.js AI</title>','<title>QA — Geometry Lab</title>')},
+  {id:'dev-title',...base,html:substitute(html,'<title>'+firstSceneTitle+'</title>','<title>QA — Geometry Lab</title>')},
   {id:'empty-dark',...base,main:carcass},
   {id:'empty-light',...base,main:substitute(carcass,'new Color4(0.055, 0.09, 0.13, 1)','new Color4(0.72, 0.78, 0.85, 1)')+'\nconsole.log("QA empty", scene.meshes.length, scene.activeCamera?.name);'},
   {id:'mesh-example',...base,main:exactMesh},
@@ -790,4 +792,4 @@ function debuggingVariants(data){
  return ['inspect-objects','invisible-scene','debug-transforms'].map(exercise);
 }
 
-module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants,materialOwnershipVariants,materialColorVariants,materialOpticsVariants,debuggingVariants};
+module.exports={firstSceneTitle,variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants,materialOwnershipVariants,materialColorVariants,materialOpticsVariants,debuggingVariants};
