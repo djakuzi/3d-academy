@@ -133,3 +133,5 @@
   .academy-catalog .academy-module:has(.academy-module-toggle:active) { border-color:Highlight; }
 }
 
+/* Expanded catalog disclosure keeps its original final interaction precedence. */
+.academy-module-toggle[aria-expanded=true] { border-end-start-radius:0; border-end-end-radius:0; --module-track:var(--academy-progress-hover-track); }

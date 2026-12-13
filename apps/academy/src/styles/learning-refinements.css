@@ -9,8 +9,6 @@
 .academy-diagram-legend li span { color:var(--academy-accent); font-variant-numeric:tabular-nums; flex-shrink:0; font-weight:700; }
 @media(max-width:480px){.academy-diagram-legend{grid-template-columns:1fr;font-size:.875rem;}}
 
-.academy-module-toggle[aria-expanded=true] { border-end-start-radius:0; border-end-end-radius:0; --module-track:var(--academy-progress-hover-track); }
-
 /* Readouts and comparison captions remain readable at narrow viewport widths. */
 .academy-model-readout { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.4rem 1rem; margin:.5rem 0 1rem; padding:.65rem .8rem; background:var(--academy-canvas); border:1px solid var(--academy-border); border-radius:var(--academy-radius-control); font-size:.9rem; }
 .academy-model-readout strong { font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }

@@ -181,3 +181,7 @@ Colocate directory card layout, responsive rules and card focus/hover behavior i
 ## A05 — offline installation panel and notice ownership (prepared)
 
 Move the installation/download panel and its progress indicator into InstallApplication.module.css, including the formerly mixed learning-refinements rule. Root owns PwaNotice.module.css independently. Split the identical button rule between the two local roots; retain DOM compatibility classes, touch targets, responsive declarations and scope the shared framework button selector. Remove the empty global PWA stylesheet and its ordered import. No changes to state, service worker protocol, content or dependencies. Extend ownership regression checks; exact-SHA browser/CI acceptance remains required.
+
+## A05 — navbar installation and mixed disclosure cleanup (prepared)
+
+Colocate the persistent install action with the Docusaurus NavbarItem adapter. Preserve both framework class sets, original DOM marker, touch target and focus rule; use a local class with one explicitly scoped global menu selector. Delete the obsolete global installation.css and its entry. Move the expanded disclosure corner/track rule out of learning-refinements to the end of interactions.css, preserving its precedence relative to existing disclosure states. Remaining mixed diagram/readout styles are intentionally shared with course-owned illustrations; no changes to installation lifecycle, content or dependencies. Exact-SHA build and browser acceptance remain required.

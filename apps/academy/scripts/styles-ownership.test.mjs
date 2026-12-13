@@ -16,8 +16,7 @@ const order=[
  "home.css",
  "roadmap.css",
  "interactions.css",
- "learning-refinements.css",
- "installation.css"
+ "learning-refinements.css"
 ];
 
 test('global stylesheet is an explicit ordered entry, with every global CSS file loaded once',()=>{
@@ -105,7 +104,8 @@ test('native install dialog owns its presentation and navbar installation remain
  assert.doesNotMatch(css,/@font-face\s*\{|--academy-[a-z0-9-]+\s*:/);
  assert.ok([...css.matchAll(/:global\(([^)]+)\)/g)].every(m=>m[1]==='.button'));
  for(const name of order)assert.doesNotMatch(read(name),/\.academy-install-(?:dialog|panel|close)\b/,name+' duplicates dialog styles');
- assert.match(read('installation.css'),/\.academy-install-nav/);
+ const navbar=readFileSync(new URL('../src/theme/NavbarItem/InstallNavbarItem.module.css',import.meta.url),'utf8');
+ assert.match(navbar,/\.install\s*\{/);
 });
 
 test('installation and offline download panel owns its local styles independently of the global PWA notice',()=>{
@@ -128,4 +128,24 @@ test('installation and offline download panel owns its local styles independentl
  assert.doesNotMatch(notice,/@font-face\s*\{|--academy-[a-z0-9-]+\s*:/);
  assert.ok([...notice.matchAll(/:global\(([^)]+)\)/g)].every(m=>m[1]==='.button'));
  for(const name of order)assert.doesNotMatch(read(name),/\.academy-pwa-(?:panel|download|instructions|methods|notice)\b/,name+' duplicates PWA presentation');
+});
+
+test('navbar install action owns local styling for desktop and mobile',()=>{
+ const base=new URL('../src/theme/NavbarItem/',import.meta.url);
+ const component=readFileSync(new URL('ComponentTypes.tsx',base),'utf8');
+ const css=readFileSync(new URL('InstallNavbarItem.module.css',base),'utf8');
+ assert.ok(component.includes("import styles from './InstallNavbarItem.module.css';"));
+ assert.ok(component.includes("'menu__link academy-install-nav':'navbar__item navbar__link academy-install-nav'"));
+ assert.ok(component.includes("+' '+styles.install"));
+ assert.match(css,/:global\(\.menu__link\)\.install\s*\{/);
+ assert.match(css,/\.install:focus-visible/);
+ assert.match(css,/min-height:var\(--academy-touch-target\)/);
+ assert.doesNotMatch(css,/@font-face\s*\{|--academy-[a-z0-9-]+\s*:/);
+ assert.deepEqual([...css.matchAll(/:global\(([^)]+)\)/g)].map(m=>m[1]),['.menu__link']);
+ for(const name of order)assert.doesNotMatch(read(name),/\.academy-install-nav\b/,name+' duplicates install action styles');
+});
+test('expanded disclosure interaction stays at the end of the interaction stylesheet',()=>{
+ const css=read('interactions.css');
+ assert.ok(css.trimEnd().endsWith('.academy-module-toggle[aria-expanded=true] { border-end-start-radius:0; border-end-end-radius:0; --module-track:var(--academy-progress-hover-track); }'));
+ assert.doesNotMatch(read('learning-refinements.css'),/\.academy-module-toggle\b/);
 });
