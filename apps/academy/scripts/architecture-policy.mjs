@@ -17,6 +17,29 @@ const owner=(path,root)=>path.startsWith(root+'/')?path.split('/')[1]:null;
 const isCourse=(path)=>/^courses\/[^/]+\//.test(path);
 const isLesson=(path)=>/^courses\/[^/]+\/curriculum\/.+\.mdx$/.test(path);
 
+const academySrc='apps/academy/src/';
+const routeContext=academySrc+'integrations/useCourseContext.ts';
+const contextModel=academySrc+'integrations/courseContextModel.ts';
+const versionEntry=academySrc+'components/education/LearningVersion.tsx';
+const layer=path=>path.startsWith(academySrc)?path.slice(academySrc.length).split('/')[0]:null;
+
+// Internal direction rules apply to resolved client source edges. Build-time
+// tooling and generated projections retain their existing repository rules.
+export function academyLayerViolation(edge){
+ const {source,target,typeOnly}=edge;
+ const from=layer(source),to=layer(target);
+ if(!from||!to)return null;
+ if(to==='app'&&from!=='app'&&!(source===routeContext&&target===academySrc+'app/courseComposition.ts'))return 'academy-composition-import';
+ if(from==='shared'&&!['shared','core'].includes(to))return 'academy-shared-import';
+ if(from==='platform'&&!['platform','core'].includes(to))return 'academy-platform-import';
+ if(from==='features'){
+  if(['features','core','shared','platform'].includes(to))return null;
+  if(target===routeContext||(target===contextModel&&typeOnly===true)||target===versionEntry)return null;
+  return 'academy-feature-import';
+ }
+ return null;
+}
+
 export function boundaryViolation(edge){
  const {source,target,resolution}=edge;
  const sourcePackage=owner(source,'packages');
@@ -41,6 +64,8 @@ export function boundaryViolation(edge){
  if(source.startsWith('apps/academy/src/')&&target.startsWith('courses/')){
   if(!courseDirectoryEntries.has(target)&&!courseClientEntries.get(source)?.has(target))return 'private-course-import';
  }
+ const internal=academyLayerViolation(edge);
+ if(internal)return internal;
  const targetPackage=owner(target,'packages');
  if(targetPackage&&sourcePackage!==targetPackage){
   const relative=target.slice(('packages/'+targetPackage+'/').length);

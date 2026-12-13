@@ -58,6 +58,31 @@ test('broken literal local dependencies cannot bypass the ownership guard',()=>{
  assert.equal(boundaryViolation(edge(source,null,'framework','@theme/Layout')),null);
  assert.equal(boundaryViolation(edge(source,null,'computed',null)),null);
 });
+test('Academy layers permit explicit contracts but reject reverse dependencies',()=>{
+ const src='apps/academy/src/';
+ const feature=src+'features/catalog/LevelCatalogPage.tsx';
+ const facade=src+'integrations/useCourseContext.ts';
+ const context=src+'integrations/courseContextModel.ts';
+ const composition=src+'app/courseComposition.ts';
+ const shared=src+'shared/LearningVersionView.tsx';
+ const platform=src+'platform/progressBrowser.ts';
+ const core=src+'core/learningVersion.ts';
+ const version=src+'components/education/LearningVersion.tsx';
+ const adapter=src+'integrations/babylonCourse.ts';
+ for(const target of [core,shared,platform,facade,version,src+'features/progress/useProgress.ts'])assert.equal(boundaryViolation(edge(feature,target)),null,target);
+ assert.equal(boundaryViolation({...edge(feature,context),typeOnly:true}),null);
+ assert.equal(boundaryViolation(edge(feature,context)),'academy-feature-import');
+ for(const target of [adapter,src+'curriculum/catalog.ts',src+'components/platform/PlatformEntryPage.tsx',src+'theme/Root/index.tsx'])assert.equal(boundaryViolation(edge(feature,target)),'academy-feature-import',target);
+ assert.equal(boundaryViolation(edge(feature,src+'generated/babylon-runtime/SceneCanvas','generated')),'academy-feature-import');
+ assert.equal(boundaryViolation(edge(facade,composition)),null);
+ for(const source of [feature,shared,platform,adapter,src+'pages/index.tsx'])assert.equal(boundaryViolation(edge(source,composition)),'academy-composition-import',source);
+ assert.equal(boundaryViolation(edge(facade,src+'app/private.ts')),'academy-composition-import');
+ assert.equal(boundaryViolation(edge(composition,adapter)),null);
+ assert.equal(boundaryViolation(edge(shared,core)),null);
+ for(const target of [feature,platform,facade,adapter,version])assert.equal(boundaryViolation(edge(shared,target)),'academy-shared-import',target);
+ assert.equal(boundaryViolation(edge(platform,core)),null);
+ for(const target of [feature,shared,facade,adapter,version])assert.equal(boundaryViolation(edge(platform,target)),'academy-platform-import',target);
+});
 test('tracked repository respects import ownership policy',()=>{
  const report=inventory();
  assert.deepEqual(report.diagnostics,[]);
