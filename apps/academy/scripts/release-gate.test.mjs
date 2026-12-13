@@ -5,7 +5,8 @@ import {releaseErrors,publicationErrors,releasePolicy,loadReleaseCourses} from '
 const babylon=loadRegisteredCourse('babylon');
 // The gate consumes descriptor and curriculum only. Do not clone the loader's
 // URL object (curriculumRoot), which Node 22 does not structured-clone.
-const fixture=()=>structuredClone({courses:[{descriptor:babylon.descriptor,curriculum:babylon.curriculum}],policy:releasePolicy});
+// Synthetic release scenarios must not inherit authorization from a real release.
+const fixture=(policy=releasePolicy)=>structuredClone({courses:[{descriptor:babylon.descriptor,curriculum:babylon.curriculum}],policy:{...policy,publicationApproved:false}});
 const curriculum=f=>f.courses[0].curriculum;
 const requirements=f=>f.policy.requiredCourses[0].requiredLevels;
 test('complete current registry satisfies content gate without approving publication',()=>{
@@ -25,6 +26,17 @@ test('Foundation requires explicit boolean publication approval in either releas
  assert.deepEqual(publicationErrors([babylon],{...releasePolicy,publicationApproved:true}),[]);
  assert.equal(typeof releasePolicy.publicationApproved,'boolean');
  assert.equal(publicationErrors([babylon]).length===0,releasePolicy.publicationApproved);
+});
+test('synthetic release fixtures stay unapproved in either production release phase',()=>{
+ for(const approved of [false,true]){
+  const policy={...releasePolicy,publicationApproved:approved};
+  const f=fixture(policy);
+  assert.equal(f.policy.publicationApproved,false);
+  assert.equal(policy.publicationApproved,approved);
+  assert.deepEqual(releaseErrors(f.courses,f.policy),[]);
+  assert.match(publicationErrors(f.courses,f.policy).join('\n'),/Publication not approved/);
+  assert.deepEqual(publicationErrors(f.courses,{...f.policy,publicationApproved:true}),[]);
+ }
 });
 test('second level requires explicit release scope, not Beginner counts',()=>{
  const f=fixture(),{manifest,registries}=curriculum(f);manifest.levels[1].status='available';
