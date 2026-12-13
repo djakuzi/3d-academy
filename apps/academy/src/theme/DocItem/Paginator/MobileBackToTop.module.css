@@ -1,0 +1,20 @@
+/* In-flow mobile action: no overlay, no extra lesson paginator. */
+.mobileTop {
+  display:none;
+}
+@media (max-width:996px) {
+  .mobileTop {
+    display:flex;
+    justify-content:flex-end;
+    margin-block-start:var(--academy-space-4);
+  }
+  .mobileTop > button {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:var(--academy-touch-target);
+    min-width:var(--academy-touch-target);
+    max-width:100%;
+    white-space:normal;
+  }
+}

@@ -1,6 +1,9 @@
 /* Mobile navigation: keep native Docusaurus drawer transitions and both
    menu panels on the same width variable. No parallel mobile menu. */
 @media (max-width:996px) {
+  /* Native floating action can cover touch controls; DocItem/Paginator
+     provides an in-flow replacement at the end of the document. */
+  button.theme-back-to-top-button { display:none; }
   .navbar { --ifm-navbar-sidebar-width:min(92vw,23rem); }
   .navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back { min-height:var(--academy-touch-target); min-width:var(--academy-touch-target); }
   .navbar__toggle,.navbar-sidebar__close { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
