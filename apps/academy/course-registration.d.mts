@@ -4,3 +4,4 @@ export function buildCourseDocsOptions(course: {id:string;status:string;curricul
  id:string; path:string; routeBasePath:string; exclude:string[]; sidebarPath:string;
  sidebarCollapsible:boolean; sidebarCollapsed:boolean; editUrl:(args:{docPath:string})=>string;
 };
+export function createCourseRendererRegistry(registrations: readonly CourseRegistration[],availableCourseIds: readonly string[]): ReadonlyMap<string,CourseRegistration>;

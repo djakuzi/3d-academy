@@ -25,6 +25,7 @@ import {createProgressStore} from '../src/curriculum/progressStore.ts';
 import {courseLearningResume} from '../src/curriculum/learningResume.ts';
 import {LEGACY_STORAGE_KEY,progressStorageKey} from '../src/curriculum/progress.ts';
 import curriculumRoutes from '../plugins/curriculum-routes.cjs';
+import platformEntryRoutes from '../plugins/platform-entry-routes.cjs';
 
 const readJson=url=>JSON.parse(readFileSync(url,'utf8'));
 test('PF14: isolated registered second course flows through shared data, routes, search, sidebar, progress and release contracts',async t=>{
@@ -62,6 +63,20 @@ test('PF14: isolated registered second course flows through shared data, routes,
  assert.equal(overview.roadmapHref,'/courses/'+courseId+'/roadmap/');
  assert.equal(overview.versionsHref,'/courses/'+courseId+'/versions/');
  assert.deepEqual(overview.levels.filter(l=>l.href).map(l=>l.href),['/courses/'+courseId+'/beginner/']);
+ // Exercise the real entry plugin's registration path with explicit isolated adapters.
+ const fixtureRegistration={courseId,docsPluginId:courseId,sidebarPath:'./sidebars/fixture.ts',overviewComponent:'@site/src/components/platform/PlatformEntryPage.tsx'};
+ const registrations=[...courseRegistrations,fixtureRegistration];
+ const entryRoutes=[],entryData=new Map();
+ const entryActions={createData:async(name,value)=>{assert.ok(!entryData.has(name));entryData.set(name,JSON.parse(value));return name;},addRoute:route=>entryRoutes.push(route)};
+ const register=platformEntryRoutes.registerPlatformEntryRoutes;
+ await assert.rejects(register({baseUrl:'/fixture/'},entries,entryActions,courseRegistrations),/Missing course renderer registration/);
+ await assert.rejects(register({baseUrl:'/fixture/'},entries.slice(0,-1),entryActions,registrations),/Missing course overview entry/);
+ assert.equal(entryRoutes.length,0);assert.equal(entryData.size,0);
+ await register({baseUrl:'/fixture/'},entries,entryActions,registrations);
+ assert.deepEqual(entryRoutes.map(r=>r.path),entries.map(e=>'/fixture/'+e.path.slice(1)));
+ assert.deepEqual(entryRoutes.map(r=>r.component),['@site/src/components/platform/PlatformEntryPage.tsx',courseRegistrations[0].overviewComponent,fixtureRegistration.overviewComponent]);
+ assert.deepEqual(entryRoutes.map(r=>entryData.get(r.modules.page)),entries.map(e=>e.page));
+ assert.ok(entryRoutes.every(r=>r.exact));
  implementedPaths.delete(overview.versionsHref);
  assert.throws(()=>buildPlatformEntryPages(platform,implementedPaths),/Missing implemented route: .*engine-fixture.*versions/);
  const generated=pathToFileURL(join(fixture.workspace,'generated')+'/');
@@ -84,7 +99,7 @@ test('PF14: isolated registered second course flows through shared data, routes,
    {version:course.version,languageVersion:'5.9.3',verifiedLevels:[],hasEvidence:false});
   assert.equal(context.version().version,course.version);
   assert.equal(context.version().href,'/courses/'+id+'/versions/');
-  const opts=buildCourseDocsOptions(course.descriptor,id==='babylon'?courseRegistrations[0]:{courseId:id,docsPluginId:id,sidebarPath:'./sidebars/fixture.ts'},'https://example.test/repo');
+  const opts=buildCourseDocsOptions(course.descriptor,registrations.find(registration=>registration.courseId===id),'https://example.test/repo');
   assert.equal(opts.routeBasePath,'courses/'+id+'/learn');
   assert.equal(opts.path,'../../'+course.descriptor.curriculumRoot);
   const sidebar=createCourseSidebar(id,context.catalog).learning;

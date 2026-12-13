@@ -308,6 +308,10 @@ Verify c5a115f job 150731948889: six release-gate tests failed in structuredClon
 
 Entry pages consume an explicit canonical route inventory rather than reversing Babylon legacy aliases. Production route manifest and Docusaurus entry plugin share one inventory loader; implemented-scope guard and redirect policy remain unchanged. Unit assertions reject a legacy-only destination and route collisions; isolated second-course fixture covers overview/learn/roadmap/versions/level destinations without requiring aliases. Its inventory is synthetic, not a second actual build. No new production course or renderer enabled. The ca0d9a3 Documentation / Verify run 49005891131 reports success; the exact new SHA still requires full CI, F10 and actual two-course renderer/browser acceptance. Publication blocked.
 
+## PF14 — explicit isolated overview renderer registration
+
+Added createCourseRendererRegistry with exact available scope, unique course/docs/sidebar identities and explicit overview component paths. The actual entry plugin delegates to registerPlatformEntryRoutes: the full directory/overview registration plan is checked before any Docusaurus createData/addRoute side effect. Production continues to supply the frozen Babylon-only registration; isolated fixture supplies its own second generic overview adapter and checks actual route action payloads, correct component selection, missing registration/overview rejection without partial writes. No global mutable fixture registration, environment bypass or production scope change. This proves route registration only: second docs plugin, runtime composition, real build and browser acceptance remain open. Verify 1af8cfa run 49091520418 was in progress at start. New SHA tests and CI pending; publication blocked.
+
 ## Этапы
 
 | ID | Результат | Статус |
