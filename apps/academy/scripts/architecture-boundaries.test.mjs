@@ -248,7 +248,7 @@ test('application composition and Babylon integration are explicit',()=>{
  ]);
  assert.deepEqual(inspect(readFileSync(adapter,'utf8'),adapter).edges,[
   '../../../../courses/babylon/course.json','../curriculum/generated/courses/babylon.json',
-  '../../../../courses/babylon/presentation.json','../../../../courses/babylon/learning-versions.json','./courseContextModel',
+  '../../../../courses/babylon/presentation.json','../../../../courses/babylon/learning-versions.json','./courseContextModel','../core/learningVersion',
  ]);
  for(const name of ['courseComposition.ts','babylonCourse.ts'])assert.equal(existsSync(resolve(dir,'curriculum',name)),false);
  const fixture=readFileSync(resolve(root,'apps/academy/scripts/multi-course-build.mjs'),'utf8');

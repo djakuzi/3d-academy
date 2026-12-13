@@ -36,7 +36,7 @@ export function createMultiCourseFixture(){
    standaloneLabs:[],
   };
   json('courses/'+fixtureCourseId+'/course.json',descriptor);
-  json(descriptor.technology.versionPolicy.path,{renderer:'0.1.0'});
+  json(descriptor.technology.versionPolicy.path,{renderer:'0.1.0',typescript:'5.9.3',history:[]});
   json('courses/future-fixture/course.json',{
    ...descriptor,id:'future-fixture',title:'Planned fixture',status:'planned',
    curriculumRoot:'courses/future-fixture/curriculum',

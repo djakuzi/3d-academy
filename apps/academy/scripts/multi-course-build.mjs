@@ -33,6 +33,7 @@ const sharedInfrastructure=[
  'apps/academy/scripts/search-index.mjs',
  'apps/academy/plugins/curriculum-routes.cjs',
  'apps/academy/plugins/platform-entry-routes.cjs',
+ 'apps/academy/src/core/learningVersion.ts',
  'apps/academy/src/integrations/courseContextModel.ts',
  'apps/academy/src/integrations/courseContextRegistry.ts',
  'apps/academy/src/integrations/useCourseContext.ts',
@@ -88,7 +89,9 @@ try{
   "import snapshot from '../curriculum/generated/courses/engine-fixture.json';",
   "import versions from '../../../../courses/engine-fixture/versions.json';",
   "import {createCourseContext} from './courseContextModel';",
-  "export const fixtureCourse=createCourseContext(descriptor,snapshot,{searchPlaceholder:'Search fixture',levels:{}},{version:versions.renderer,languageVersion:'5.9.3',verifiedLevels:[],hasEvidence:false});",
+  "import {selectLearningVersionEvidence} from '../core/learningVersion';",
+  "const evidence=selectLearningVersionEvidence<{renderer:string;levels:string[]}>(versions.renderer,versions.history,entry=>entry.renderer);",
+  "export const fixtureCourse=createCourseContext(descriptor,snapshot,{searchPlaceholder:'Search fixture',levels:{}},{version:versions.renderer,languageVersion:versions.typescript,verifiedLevels:evidence.verifiedLevels,hasEvidence:evidence.hasEvidence});",
  ].join('\n')+'\n');
  patch('apps/academy/src/app/courseComposition.ts',
   "import { babylonCourse } from '../integrations/babylonCourse';",

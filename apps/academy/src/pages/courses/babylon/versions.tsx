@@ -2,9 +2,10 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import versions from '../../../../../../courses/babylon/learning-versions.json';
 import LearningVersion from '../../../components/education/LearningVersion';
+import { selectLearningVersionEvidence } from '../../../core/learningVersion';
 
 export default function Versions() {
-  const verified = versions.history.filter(entry => entry.babylon === versions.babylon);
+  const {entries:verified} = selectLearningVersionEvidence(versions.babylon,versions.history,entry=>entry.babylon);
   return (
     <Layout title="Версии Babylon.js и инструментов" description="Точная версия Babylon.js для курса, TypeScript, Vite, Inspector и совместимость с официальной документацией">
       <main className="academy-shell academy-versions">
