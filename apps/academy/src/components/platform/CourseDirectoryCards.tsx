@@ -14,10 +14,10 @@ export default function CourseDirectoryCards({courses}:{courses:readonly CourseC
     <p className="academy-kicker">{course.technology.name} {course.technology.version} / {course.technology.language}</p>
     <h3 id={'course-card-'+course.id}>{course.title}</h3>
     <p>{course.description}</p>
-    <p className="academy-note">{course.levelCount} уровней программы · {course.availableLessons} доступных уроков</p>
+    <p className="academy-note academy-course-meta"><span><strong>{course.levelCount}</strong> уровней программы</span><span><strong>{course.availableLessons}</strong> доступных уроков</span></p>
+    <Link className="button button--outline button--secondary academy-course-overview-link" to={course.href}>Открыть курс {course.title} →</Link>
    </div>
    <CourseProgressSlot courseId={course.id}/>
-   <Link className="button button--outline button--secondary academy-course-overview-link" to={course.href}>Открыть курс {course.title} →</Link>
   </article>)}
  </div>;
 }

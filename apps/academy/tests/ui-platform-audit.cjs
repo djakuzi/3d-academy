@@ -81,6 +81,14 @@ async function auditPlatform(browser,address,output){
   const link=page.locator('.academy-course-directory .academy-course-overview-link');
   await link.waitFor({state:'visible'});
   assert.equal(await link.getAttribute('href'),new URL(overview,address).pathname);
+  const instructions=page.locator('.academy-pwa-instructions');
+  await instructions.locator('summary').click();
+  assert.deepEqual(await instructions.locator('dt').allTextContents(),['Chrome / Edge','Safari на Mac','iPhone / iPad']);
+  const methods=await instructions.locator('.academy-pwa-methods > div').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,viewport:innerWidth};}));
+  assert.equal(methods.length,3);
+  assert.ok(methods.every((r,i)=>r.left>=-1&&r.right<=r.viewport+1&&(i===0||r.top>=methods[i-1].bottom)),'Install instructions must stack within viewport');
+  await instructions.screenshot({path:path.join(output,'platform-install-instructions-390.png')});
+  report.installInstructions=true;
   await link.click();await page.waitForURL(address+overview);
   assert.equal(await page.locator('main[data-course-id="babylon"]').count(),1);
   report.noJavaScript=true;

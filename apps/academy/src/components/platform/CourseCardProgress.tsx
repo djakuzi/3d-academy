@@ -16,10 +16,10 @@ function CourseProgress({course}:{course:CourseContext}){
   <p className="academy-kicker">ВАШЕ ОБУЧЕНИЕ</p>
    <p className="academy-course-count" aria-live="polite" aria-atomic="true"><strong>{resume.applied} из {resume.total}</strong><span> самостоятельных задач отмечено</span></p>
    {resume.total>0&&<progress className="academy-progress" max={resume.total} value={resume.applied} aria-label={'Практический прогресс '+course.title}/>}
-   {resume.next&&resume.nextHref?<><p className="academy-course-next"><span className="academy-note">Следующий урок</span>{resume.next.title}</p>
-    <Link className="button button--primary" to={resume.nextHref}>{resume.started?'Продолжить обучение':'Начать обучение'}</Link></>:
+   {resume.next&&resume.nextHref?<p className="academy-course-next"><span className="academy-note">Следующий урок</span>{resume.next.title}</p>:
     <p>{resume.total>0?'Все самостоятельные задачи отмечены. Можно повторить программу.':'Проверенные задания появятся после приёмки.'}</p>}
    {!snapshot.storageAvailable&&<p className="academy-note" role="status">Локальное хранилище недоступно; прогресс может не сохраниться после перезагрузки.</p>}
+   {resume.next&&resume.nextHref&&<Link className="button button--primary" to={resume.nextHref}>{resume.started?'Продолжить обучение':'Начать обучение'}</Link>}
  </div>;
 }
 

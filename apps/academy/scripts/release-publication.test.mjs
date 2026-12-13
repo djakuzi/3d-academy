@@ -19,6 +19,15 @@ test('manual publication and visual-only requests retain independent gates',()=>
  assert.equal(planRelease('workflow_dispatch',main,{inputs:{visual_audit:true}},forbidden).visuals,true);
  assert.throws(()=>planRelease('workflow_dispatch','refs/heads/development',{inputs:{publish:true}},forbidden),/requires main/);
 });
+test('explicit site-only main push deploys without reading or changing the release request',()=>{
+ const expected={automatic:false,publish:true,visuals:true,scalability:true,version:''};
+ assert.deepEqual(planRelease('push',main,push('UI polish\n\n[publish-site]'),forbidden),expected);
+ assert.deepEqual(planRelease('push',main,push('UI polish\r\n[publish-site]'),forbidden),expected);
+ for(const [event,ref,message] of [['push',main,'mentions [publish-site] here'],['push',main,'[PUBLISH-SITE]'],['push','refs/heads/development','[publish-site]'],['pull_request',main,'[publish-site]']]){
+  assert.equal(planRelease(event,ref,push(message),forbidden).publish,false);
+ }
+ assert.throws(()=>planRelease('push',main,push('[publish-site]\n[publish-release]'),read),/Choose either/);
+});
 test('scalability-only audit never authorizes publication or reads release request',()=>{
  const expected={automatic:false,publish:false,visuals:false,scalability:true,version:''};
  assert.deepEqual(planRelease('push',main,push('test\n\n[scalability-audit]'),forbidden),expected);

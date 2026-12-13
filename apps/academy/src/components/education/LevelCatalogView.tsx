@@ -56,6 +56,7 @@ function LevelCatalog({ courseId, catalog, level, routes, presentation, version,
       (!availableOnly || lesson.status !== 'planned') && matchesProgressFilter(lesson, progress, unfinishedOnly) && matchesLesson(lesson, query, module.title, fullText ? index?.[lesson.id] : undefined),
     ),
   })).filter((module) => module.lessons.length > 0);
+  const allExpanded = filtered.length > 0 && filtered.every(module => moduleIsOpen(module.id, defaultModule, filtering, overrides));
   const setAll = (open: boolean) => setOverrides(previous => ({...previous, ...Object.fromEntries(filtered.map(module => [module.id,open]))}));
   return (
     <Layout title={presentation.title} description={presentation.description}>
@@ -84,10 +85,10 @@ function LevelCatalog({ courseId, catalog, level, routes, presentation, version,
           {fullText&&!index&&<small role="status">{searchError?'Индекс не загрузился. Поиск по названиям остаётся доступным; выключите и включите расширенный поиск для повтора.':'Загрузка индекса…'}</small>}
           {fullText&&index&&<small>Поиск по тексту активен.</small>}
           <small role="status">Найдено тем: {filtered.reduce((sum, module) => sum + module.lessons.length, 0)}</small>
-          <div className="academy-catalog-actions"><button type="button" className="button button--secondary button--outline button--sm" disabled={!filtered.length} onClick={()=>setAll(true)}>Раскрыть все модули</button><button type="button" className="button button--secondary button--outline button--sm" disabled={!filtered.length} onClick={()=>setAll(false)}>Свернуть все модули</button>{filtering && <button type="button" className="button button--secondary button--outline button--sm" onClick={()=>{setQuery('');setAvailableOnly(false);setUnfinishedOnly(false);setFilteredExpanded({});}}>Сбросить фильтры</button>}</div>
+          <div className="academy-catalog-actions"><button type="button" className="button button--secondary button--outline button--sm academy-catalog-toggle-all" disabled={!filtered.length} aria-controls="academy-module-list" onClick={()=>setAll(!allExpanded)}>{allExpanded?'Свернуть все модули':'Раскрыть все модули'}</button>{filtering && <button type="button" className="button button--secondary button--outline button--sm" onClick={()=>{setQuery('');setAvailableOnly(false);setUnfinishedOnly(false);setFilteredExpanded({});}}>Сбросить фильтры</button>}</div>
         </div>
         {filtered.length === 0 && <p>Нет подходящих уроков. Измените запрос или фильтр.</p>}
-        <div className="academy-module-list">
+        <div id="academy-module-list" className="academy-module-list">
           {filtered.map((module) => {
             const original = modules.find(item => item.id === module.id)!;
             const counts = summarizeProgress(original.lessons, progress);

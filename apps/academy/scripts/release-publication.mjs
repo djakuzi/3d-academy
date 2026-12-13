@@ -19,7 +19,11 @@ export function planRelease(eventName,ref,event,readRequest){
  const automatic=eventName==='push'&&main&&message.split(/\r?\n/).includes('[publish-release]');
  const manual=eventName==='workflow_dispatch'&&yes(event?.inputs?.publish);
  assert.ok(!manual||main,'Publication requires main');
- const publish=automatic||manual;
+ // An explicit main-push site refresh uses the same publication gates as a
+ // manual deployment, but does not create or move an immutable version tag.
+ const siteOnly=eventName==='push'&&main&&message.split(/\r?\n/).includes('[publish-site]');
+ assert.ok(!automatic||!siteOnly,'Choose either release or site-only publication');
+ const publish=automatic||manual||siteOnly;
  const visuals=publish||(eventName==='workflow_dispatch'&&yes(event?.inputs?.visual_audit))||(eventName==='push'&&main&&message.includes('[visual-audit]'));
  const scalability=publish||(eventName==='workflow_dispatch'&&yes(event?.inputs?.scalability_audit))||(eventName==='push'&&main&&message.split(/\r?\n/).includes('[scalability-audit]'));
  return {automatic,publish,visuals,scalability,version:automatic?validateRequest(readRequest()).version:''};

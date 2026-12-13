@@ -74,6 +74,17 @@ async function auditUiNavigation(browser,address,output){
     const geometry=await link.evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {height:r.height,width:r.width,focused:el===document.activeElement,focusVisible:el.matches(':focus-visible'),outline:s.outlineStyle,outlineWidth:parseFloat(s.outlineWidth)};});
     assert.ok(geometry.height>=43.5&&geometry.width>=43.5&&geometry.focused&&geometry.focusVisible&&geometry.outline!=='none'&&geometry.outlineWidth>=2,JSON.stringify(geometry));
    }
+   row.courseCardGeometry=await card.evaluate(el=>{
+    const rect=selector=>{const r=el.querySelector(selector).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom};};
+    return {intro:rect('.academy-course-card-intro'),progress:rect('.academy-course-progress'),overview:rect('.academy-course-overview-link'),start:rect('.academy-course-progress a.button')};
+   });
+   const {intro,progress:personalBox,overview:overviewBox,start:startBox}=row.courseCardGeometry;
+   assert.ok(Math.abs(intro.width-personalBox.width)<=1,'Course panel widths differ');
+   assert.ok(Math.abs(overviewBox.width-startBox.width)<=1,'Course action widths differ');
+   if(mode.width>760){
+    assert.ok(Math.abs(intro.y-personalBox.y)<=1&&Math.abs(intro.height-personalBox.height)<=1,'Course panels not aligned');
+    assert.ok(Math.abs(overviewBox.y-startBox.y)<=1&&Math.abs(overviewBox.bottom-startBox.bottom)<=1,'Course actions not aligned');
+   }else assert.ok(intro.bottom<=personalBox.y+1,'Mobile course panels must stack');
    await capture('platform-home',card);
    assert.ok((await personal.getByRole('link',{name:'Начать обучение',exact:true}).getAttribute('href')).endsWith('/'+readyIds[0]+'/'));
    const other=await context.newPage();
@@ -162,8 +173,14 @@ async function auditUiNavigation(browser,address,output){
    const toggles=page.locator('.academy-module-toggle');
    const expand=page.getByRole('button',{name:'Раскрыть все модули',exact:true});
    const collapse=page.getByRole('button',{name:'Свернуть все модули',exact:true});
+   const toggleAll=page.locator('.academy-catalog-toggle-all');
+   assert.equal(await toggleAll.count(),1);
+   assert.equal(await toggleAll.getAttribute('aria-controls'),'academy-module-list');
+   assert.equal(await collapse.count(),0);
    await capture('catalog');
    await expand.focus();await expand.press('Enter');
+   assert.equal(await expand.count(),0);
+   assert.equal(await collapse.count(),1);
    assert.equal(await page.locator('.academy-module-toggle[aria-expanded="true"]').count(),12);
    assert.equal(await lessons.filter({visible:true}).count(),72);
    await collapse.focus();await collapse.press('Enter');
@@ -173,7 +190,13 @@ async function auditUiNavigation(browser,address,output){
    assert.equal(await toggles.first().getAttribute('aria-expanded'),'true');
    const controlled=await toggles.first().getAttribute('aria-controls');
    assert.equal(await page.locator('#'+controlled).isVisible(),true);
-   row.catalogDisclosure={allExpanded:true,allCollapsed:true,keyboard:true};
+   assert.equal(await expand.count(),1);
+   await expand.click();
+   assert.equal(await collapse.count(),1);
+   await toggles.first().click();
+   assert.equal(await expand.count(),1,'Mixed state must offer expansion');
+   await expand.click();await collapse.click();
+   row.catalogDisclosure={allExpanded:true,allCollapsed:true,keyboard:true,singleToggle:true,mixedState:true};
    const query=page.getByRole('searchbox',{name:'Поиск по программе'});
    const available=page.getByRole('checkbox',{name:'Только доступные уроки'});
    const full=page.getByRole('checkbox',{name:'Искать в содержимом уроков и примерах кода'});
@@ -184,9 +207,14 @@ async function auditUiNavigation(browser,address,output){
    await query.fill('Vector3');
    await page.getByRole('heading',{name:/Математика 3D/}).waitFor();
    assert.equal(await page.locator('.academy-module-toggle[aria-expanded="false"]').count(),0);await page.getByRole('heading',{name:/Освещение/}).waitFor({state:'detached'});
+   assert.equal(await collapse.count(),1,'Filtered modules default to expanded');
+   await collapse.click();
+   assert.equal(await page.locator('.academy-module-toggle[aria-expanded="true"]').count(),0);
+   await expand.click();
+   assert.equal(await page.locator('.academy-module-toggle[aria-expanded="false"]').count(),0);
    await capture('catalog-vector',filter);
    await query.fill('xyzzy-unfindable-789');await page.getByText('Нет подходящих уроков. Измените запрос или фильтр.').waitFor();
-   await count(0);await capture('catalog-empty',filter);
+   await count(0);assert.equal(await toggleAll.isDisabled(),true);await capture('catalog-empty',filter);
    await query.fill('');await available.check();await count(72);
    await page.route('**/search-index.json',failIndex);
    await full.check();await page.getByText('Индекс не загрузился.',{exact:false}).waitFor();

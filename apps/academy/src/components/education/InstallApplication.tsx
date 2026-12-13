@@ -5,7 +5,13 @@ export default function InstallApplication(){
   return <section className="academy-pwa-panel" aria-labelledby="academy-pwa-heading">
     <div><p className="academy-kicker">ПРИЛОЖЕНИЕ / OFFLINE</p><h2 id="academy-pwa-heading">Учитесь в приложении</h2>
       <p>Установите 3D Academy на компьютер или смартфон. Одно приложение для всех доступных курсов. Установка не загружает офлайн-пакет автоматически.</p>
-      {pwa?.installed?<p role="status">Приложение установлено.</p>:pwa?.canInstall?<button className="button button--primary" type="button" onClick={()=>void pwa.install()}>Установить приложение</button>:<details><summary>Как установить приложение</summary><p>Chrome / Edge: меню браузера → установить приложение. Safari на Mac: Файл → Добавить в Dock. iPhone / iPad: Поделиться → На экран «Домой».</p></details>}
+      {pwa?.installed?<p role="status">Приложение установлено.</p>:pwa?.canInstall?<button className="button button--primary" type="button" onClick={()=>void pwa.install()}>Установить приложение</button>:<details className="academy-pwa-instructions"><summary>Как установить приложение</summary>
+        <dl className="academy-pwa-methods">
+          <div><dt>Chrome / Edge</dt><dd>Меню браузера → Установить приложение</dd></div>
+          <div><dt>Safari на Mac</dt><dd>Файл → Добавить в Dock</dd></div>
+          <div><dt>iPhone / iPad</dt><dd>Поделиться → На экран «Домой»</dd></div>
+        </dl>
+      </details>}
     </div>
     <div className="academy-pwa-download">
       <h3>Академия без интернета</h3>
