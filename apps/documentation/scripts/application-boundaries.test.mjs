@@ -45,9 +45,12 @@ function edges(source,file,{strict=false}={}){
  walk(ast);
  return result;
 }
+// Include current manifest identities and the historical names as forbidden app imports.
+const applicationNames=new Set(['babylon-js-ai-academy','babylon-js-ai-documentation',...['academy','documentation'].map(kind=>json(resolve(appRoot(kind),'package.json')).name)]);
+const isApplicationPackage=spec=>[...applicationNames].some(name=>spec===name||spec.startsWith(name+'/'));
 function checkEdge(kind,file,spec){
  const own=appRoot(kind),other=appRoot(kind==='academy'?'documentation':'academy');
- assert.ok(!/^babylon-js-ai-(?:academy|documentation)(?:\/|$)/.test(spec),file+' application package import: '+spec);
+ assert.ok(!isApplicationPackage(spec),file+' application package import: '+spec);
  assert.ok(!/^apps\/(?:academy|documentation)(?:\/|$)/.test(spec),file+' repository application alias: '+spec);
  if(kind==='documentation')assert.ok(!/^@babylonjs\//.test(spec),file+' Babylon runtime import: '+spec);
  const local=spec.startsWith('.')?resolve(dirname(file),spec):spec.startsWith('@site/')?resolve(own,spec.slice(6)):isAbsolute(spec)?resolve(spec):null;
@@ -69,11 +72,13 @@ test('applications own their manifests, lockfiles, configs and static module gra
   const pkg=json(resolve(dir,'package.json')),lock=json(resolve(dir,'package-lock.json'));
   assert.equal(pkg.private,true);assert.equal(lock.lockfileVersion,3);
   assert.equal(lock.name,pkg.name);
+  assert.equal(lock.packages[''].name,pkg.name);
+  assert.equal(pkg.name,kind==='academy'?'3d-academy-learning':'3d-academy-documentation');
   for(const group of ['dependencies','devDependencies']){
    assert.deepEqual(lock.packages[''][group]??{},pkg[group]??{},kind+' manifest/lock mismatch');
    for(const [name,version] of Object.entries(pkg[group]??{})){
     assert.match(version,/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/,kind+' unpinned or local dependency: '+name);
-    assert.ok(!/^babylon-js-ai-(?:academy|documentation)$/.test(name),'Application package dependency');
+    assert.ok(!isApplicationPackage(name),'Application package dependency');
    }
   }
   for(const [name,entry] of Object.entries(lock.packages)){
@@ -121,7 +126,11 @@ test('cross-app paths, aliases and technical runtime dependencies are rejected',
  assert.throws(()=>checkEdge('documentation',d,'../../../courses/babylon/examples/first-scene/src/world'),/escapes application/);
  assert.throws(()=>checkEdge('documentation',d,'../../../packages/learning-core/core.mjs'),/escapes application/);
  assert.throws(()=>checkEdge('documentation',d,'@babylonjs/core/Meshes/mesh'),/Babylon runtime/);
- assert.throws(()=>checkEdge('academy',a,'babylon-js-ai-documentation'),/application package import/);
+ for(const name of applicationNames)for(const spec of [name,name+'/src/index']){
+  assert.throws(()=>checkEdge('academy',a,spec),/application package import/);
+  assert.throws(()=>checkEdge('documentation',d,spec),/application package import/);
+ }
+ assert.doesNotThrow(()=>checkEdge('academy',a,'3d-academy-learning-tools'));
  assert.doesNotThrow(()=>checkEdge('academy',a,'../../../packages/learning-core/core.mjs'));
  assert.doesNotThrow(()=>checkEdge('documentation',d,'./local'));
  assert.doesNotThrow(()=>checkEdge('documentation',resolve(appRoot('documentation'),'docusaurus.config.ts'),'../../scripts/platform/deployment.cjs'));

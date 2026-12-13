@@ -391,3 +391,8 @@ Scope: align Lunar Outpost assessment controls independently of criterion length
 ## PF16 — branding regression correction
 
 63f7bb7 Documentation / Verify run 49095236079, job 151020662024: 419 passed, 2 failed because Getting Started fixtures still expected the old First Scene HTML title. Security job 151021018386 lacked Inspector QA artifact following Verify failure; not evidence of a new advisory. Updated the shared expected title and both development and production-preview browser assertions; test verifies the exact title-only variant and retains all 53 exercise fixtures. No test disabled, no release authorization. CSS and branding require new exact-SHA regression. Publication blocked.
+
+
+## PF16 — application package boundary follow-up
+
+Reviewed historical-name matches from PF15 migration inventory after branding correction. Documentation application-boundaries guard still rejected only old npm identities. It now derives current private application package names from the two manifests, retains old-name rejection, verifies root lock identities and distinct expected names, and tests both application directions and subpath imports. Legacy storage, offline namespace, plugin IDs and old URL fixtures remain intentional. Public Pages root URLs were not accessible through the external verification tool; actual HTTP status remains unconfirmed. New exact-SHA regression required; publication blocked.
