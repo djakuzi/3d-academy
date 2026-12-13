@@ -64,7 +64,7 @@ try{
  write('apps/academy/sidebars/fixture.ts',[
   "import snapshot from '../src/curriculum/generated/courses/engine-fixture.json';",
   "import {readCourseSnapshot} from '../../../packages/learning-core/snapshot.mjs';",
-  "import {createCourseSidebar} from '../src/curriculum/createCourseSidebar';",
+  "import {createCourseSidebar} from '../src/platform/createCourseSidebar';",
   "export default createCourseSidebar('engine-fixture',readCourseSnapshot(snapshot,'engine-fixture'));",
  ].join('\n')+'\n');
  write('apps/academy/src/curriculum/fixtureCourse.ts',[

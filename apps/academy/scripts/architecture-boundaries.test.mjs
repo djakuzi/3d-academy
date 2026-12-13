@@ -199,10 +199,17 @@ test('lesson navigation has explicit feature ownership and keeps the MDX progres
  assert.ok(inspect(readFileSync(navbar,'utf8'),navbar).edges.includes('../../core/courseNavModel'));
 });
 test('sidebar factory has no implicit generated catalog or selected course',()=>{
- const file=resolve(root,'apps/academy/src/curriculum/createCourseSidebar.ts');
+ const file=resolve(root,'apps/academy/src/platform/createCourseSidebar.ts');
  const source=readFileSync(file,'utf8'),{edges}=inspect(source,file);
  assert.ok(edges.every(edge=>!/(?:generated|babylon|useProgress)/i.test(edge)));
  assert.doesNotMatch(source,/['"]babylon['"]/);
+ assert.deepEqual(edges,['@docusaurus/plugin-content-docs','../../../../packages/learning-core/core.mjs','../../../../courses/course-core.mjs']);
+ assert.equal(existsSync(resolve(root,'apps/academy/src/curriculum/createCourseSidebar.ts')),false);
+ for(const path of ['apps/academy/sidebars.ts','apps/academy/scripts/multi-course-build.mjs']){
+  const adapter=readFileSync(resolve(root,path),'utf8');
+  assert.ok(adapter.includes('src/platform/createCourseSidebar'),path);
+  assert.ok(!adapter.includes('src/curriculum/createCourseSidebar'),path);
+ }
 });
 test('shared laboratory lifecycle is pure and course runtime has explicit dependencies',()=>{
  const shared=resolve(root,'packages/laboratory-core');

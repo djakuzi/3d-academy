@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCourseSidebar} from '../src/curriculum/createCourseSidebar.ts';
+import {createCourseSidebar} from '../src/platform/createCourseSidebar.ts';
 import {createCatalog,lessonSource} from '../../../packages/learning-core/core.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 

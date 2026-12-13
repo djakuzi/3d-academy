@@ -21,7 +21,7 @@ import {releaseErrors,publicationErrors,releasePolicy} from './release-gate.mjs'
 import {createCourseContext} from '../src/curriculum/courseContextModel.ts';
 import {createCourseContextRegistry} from '../src/curriculum/courseContextRegistry.ts';
 import {courseNavigation} from '../src/core/courseNavModel.ts';
-import {createCourseSidebar} from '../src/curriculum/createCourseSidebar.ts';
+import {createCourseSidebar} from '../src/platform/createCourseSidebar.ts';
 import {createProgressStore} from '../src/platform/progressStore.ts';
 import {courseLearningResume} from '../src/core/learningResume.ts';
 import {LEGACY_STORAGE_KEY,progressStorageKey} from '../src/core/progress.ts';
