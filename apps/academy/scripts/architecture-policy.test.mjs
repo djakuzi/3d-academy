@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {inventory} from './architecture-inventory.mjs';
+import {boundaryViolation,boundaryViolations} from './architecture-policy.mjs';
+
+const edge=(source,target,resolution='tracked',specifier=target)=>({source,target,resolution,specifier,line:1});
+test('core packages have explicit public entry points and do not depend on consumers',()=>{
+ assert.equal(boundaryViolation(edge('apps/academy/src/model.ts','packages/learning-core/core.mjs')),null);
+ assert.equal(boundaryViolation(edge('apps/academy/src/model.ts','packages/learning-core/internal.ts')),'private-package-import');
+ assert.equal(boundaryViolation(edge('packages/learning-core/core.mjs','apps/academy/src/model.ts')),'shared-package-escape');
+ assert.equal(boundaryViolation(edge('packages/learning-core/core.mjs','packages/laboratory-core/renderGate.ts')),'shared-package-escape');
+ assert.equal(boundaryViolation(edge('packages/learning-core/load.mjs',null,'node','node:fs')),null);
+ assert.equal(boundaryViolation(edge('packages/learning-core/core.mjs',null,'node','node:fs')),'shared-node-import');
+ assert.equal(boundaryViolation(edge('packages/laboratory-core/renderGate.ts',null,'external','react')),'shared-nonlocal-import');
+});
+test('apps and courses are independent except explicit lesson presentation entry points',()=>{
+ const lesson='courses/babylon/curriculum/beginner/lesson.mdx';
+ assert.equal(boundaryViolation(edge(lesson,'apps/academy/src/components/education/KnowledgeCheck.tsx')),null);
+ assert.equal(boundaryViolation(edge(lesson,'apps/academy/src/generated/babylon-runtime/demonstrations/Demo','generated')),null);
+ assert.equal(boundaryViolation(edge(lesson,'apps/academy/src/generated/engine-runtime/demonstrations/Demo','generated')),'course-app-import');
+ assert.equal(boundaryViolation(edge(lesson,'apps/academy/src/generated/babylon-runtime/SceneCanvas','generated')),'course-app-import');
+ assert.equal(boundaryViolation(edge(lesson,'apps/academy/src/components/Private.tsx')),'course-app-import');
+ assert.equal(boundaryViolation(edge('courses/babylon/runtime/Demo.tsx','apps/academy/src/components/education/KnowledgeCheck.tsx')),'course-app-import');
+ assert.equal(boundaryViolation(edge('courses/babylon/runtime/Demo.tsx','courses/engine/runtime/Demo.tsx')),'cross-course-import');
+ assert.equal(boundaryViolation(edge('apps/documentation/src/Doc.tsx','apps/academy/src/model.ts')),'cross-app-import');
+ assert.equal(boundaryViolation(edge('apps/academy/src/model.ts','apps/documentation/src/generated/model','generated')),'cross-app-import');
+});
+test('tracked repository respects import ownership policy',()=>{
+ const report=inventory();
+ assert.deepEqual(report.diagnostics,[]);
+ assert.deepEqual(report.skipped,[]);
+ assert.deepEqual(boundaryViolations(report.edges),[]);
+});

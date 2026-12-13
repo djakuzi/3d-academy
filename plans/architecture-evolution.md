@@ -32,8 +32,8 @@ Keep apps/academy, apps/documentation, courses/<courseId>, packages/learning-cor
 
 | ID | Stage | Acceptance | Status |
 | --- | --- | --- | --- |
-| A01 | Inventory and baseline | tracked ownership + AST dependency inventory, UI baseline green, documented debt | started; tree and selected source reviewed |
-| A02 | Ownership and public contracts | local rules, explicit boundaries, import tests, no parallel sources | pending |
+| A01 | Inventory and baseline | tracked ownership + AST dependency inventory, UI baseline green, documented debt | accepted: published UI 7591b68; inventory and verify on d854f63 |
+| A02 | Ownership and public contracts | local rules, explicit boundaries, import tests, no parallel sources | started: package entry contracts and repository import guard |
 | A03 | Academy internals | move by feature in slices, preserve generated/MDX/theme entry contracts, behavior regressions green | pending |
 | A04 | Course registration | second isolated course demonstrates version, docs, context, route and renderer adapters with no accidental Babylon loading; legacy retained | pending |
 | A05 | UI / CSS | token, component and feature ownership; four-mode regression; accessible controls | pending |
@@ -54,3 +54,14 @@ At baseline 7591b68, the complete Git tree contained 304 tracked JS/TS/JSX/TSX f
 ### Согласование действующих инструкций
 
 Корневой AGENTS обновлён на текущий Architecture Evolution, а правила Git/CI описывают уже реализованный `[publish-site]` наравне с ручной публикацией сайта и `[publish-release]`. Это документационная синхронизация, не изменение release gates. Стабильный тег v4.0.0 остаётся неизменным. Исторический план Foundation сохраняется до проверки ссылок и доказательств. Blind и ChatForge AI доступны только для чтения.
+
+## A01 — evidence and acceptance
+
+- UI publication baseline 7591b68: [run 49107100513](https://github.com/djakuzi/3d-academy/actions/runs/49107100513), 17 successful jobs, release skipped as intended. Public-check confirmed exact SHA, 157 learner routes, 27 technical routes, 102 search entries and 60 retired paths. The stable v4.0.0 tag remains unchanged.
+- Architecture snapshot d854f63: [run 49110096661](https://github.com/djakuzi/3d-academy/actions/runs/49110096661), [architecture-inventory artifact](https://github.com/djakuzi/3d-academy/actions/runs/49110096661/artifacts/16674461954), clean tracked worktree, 496 tracked paths, 306 code files and 72 MDX files, 1545 edges: 807 tracked, 73 generated, 42 framework, 85 external, 526 Node, 12 computed. No parser diagnostics, skipped source files or unresolved static local/alias imports. The Verify step completed successfully; remaining ordinary CI jobs are separate from acceptance of the inventory. No claim of full green CI on d854f63 yet.
+- Reviewed all 12 computed imports against the pinned source: curriculum-routes.cjs (4), lesson-legacy-routes.cjs (2), platform-entry-routes.cjs (3), getting-started-audit.cjs (1), inspector-audit.cjs (1), standalone-checkpoints.cjs (1). Nine load explicit repository modules through pathToFileURL/resolve; three load Vite from standalone project dependency trees. No runtime application dependency is introduced by these paths.
+- Packages have no tracked outward cross-owner imports. Course-to-Academy edges are 216 tracked MDX imports (three shared teaching components per lesson), plus 63 generated course demonstration imports. Treat MDX as a presentation integration, not an unrestricted runtime dependency. Academy src has 25 tracked cross-owner edges: 17 learning-core, four course-core, four Babylon data imports. Preserve these known contracts before moving files. The inventory is an observational AST scan with documented limitations, not a full bundler graph.
+
+## A02 — first ownership slice
+
+Keep existing file-level public entry points in both core packages, without package.json, new dependency or barrel index. Add local AGENTS and a source import policy for shared package isolation, independent apps, explicit MDX teaching entry points and no course-to-course source imports. Use the existing inventory as input to a small policy test; do not modify generated or canonical teaching content. Check the actual repository and synthetic violations. Build and runtime guards remain authoritative for generated outputs and nonliteral resolution. Later A02 work must refine the course registry boundary and prepare the internal application layer contracts.
