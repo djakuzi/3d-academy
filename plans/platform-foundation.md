@@ -336,6 +336,10 @@ Reuse existing client Webpack module graph capture in the disposable two-course 
 
 Confirmed actual two-course build 4f4da01, run 49092027087, job 151010496956, artifact 16666872674: TypeScript and Docusaurus succeeded, 164 routes, 77 exact redirects, 72 Babylon navigation pages, 72/2 search documents and 338 scripts checked. F10 8d38c28 run 49091855432 passed 127/127 budget checks, 572 synthetic lessons and 662 routes. These are separate SHAs. At this check 7eeaff7 browser verification and 1884290 build were running; full acceptance remains open. Made PF14 workflow callable, added a same-run required multi-course job for every publication request and for explicit manual scalability dry-runs. Deploy requires its success; no additional publication authority, permissions, policy or content scope. Added source contract test for the dependency, exact SHA and QA-only artifact. Ordinary push still uses standalone workflow when relevant; no redundant PF14 caller on routine pushes. New CI not yet verified.
 
+## PF14 — fix native dropdown browser selector
+
+7eeaff7 run 49092176134 / job 151010954876 failed after successful two-course build: Playwright timeout waiting for .navbar .academy-course-switcher a[href="/3d-academy/courses/engine-fixture/"]. The selector assumed the custom class owns the menu links; that assumption is not guaranteed by Docusaurus. Resolve the visible trigger's nearest dropdown container, require exactly one matching real menu link, hover and click without force or direct navigation. Both switch directions use the same helper. Capture failure navbar HTML, URL, recent requests and screenshot before closing context. This is a test locator correction, not proof of a production navigation defect or successful fix. 1884290 had passed build and was installing browser tools at check; ab4969a building. No acceptance assertions removed. Publication blocked.
+
 ## Этапы
 
 | ID | Результат | Статус |

@@ -71,6 +71,27 @@ async function main(){
   return data.schemaVersion===2&&(data.lessons?.[id]??null)===value;
  },{key:key(course),id,value});
  const select=page=>page.locator('#progress-'+id);
+ const switchCourse=async(page,course)=>{
+  const trigger=page.locator('.navbar .academy-course-switcher:visible');
+  await trigger.waitFor();
+  // Docusaurus can apply className to the trigger instead of the wrapper.
+  // Resolve the owning dropdown, then select its real visible menu link.
+  const dropdown=trigger.locator('xpath=ancestor-or-self::*[contains(concat(" ",normalize-space(@class)," ")," dropdown ")][1]');
+  await dropdown.waitFor();
+  const link=dropdown.locator('.dropdown__menu a[href="'+base+'courses/'+course+'/"]');
+  assert.equal(await link.count(),1,'Expected one course menu link: '+course);
+  await trigger.hover();
+  await link.waitFor({state:'visible'});
+  await link.click();
+  await page.waitForURL(url('/courses/'+course+'/'));
+ };
+ const captureFailure=async(page,stage,requests)=>{
+  report.failure={stage,url:page.url(),requests:requests.slice(-100)};
+  try{
+   report.failure.navbar=await page.locator('.navbar').first().evaluate(node=>node.outerHTML);
+   await page.screenshot({path:path.join(reportDir,'failure-'+stage+'.png'),fullPage:true,timeout:10000});
+  }catch(error){report.failure.diagnosticError=String(error);}
+ };
  try{
   browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   report.chromium=browser.version();
@@ -93,8 +114,8 @@ async function main(){
    }
   }
   const context=await browser.newContext({...contextOptions,viewport:{width:1440,height:1000}});
+  const page=await context.newPage(),requests=[];watch(page,requests);
   try{
-   const page=await context.newPage(),requests=[];watch(page,requests);
    await ready(page,'/courses/');await cardsReady(page);
    const card=course=>page.locator('article[data-course-id="'+course+'"]');
    await card(babylon).locator('.academy-course-progress a').click();
@@ -103,9 +124,7 @@ async function main(){
    const babylonBytes=await progress(page,babylon);
    assert.equal(JSON.parse(babylonBytes).courseId,babylon);
    // Native course switcher must change the active navbar and overview.
-   await page.locator('.navbar .academy-course-switcher').first().hover();
-   await page.locator('.navbar .academy-course-switcher a[href="'+base+'courses/'+fixture+'/"]').click();
-   await page.waitForURL(url('/courses/'+fixture+'/'));
+   await switchCourse(page,fixture);
    await page.locator('main[data-course-id="'+fixture+'"]').waitFor();
    await page.locator('.navbar .academy-course-section--learn[href="'+base+'courses/'+fixture+'/learn/"]').waitFor();
    await page.locator('main a[href="'+base+'courses/'+fixture+'/beginner/"]').first().click();
@@ -132,9 +151,7 @@ async function main(){
    assert.equal(JSON.parse(fixtureBytes).courseId,fixture);
    assert.equal(await progress(page,babylon),babylonBytes);
    await page.reload();await lessonReady(page,fixture,'mastered');
-   await page.locator('.navbar .academy-course-switcher').first().hover();
-   await page.locator('.navbar .academy-course-switcher a[href="'+base+'courses/'+babylon+'/"]').click();
-   await page.waitForURL(url('/courses/'+babylon+'/'));
+   await switchCourse(page,babylon);
    await page.locator('.navbar .academy-course-section--program[href="'+base+'courses/'+babylon+'/beginner/"]').click();
    await page.waitForURL(url('/courses/'+babylon+'/beginner/'));
    await page.getByText('Загрузка прогресса…',{exact:true}).waitFor({state:'hidden'});
@@ -158,6 +175,9 @@ async function main(){
    report.progress={sameLocalId:id,separateEnvelopes:true,reloadPreserved:true,independentReset:true,directoryResume:true};
    report.runtime={coldExcluded:true,explicitRequest:true,markerRendered:true};
    report.switcher={bothDirections:true,scopedNavbar:true};
+  }catch(error){
+   await captureFailure(page,'course-navigation',requests);
+   throw error;
   }finally{await context.close();}
   // Positive control: the classified Babylon files must actually be observed
   // on a real WebGL laboratory. This is a separate cold context.
