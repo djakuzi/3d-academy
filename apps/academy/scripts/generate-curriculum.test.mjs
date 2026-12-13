@@ -69,9 +69,9 @@ test('route plugin registers canonical catalogs and only historically published 
   assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/babylon/beginner/','/fixture/beginner/','/fixture/courses/babylon/junior/']);
   assert.ok(routes.every(r=>r.exact));
   assert.deepEqual(routes.map(r=>r.component),[
-    '@site/src/components/education/LevelCatalogPage.tsx',
+    '@site/src/features/catalog/LevelCatalogPage.tsx',
     '@site/src/components/platform/LegacyRedirect.tsx',
-    '@site/src/components/education/LevelCatalogPage.tsx',
+    '@site/src/features/catalog/LevelCatalogPage.tsx',
   ]);
   assert.equal(data.get(routes[2].modules.levelId),'junior');
   assert.equal(data.has('babylon-junior-redirect.json'),false);
