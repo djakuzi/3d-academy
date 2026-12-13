@@ -71,7 +71,7 @@ try{
   "import descriptor from '../../../../courses/engine-fixture/course.json';",
   "import snapshot from '../curriculum/generated/courses/engine-fixture.json';",
   "import versions from '../../../../courses/engine-fixture/versions.json';",
-  "import {createCourseContext} from '../curriculum/courseContextModel';",
+  "import {createCourseContext} from './courseContextModel';",
   "export const fixtureCourse=createCourseContext(descriptor,snapshot,{searchPlaceholder:'Search fixture',levels:{}},{version:versions.renderer,languageVersion:'5.9.3',verifiedLevels:[],hasEvidence:false});",
  ].join('\n')+'\n');
  patch('apps/academy/src/app/courseComposition.ts',

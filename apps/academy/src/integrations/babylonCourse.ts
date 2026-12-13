@@ -3,7 +3,7 @@ import course from '../../../../courses/babylon/course.json';
 import snapshot from '../curriculum/generated/courses/babylon.json';
 import presentation from '../../../../courses/babylon/presentation.json';
 import versions from '../../../../courses/babylon/learning-versions.json';
-import { createCourseContext } from '../curriculum/courseContextModel';
+import { createCourseContext } from './courseContextModel';
 
 const evidence=versions.history.filter(entry=>entry.babylon===versions.babylon);
 export const babylonCourse=createCourseContext(course,snapshot,presentation,{

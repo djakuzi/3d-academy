@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { learningResume,courseLearningResume,levelLearningResume } from '../src/core/learningResume.ts';
 import { createCatalog } from '../../../packages/learning-core/core.mjs';
 import { loadRegisteredCourse } from '../../../courses/load.mjs';
-import { createCourseRoutes } from '../src/curriculum/courseRoutes.ts';
+import { createCourseRoutes } from '../src/integrations/courseRoutes.ts';
 const ready=[{id:'a'},{id:'b'},{id:'c'}];
 test('home and catalogue use the first ready task without an applied milestone',()=>{
  assert.deepEqual(learningResume(ready,{}),{applied:0,total:3,next:ready[0],started:false});

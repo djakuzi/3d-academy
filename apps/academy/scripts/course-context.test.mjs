@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCourseContext,routeCourseId,normalizeCourseRoute} from '../src/curriculum/courseContextModel.ts';
-import {createCourseContextRegistry} from '../src/curriculum/courseContextRegistry.ts';
+import {createCourseContext,routeCourseId,normalizeCourseRoute} from '../src/integrations/courseContextModel.ts';
+import {createCourseContextRegistry} from '../src/integrations/courseContextRegistry.ts';
 import {createCourseSnapshot} from '../../../packages/learning-core/snapshot.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 

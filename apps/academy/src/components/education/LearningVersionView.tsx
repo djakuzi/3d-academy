@@ -1,6 +1,6 @@
 import Link from '@docusaurus/Link';
 
-import type { LearningVersionData } from '../../curriculum/courseContextModel';
+import type { LearningVersionData } from '../../integrations/courseContextModel';
 
 export function LearningVersionView({ technology, version, language, languageVersion, href, verified, legacyAttributes }: LearningVersionData) {
   return (

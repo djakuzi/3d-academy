@@ -115,7 +115,7 @@ test('core shared type exceptions cannot introduce runtime or private imports',(
   `import('${name}')`,
   `require('${name}')`,
  ])assert.throws(()=>check(source),/runtime import/);
- for(const privatePath of ['../../../../packages/learning-core/load.mjs','../../../../packages/learning-core/internal.mjs','../curriculum/courseContextModel.ts','react']){
+ for(const privatePath of ['../../../../packages/learning-core/load.mjs','../../../../packages/learning-core/internal.mjs','../integrations/courseContextModel.ts','react']){
   assert.throws(()=>check(`import type { X } from '${privatePath}'`),/unapproved shared type import/);
  }
 });
@@ -171,12 +171,12 @@ test('generic lesson adapters resolve course context rather than importing a sel
   assert.ok(edges.some(edge=>edge.endsWith('/useCourseContext')),name);
   assert.ok(edges.every(edge=>!/(?:courses\/babylon|curriculum\/catalog$|generated)/.test(edge)),name);
  }
- const file=resolve(root,'apps/academy/src/curriculum/courseContextModel.ts');
+ const file=resolve(root,'apps/academy/src/integrations/courseContextModel.ts');
  assert.ok(inspect(readFileSync(file,'utf8'),file).edges.every(edge=>!/(?:generated|babylon|useProgress|react|docusaurus)/i.test(edge)));
 });
 test('course context registry and generic hooks do not import course-specific composition data directly',()=>{
  const dir=resolve(root,'apps/academy/src/curriculum');
- const registry=resolve(dir,'courseContextRegistry.ts'),hook=resolve(dir,'useCourseContext.ts');
+ const registry=resolve(dir,'../integrations/courseContextRegistry.ts'),hook=resolve(dir,'useCourseContext.ts');
  const model=inspect(readFileSync(registry,'utf8'),registry,true);
  assert.deepEqual(model.host,[]);
  assert.ok(model.edges.every(edge=>!/(?:generated|babylon|useProgress|react|docusaurus)/i.test(edge)));
@@ -184,16 +184,34 @@ test('course context registry and generic hooks do not import course-specific co
  assert.ok(edges.includes('../app/courseComposition'));
  assert.ok(edges.every(edge=>!/(?:generated|babylon|courses\/)/i.test(edge)));
 });
+test('shared course integration contracts are pure and have explicit public dependencies',()=>{
+ const dir=resolve(root,'apps/academy/src/integrations');
+ const contracts={
+  'courseRoutes.ts':['../../../../courses/course-core.mjs','../../../../packages/learning-core/navigation.mjs'],
+  'courseContextModel.ts':['../../../../courses/course-core.mjs','../../../../packages/learning-core/snapshot.mjs','../../../../packages/learning-core/search.mjs','./courseRoutes.ts','../core/catalogPresentation.ts','../../../../packages/learning-core/core.mjs','../../../../packages/learning-core/navigation.mjs','../core/courseRouteScope.ts'],
+  'courseContextRegistry.ts':['../../../../courses/course-core.mjs','../core/courseRouteScope.ts','./courseContextModel.ts'],
+ };
+ for(const [name,expected] of Object.entries(contracts)){
+  const file=resolve(dir,name);
+  const {edges,host}=inspect(readFileSync(file,'utf8'),file,true);
+  assert.deepEqual(host,[],name);
+  assert.deepEqual(edges,expected,name);
+  for(const edge of edges)localTarget(file,edge,root);
+  assert.equal(existsSync(resolve(dir,'../curriculum',name)),false,name+' duplicate implementation');
+ }
+ const hook=resolve(dir,'../curriculum/useCourseContext.ts');
+ assert.ok(inspect(readFileSync(hook,'utf8'),hook).edges.includes('../integrations/courseContextModel'));
+});
 test('application composition and Babylon integration are explicit',()=>{
  const dir=resolve(root,'apps/academy/src');
  const composition=resolve(dir,'app/courseComposition.ts');
  const adapter=resolve(dir,'integrations/babylonCourse.ts');
  assert.deepEqual(inspect(readFileSync(composition,'utf8'),composition).edges,[
-  '../../course-registration.mjs','../integrations/babylonCourse','../curriculum/courseContextRegistry',
+  '../../course-registration.mjs','../integrations/babylonCourse','../integrations/courseContextRegistry',
  ]);
  assert.deepEqual(inspect(readFileSync(adapter,'utf8'),adapter).edges,[
   '../../../../courses/babylon/course.json','../curriculum/generated/courses/babylon.json',
-  '../../../../courses/babylon/presentation.json','../../../../courses/babylon/learning-versions.json','../curriculum/courseContextModel',
+  '../../../../courses/babylon/presentation.json','../../../../courses/babylon/learning-versions.json','./courseContextModel',
  ]);
  for(const name of ['courseComposition.ts','babylonCourse.ts'])assert.equal(existsSync(resolve(dir,'curriculum',name)),false);
  const fixture=readFileSync(resolve(root,'apps/academy/scripts/multi-course-build.mjs'),'utf8');

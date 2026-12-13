@@ -28,7 +28,7 @@ test('apps and courses are independent except explicit lesson presentation entry
 test('Academy client uses course directory contracts and explicit course metadata adapters',()=>{
  const adapter='apps/academy/src/integrations/babylonCourse.ts';
  const versionPage='apps/academy/src/pages/courses/babylon/versions.tsx';
- const generic='apps/academy/src/curriculum/courseContextModel.ts';
+ const generic='apps/academy/src/integrations/courseContextModel.ts';
  assert.equal(boundaryViolation(edge(generic,'courses/course-core.mjs')),null);
  assert.equal(boundaryViolation(edge(adapter,'courses/babylon/course.json')),null);
  assert.equal(boundaryViolation(edge(adapter,'courses/babylon/presentation.json')),null);

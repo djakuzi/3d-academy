@@ -2,7 +2,7 @@ import Link from '@docusaurus/Link';
 import { getCourseContext } from '../../curriculum/useCourseContext';
 import { useCourseProgress } from '../../features/progress/useCourseProgress';
 import { courseLearningResume } from '../../core/learningResume';
-import type { CourseContext } from '../../curriculum/courseContextModel';
+import type { CourseContext } from '../../integrations/courseContextModel';
 import CourseProgressStatus from './CourseProgressStatus';
 
 export type CourseCardProgressProps={courseId:string};
