@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 const read=name=>readFileSync(new URL('../src/styles/'+name,import.meta.url),'utf8');
 // Read the actual global cascade, rather than treating its import entry as CSS rules.
 function globalStyles(){
@@ -14,6 +16,9 @@ function globalStyles(){
 }
 test('academy shared styles consume only declared semantic tokens',()=>{
  const tokens=read('tokens.css'),styles=globalStyles();
+ const src=fileURLToPath(new URL('../src/',import.meta.url));
+ const modules=readdirSync(src,{recursive:true}).filter(name=>name.endsWith('.module.css')&&!name.startsWith('generated/')&&!name.startsWith('curriculum/generated/'));
+ for(const name of modules)styles.push(readFileSync(join(src,name),'utf8'));
  const declarations=new Set(Array.from(tokens.matchAll(/(--academy-[a-z0-9-]+)\s*:/g),m=>m[1]));
  assert.ok(declarations.size>=24);
  for(const css of styles)for(const match of css.matchAll(/var\((--academy-[a-z0-9-]+)/g))assert.ok(declarations.has(match[1]),'Undefined '+match[1]);

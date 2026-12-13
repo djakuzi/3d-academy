@@ -1,0 +1,7 @@
+.version { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .8rem; margin:.6rem 0 1rem; font-size:.82rem; color:var(--academy-muted); }
+.link { border:1px solid var(--academy-border); border-radius:var(--academy-radius-control); padding:.2rem .55rem; font-family:var(--ifm-font-family-monospace); font-weight:600; }
+.link { background:var(--academy-accent-subtle); }
+
+@media (max-width:480px) {
+  .link { display:inline-flex; align-items:center; min-height:var(--academy-touch-target); }
+}

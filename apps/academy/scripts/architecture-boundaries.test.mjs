@@ -171,9 +171,10 @@ test('shared presentation is independent of route context and course composition
  const dir=resolve(root,'apps/academy/src');
  const file=resolve(dir,'shared/LearningVersionView.tsx');
  const {edges,typeOnly}=inspect(readFileSync(file,'utf8'),file);
- assert.deepEqual(edges,['@docusaurus/Link','../core/learningVersion']);
- assert.deepEqual(typeOnly,[false,true]);
+ assert.deepEqual(edges,['@docusaurus/Link','../core/learningVersion','./LearningVersionView.module.css']);
+ assert.deepEqual(typeOnly,[false,true,false]);
  assert.equal(localTarget(file,edges[1],dir),resolve(dir,'core/learningVersion.ts'));
+ assert.equal(localTarget(file,edges[2],dir),resolve(dir,'shared/LearningVersionView.module.css'));
  assert.equal(existsSync(resolve(dir,'components/education/LearningVersionView.tsx')),false);
  const entry=resolve(dir,'components/education/LearningVersion.tsx');
  assert.ok(inspect(readFileSync(entry,'utf8'),entry).edges.includes('../../shared/LearningVersionView'));

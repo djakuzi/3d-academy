@@ -42,3 +42,17 @@ test('font registration and semantic token definitions have a single owner',()=>
   assert.deepEqual(content.match(definitions)??[],[],name+' must consume shared tokens, not redefine them');
  }
 });
+
+test('learning version presentation owns local geometry while retaining shared interaction hooks',()=>{
+ const component=readFileSync(new URL('../src/shared/LearningVersionView.tsx',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../src/shared/LearningVersionView.module.css',import.meta.url),'utf8');
+ assert.match(component,/import styles from '\.\/LearningVersionView\.module\.css';/);
+ assert.ok(component.includes('academy-learning-version ${styles.version}'));
+ assert.ok(component.includes('academy-version-link ${styles.link}'));
+ assert.match(css,/\.version\s*\{/);
+ assert.match(css,/\.link\s*\{/);
+ assert.match(css,/@media \(max-width:480px\)/);
+ assert.doesNotMatch(css,/@font-face\s*\{|--academy-[a-z0-9-]+\s*:|:global\(/);
+ for(const name of order)assert.doesNotMatch(read(name),/^\s*\.academy-(?:learning-version|version-link)\s*\{/m,name+' duplicates local geometry');
+ assert.match(read('interactions.css'),/\.academy-version-link/);
+});
