@@ -78,3 +78,8 @@
   .lab-code pre,.academy-experiment[data-lab-kind] pre { max-width:100%; overscroll-behavior-x:contain; }
   .lab-canvas { scroll-margin-block:calc(var(--ifm-navbar-height) + .5rem) .5rem; }
 }
+
+/* Assessment controls form a consistent column, independent of criterion length. */
+.academy-experiment[data-lab-kind=assessment] .lab-challenge > label { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--academy-space-2); }
+.academy-experiment[data-lab-kind=assessment] .lab-challenge > label > select { display:block; width:100%; min-height:var(--academy-touch-target); }
+.academy-experiment[data-lab-kind=assessment] .lab-challenge > p { margin:var(--academy-space-2) 0 0; }

@@ -381,3 +381,8 @@ Documentation / Verify run 49092882957 on 063c0b49f0c221fabe553e3dd4e5a162f71dd2
 - Независимая Documentation и AI Core разделены по ответственности; ссылки и manifests проверены.
 - PWA единая; browser tests, 4 visual modes, accessibility, security, scalability, exact composed artifact, public smoke на SHA v4.0.0.
 - Никаких P0/P1. Новый тег не создаётся до выполнения release gate и отдельного разрешения публикации.
+
+
+## PF16 — targeted visual polish
+
+Scope: align Lunar Outpost assessment controls independently of criterion length, maintain 44px touch height, wrap the Documentation drawer title at 320px. Added rubric geometry assertions to four-mode visual audit and drawer title overflow assertion/screenshot to composed browser. No changes to learning logic, storage, scene lighting or navigation functionality. Scroll-to-top overlap and grid legibility remain qualitative review candidates; do not hide navigation or alter physically meaningful scene contrast without separate evidence. New CI pending; publication blocked.

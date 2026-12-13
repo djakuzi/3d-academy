@@ -181,13 +181,20 @@ try{
   catch(error){report.interactions=error.interactionReport;throw error;}
  });
  await check('mobile-documentation',async()=>{
-  await page.setViewportSize({width:390,height:844});
+  await page.setViewportSize({width:320,height:844});
   await goto('docs/');
   await page.evaluate(()=>document.fonts.ready);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal page overflow');
   await page.locator('.navbar__toggle').click();
   const drawer=page.locator('.navbar-sidebar--show .navbar-sidebar');
   await drawer.waitFor({state:'visible'});
+  const title=drawer.locator('.navbar-sidebar__brand .navbar__title');
+  await title.waitFor({state:'visible'});
+  const titleLayout=await title.evaluate(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth,height:el.clientHeight,scrollHeight:el.scrollHeight,whiteSpace:getComputedStyle(el).whiteSpace}));
+  assert.ok(titleLayout.width>0&&titleLayout.scrollWidth<=titleLayout.width+1&&titleLayout.scrollHeight<=titleLayout.height+1,'Drawer title clipped at 320px');
+  assert.equal(titleLayout.whiteSpace,'normal');
+  report.mobileDocumentationTitle=titleLayout;
+  await page.screenshot({path:join(output,'documentation-mobile-drawer-320.png')});
   // A documentation page opens the secondary document sidebar by default.
   // Return to the primary navbar before trying its links; hidden off-canvas
   // primary links can still be present in the accessibility tree.

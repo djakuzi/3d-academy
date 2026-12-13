@@ -87,3 +87,10 @@ button, input, select, textarea { font-family: inherit; }
   :is(.button,.pagination-nav__link,.menu__link,.menu__caret,.navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back,.navbar button.clean-btn) { transition:none; }
   :is(.button,.pagination-nav__link,.menu__link,.menu__caret,.navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back,.navbar button.clean-btn):not(:disabled):not([aria-disabled=true]):active { transform:none; }
 }
+
+/* The drawer title may wrap at 320px; keep the close and theme controls reachable. */
+@media (max-width:480px) {
+  .navbar-sidebar__brand { height:auto; min-height:var(--ifm-navbar-height); gap:.25rem; }
+  .navbar-sidebar__brand .navbar__brand { flex:1 1 0; margin-inline-end:0; min-width:0; }
+  .navbar-sidebar__brand .navbar__title { white-space:normal; overflow-wrap:anywhere; text-overflow:clip; line-height:1.3; }
+}

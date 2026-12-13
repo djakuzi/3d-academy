@@ -1249,6 +1249,19 @@ async function auditVisuals(browser,address,output){
       await lab.getByRole('button',{name:isManual?'Освободить сцену':'Остановить 3D',exact:true}).click();
       assert.equal(await canvas.count(),0);
      }else{
+      if(await lab.getAttribute('data-lab-kind')==='assessment'){
+       const controls=await lab.locator('.lab-challenge > label > select').evaluateAll(nodes=>nodes.map(node=>{
+        const box=node.getBoundingClientRect(),label=node.parentElement.getBoundingClientRect();
+        return {left:box.left,right:box.right,height:box.height,offsetLeft:box.left-label.left,offsetRight:label.right-box.right};
+       }));
+       assert.ok(controls.length>1,'Expected multiple rubric controls');
+       for(const control of controls){
+        assert.ok(control.height>=43.5,'Rubric control touch height');
+        assert.ok(Math.abs(control.offsetLeft)<=1&&Math.abs(control.offsetRight)<=1,'Rubric control must fill label width');
+        assert.ok(Math.abs(control.left-controls[0].left)<=1&&Math.abs(control.right-controls[0].right)<=1,'Rubric controls must align');
+       }
+       row.rubricAlignment=controls;
+      }
       await capture('initial');
       await captureVariants(lab,item,capture);
      }
