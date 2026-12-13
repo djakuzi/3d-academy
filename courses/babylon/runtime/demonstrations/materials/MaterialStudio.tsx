@@ -16,7 +16,7 @@ const experiments:Record<Mode,{title:string;task:string}>={
 };
 export default function MaterialStudio({mode='material'}:{mode?:Mode}){
   const [p,setP]=useState(()=>defaults(mode));const [active,setActive]=useState(false);const [reset,setReset]=useState(0);
-  return <section className="academy-lab" aria-label="Material Studio" data-lab-kind="webgl"><LabIdentity kind="webgl" />
+  return <section className="academy-lab" aria-label="Material Studio" data-lab-kind="webgl" data-lab-layout="compact-metrics"><LabIdentity kind="webgl" />
     <div className="lab-heading"><div><p className="academy-kicker">LAB / MATERIAL STUDIO</p><h2>{experiments[mode].title}</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>setActive(a=>!a)}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>{setP(defaults(mode));setReset(n=>n+1);}}>Сброс</button></div></div>
     <p>Сфера использует редактируемый StandardMaterial. Куб — независимый серый материал, пока не включено совместное использование. Полосы за сферой помогают исследовать прозрачность. Они не зависят от основного света.</p>
     {mode==='wireframe'&&<p className="academy-note">Для читаемости каркаса выбран ненулевой Emissive Color. Он сохраняется при включении и выключении Wireframe; геометрия не меняется. Можно обнулить emissive и сравнить контраст линий.</p>}

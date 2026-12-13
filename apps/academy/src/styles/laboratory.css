@@ -83,3 +83,32 @@
 .academy-experiment[data-lab-kind=assessment] .lab-challenge > label { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--academy-space-2); }
 .academy-experiment[data-lab-kind=assessment] .lab-challenge > label > select { display:block; width:100%; min-height:var(--academy-touch-target); }
 .academy-experiment[data-lab-kind=assessment] .lab-challenge > p { margin:var(--academy-space-2) 0 0; }
+
+/* Dense numeric readouts are opt-in. Keep all values and descriptions visible,
+   without shrinking touch controls or changing the desktop experiment layout. */
+@media (max-width:760px) {
+  .academy-lab[data-lab-layout="compact-metrics"] .academy-stat-grid {
+    grid-template-columns:minmax(0,1fr);
+    gap:var(--academy-space-2);
+    margin-block:var(--academy-space-3);
+  }
+  .academy-lab[data-lab-layout="compact-metrics"] .academy-stat-grid > div {
+    display:grid;
+    grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+    align-items:center;
+    gap:var(--academy-space-2);
+    padding:var(--academy-space-3);
+  }
+  .academy-lab[data-lab-layout="compact-metrics"] .academy-stat-grid > div > strong {
+    min-width:0;
+    font-size:clamp(1rem,3.8vw,1.25rem);
+    line-height:1.35;
+    overflow-wrap:anywhere;
+  }
+  .academy-lab[data-lab-layout="compact-metrics"] .academy-stat-grid > div > span {
+    min-width:0;
+    font-size:.875rem;
+    line-height:1.45;
+    overflow-wrap:break-word;
+  }
+}

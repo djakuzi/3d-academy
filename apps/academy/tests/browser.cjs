@@ -8,6 +8,7 @@ const {auditLabs}=require('./lab-audit.cjs');
 const {auditVisuals}=require('./visual-audit.cjs');
 const {auditProgress}=require('./progress-audit.cjs');
 const {auditBackToTop}=require('./back-to-top-audit.cjs');
+const {auditCompactMetrics}=require('./compact-metrics-audit.cjs');
 const {auditPublicSmoke}=require('./public-smoke.cjs');
 const qaDir=process.env.QA_DIR||path.join(__dirname,'../test-results/qa');
 
@@ -39,6 +40,7 @@ async function main() {
     await auditPublicSmoke(browser,address,path.join(qaDir,'release-smoke'),process.env.GITHUB_SHA);
     await auditProgress(browser,address);
     await auditBackToTop(browser,address,path.join(qaDir,'back-to-top'));
+    await auditCompactMetrics(browser,address,path.join(qaDir,'compact-metrics'));
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await fs.mkdir(qaDir,{recursive:true});
     const errors = [];

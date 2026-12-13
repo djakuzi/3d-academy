@@ -24,7 +24,7 @@ export default function CameraSimulator({focus='perspective'}:{focus?:CameraFocu
   const [p,setP]=useState(()=>cameraDefaults(focus));const [active,setActive]=useState(false);
   const targetDepth=targetDistance(p);
   const lesson=prompts[focus];
-  return <section className="academy-lab" aria-label="Camera Simulator" data-lab-kind="webgl"><LabIdentity kind="webgl" />
+  return <section className="academy-lab" aria-label="Camera Simulator" data-lab-kind="webgl" data-lab-layout="compact-metrics"><LabIdentity kind="webgl" />
     <div className="lab-heading"><div><p className="academy-kicker">LAB / CAMERA SIMULATOR</p><h2>{lesson.title}</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>setActive(a=>!a)}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>setP(cameraDefaults(focus))}>Сброс</button></div></div>
     <p>Два куба имеют одинаковую сторону 1,5, но находятся на разной глубине: Z = 0 и Z = 4. Камера смотрит вдоль +Z при Target X = 0. Сравните их размер в двух режимах. Расстояние в контроле — модуль координаты Z камеры; при смещении Target X расстояние до цели больше. Управление указателем отключено, чтобы параметры оставались точными.</p>
     <div className="lab-layout">{active?<SceneCanvas parameters={p} loadScene={loadScene} resetVersion={0} label="Два куба в перспективной или ортографической проекции"/>:<div className="lab-viewport lab-preview" data-viewport-state="stopped"><div>WebGL не запущен.<p>Запустите сцену для сравнения проекций.</p></div></div>}
