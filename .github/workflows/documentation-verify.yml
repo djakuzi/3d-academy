@@ -124,7 +124,7 @@ jobs:
 
   multi-course:
     needs: intent
-    if: needs.intent.outputs.publish == 'true' || (github.event_name == 'workflow_dispatch' && needs.intent.outputs.scalability == 'true')
+    if: needs.intent.outputs.scalability == 'true'
     uses: ./.github/workflows/platform-multi-course.yml
 
   compose-preview:

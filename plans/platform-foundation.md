@@ -340,6 +340,12 @@ Confirmed actual two-course build 4f4da01, run 49092027087, job 151010496956, ar
 
 7eeaff7 run 49092176134 / job 151010954876 failed after successful two-course build: Playwright timeout waiting for .navbar .academy-course-switcher a[href="/3d-academy/courses/engine-fixture/"]. The selector assumed the custom class owns the menu links; that assumption is not guaranteed by Docusaurus. Resolve the visible trigger's nearest dropdown container, require exactly one matching real menu link, hover and click without force or direct navigation. Both switch directions use the same helper. Capture failure navbar HTML, URL, recent requests and screenshot before closing context. This is a test locator correction, not proof of a production navigation defect or successful fix. 1884290 had passed build and was installing browser tools at check; ab4969a building. No acceptance assertions removed. Publication blocked.
 
+## PF14 acceptance and PF15 full dry-run
+
+PF14 passed on 5bc850339a77aa49580b1b4f70ec8c7acdaf4988: Platform / Multi-course isolation run 49092575403, job 151012215600, evidence artifact 16667158025. Verified exact SHA build/browser reports, 164 routes and 77 exact redirects, 72/2 search documents, 338 audited JS files, eight cold desktop/mobile cases, native course switcher in both directions, independent progress reset/reload/resume, fixture runtime explicit request and reverse Babylon engine isolation with real WebGL positive control. Canonical checkout untouched and publication blocked. Prior dropdown failures are resolved by the native menu locator correction. Synthetic course PWA and lazy separation of course metadata are not demonstrated by this runtime acceptance; no real Engine curriculum is activated.
+
+PF15 starts with a single-SHA dry-run: both [visual-audit] and [scalability-audit] markers, with PF14 reusable job enabled for the same scalability intent as F10. Publication remains false; no release marker/tag or Pages upload. Existing independent PF14 push workflow can also run. Earlier evidence: 1af8cfa run 49091520418 routes 314/314, labs 50/50, composed-browser 14/14 including PWA offline/update lifecycle and typography; F10 8d38c28 127/127 budgets. These are historical partial acceptance results, not a substitute for the new exact-SHA regression. Getting Started/Inspector and security results, full four-mode visual capture and qualitative review, and remaining PF01–PF13 ownership/compatibility acceptance still require review. No overall release approval.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -353,12 +359,12 @@ Confirmed actual two-course build 4f4da01, run 49092027087, job 151010496956, ar
 | PF07 | Progress: миграция v1, milestones, scope, fallback, resume | В работе: scoped v2, migration, resume и storage inventory реализованы; требуется регрессионная приёмка |
 | PF08 | Landing, catalog, course overview, context switcher | Реализация готова; CI/visual и multi-course acceptance открыты |
 | PF09 | Design system, typography, mobile/desktop, themes, accessibility | В работе: platform layout, contrast/focus/touch checks; визуальная приёмка впереди |
-| PF10 | Platform PWA: install, cache scope, offline, update | В работе: единый manifest/branding, offline scope и isolation; update acceptance впереди |
+| PF10 | Platform PWA: install, cache scope, offline, update | В работе: offline/update lifecycle подтверждены на 1af8cfa; итоговая регрессия и compatibility review впереди |
 | PF11 | Documentation: platform/course knowledge, ссылки и актуализация | В работе: ownership sidebar, branding, scoped contracts, сохранение slug |
 | PF12 | AI Core: общие и course skills, AGENTS, manifests, tests | В работе: ownership registry, course AGENTS, compatibility manifests; runtime sign-off открыт |
 | PF13 | CI/CD: multi-course validation, compose, security, release gates | В работе: единый inventory npm projects/build/security; course release scope впереди |
-| PF14 | Изолированный второй synthetic course + F10, без попадания fixture в deploy | В работе: integrated shared-contract fixture; actual two-course build/browser впереди |
-| PF15 | Регрессия 72 уроков, 25 labs, 2 examples, 4 visual modes, search, progress, PWA, docs | planned |
+| PF14 | Изолированный второй synthetic course + F10, без попадания fixture в deploy | Принят на 5bc8503: two-course build/browser, двусторонняя runtime isolation; повтор в PF15 |
+| PF15 | Регрессия 72 уроков, 25 labs, 2 examples, 4 visual modes, search, progress, PWA, docs | В работе: единый dry-run без публикации |
 | PF16 | Branding, финальная независимая приёмка, явное разрешение, v4.0.0 и public smoke | planned |
 
 Порядок допускает предварительные согласованные изменения base/CI перед PF02–PF04 для устранения риска rename, но не публикацию промежуточного состояния. Каждый шаг фиксирует SHA, фактическое evidence и открытые блокеры. Никаких planned материалов в опубликованном build. После завершения перенести постоянные решения в канонические docs; рабочий план убрать после проверки ссылок, сохранить историю SHA.

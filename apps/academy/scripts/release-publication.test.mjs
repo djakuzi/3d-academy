@@ -72,8 +72,10 @@ test('publication requires same-workflow multi-course acceptance and dry-run can
  const job=workflow.match(/^  multi-course:\n([\s\S]*?)(?=^  [a-z][a-z-]+:\n)/m)?.[1];
  assert.ok(job,'Missing reusable multi-course job');
  assert.match(job,/needs: intent/);
- assert.match(job,/if: needs\.intent\.outputs\.publish == 'true' \|\| \(github\.event_name == 'workflow_dispatch' && needs\.intent\.outputs\.scalability == 'true'\)/);
+ assert.match(job,/if: needs\.intent\.outputs\.scalability == 'true'/);
  assert.match(job,/uses: \.\/\.github\/workflows\/platform-multi-course\.yml/);
+ const combined=planRelease('push',main,push('PF15 acceptance\n[visual-audit]\n[scalability-audit]'),forbidden);
+ assert.deepEqual(combined,{automatic:false,publish:false,visuals:true,scalability:true,version:''});
  const deploy=workflow.match(/^  deploy:\n([\s\S]*?)(?=^  [a-z][a-z-]+:\n)/m)?.[1];
  assert.ok(deploy,'Missing deploy job');
  assert.match(deploy,/needs: \[[^\]\n]*\bmulti-course\b[^\]\n]*\]/);
