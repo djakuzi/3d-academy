@@ -90,14 +90,20 @@ test('applications own their manifests, lockfiles, configs and static module gra
   assert.match(config,kind==='academy'?/baseUrl:\s*deployment\.previewBasePath\s*,/:/baseUrl:\s*deployment\.previewDocumentationBasePath\s*,/);
   assert.match(config,/import \{ deployment \} from '\.\.\/\.\.\/scripts\/platform\/deployment\.cjs';/);
   if(kind==='academy'){
-   // Academy now derives docs options from the canonical course descriptor.
-   // Assert the wiring and ownership without importing Academy into Documentation.
+   // Academy derives docs options from the canonical course directory.
+   // Assert wiring without importing Academy or its dependencies at runtime.
    const descriptor=json(resolve(root,'courses/babylon/course.json'));
    assert.equal(descriptor.id,'babylon');
    assert.equal(descriptor.curriculumRoot,'courses/babylon/curriculum');
-   assert.match(config,/import course from '\.\.\/\.\.\/courses\/babylon\/course\.json';/);
-   assert.match(config,/import \{ courseRegistrations, buildCourseDocsConfiguration \} from '\.\/course-registration\.mjs';/);
-   assert.match(config,/buildCourseDocsConfiguration\(\[course\],courseRegistrations,deployment\.repositoryUrl\)/);
+   assert.doesNotMatch(config,/courses\/[^/'"]+\/course\.json/);
+   assert.match(config,/import \{ courseRegistrations \} from '\.\/course-registration\.mjs';/);
+   assert.match(config,/import \{ loadCourseDocsConfiguration \} from '\.\/course-docs-config\.mjs';/);
+   assert.match(config,/loadCourseDocsConfiguration\(courseRegistrations,deployment\.repositoryUrl\)/);
+   const loaderFile=resolve(dir,'course-docs-config.mjs');
+   const loader=readFileSync(loaderFile,'utf8');
+   assert.deepEqual(edges(loader,loaderFile),['../../courses/load.mjs','./course-registration.mjs']);
+   assert.match(loader,/import \{loadCourseDirectory\} from '\.\.\/\.\.\/courses\/load\.mjs';/);
+   assert.match(loader,/buildCourseDocsConfiguration\(\[\.\.\.loadCourseDirectory\(root\)\.values\(\)\],registrations,repositoryUrl\)/);
    assert.match(config,/plugins:\s*\[\s*\.\.\.additionalDocsPlugins,/);
    assert.match(config,/docs:\s*defaultDocs\s*,/);
    const registration=readFileSync(resolve(dir,'course-registration.mjs'),'utf8');
