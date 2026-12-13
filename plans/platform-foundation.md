@@ -324,6 +324,10 @@ Added buildCourseDocsConfiguration, shared by production config and PF14 fixture
 
 Added independent Platform / Multi-course isolation workflow using an exact SHA non-Git export. The harness copies only synthetic and planned fixture directories into the export, composes explicit second docs/sidebar/context/overview/section adapters, extends route inventory in the disposable export only, forces publicationApproved=false and verifies real release rejection. Uses locked npm ci, typecheck and actual Docusaurus build including existing postbuild checks; requires 164 routes, 77 historical redirects, scoped search 72/2, rendered fixture metadata and one emitted unique lazy runtime marker chunk. Evidence JSON only, never Pages artifact; canonical checkout cleanliness checked. This is intentionally a test-only composition, with exact patch anchors failing closed on source drift. Actual build not yet executed/accepted; browser network isolation, navigation and same-origin progress acceptance remain next. Previous 1af8cfa Documentation success, Academy/F10 in progress; 8d38c28 F10 in progress, Verify pending. Publication blocked.
 
+## PF14 — browser isolation acceptance harness
+
+Added Playwright browser acceptance to the isolated multi-course workflow, after actual build success. Exact SHA build evidence supplies fixture lesson routes and emitted runtime chunk. Eight cold samples (desktop/mobile x home/directory/Babylon lesson/fixture lesson) assert no fixture runtime request; explicit fixture action must fetch its unique chunk and render marker. Desktop real switcher both directions, scoped navbar, search marker 2/0 via separate indexes, identical local lesson ID with separate progress envelopes, reload, reset and directory resume tested. Browser JSON and screenshots are QA only. Service workers blocked intentionally for network measurement; this is not multi-course PWA acceptance, reverse engine chunk isolation or full visual sign-off. The first 4f4da01 workflow 49092027087 was still building; new SHA not yet executed. Publication remains blocked.
+
 ## Этапы
 
 | ID | Результат | Статус |

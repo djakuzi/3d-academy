@@ -33,6 +33,31 @@ jobs:
           echo "PF14_REPORT_DIR=$RUNNER_TEMP/academy-pf14-report" >> "$GITHUB_ENV"
       - name: Build and verify actual two-course renderer
         run: node "$PF14_ISOLATED_ROOT/apps/academy/scripts/multi-course-build.mjs"
+      - name: Install browser test tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/academy-pf14-browser" --no-save --package-lock=false playwright@1.58.2
+          "$RUNNER_TEMP/academy-pf14-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify multi-course browser isolation
+        run: NODE_PATH="$RUNNER_TEMP/academy-pf14-browser/node_modules" node "$PF14_ISOLATED_ROOT/apps/academy/tests/multi-course-browser.cjs"
+      - name: Require exact SHA build and browser evidence
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          const read=name=>JSON.parse(readFileSync(join(process.env.PF14_REPORT_DIR,name),'utf8'));
+          const build=read('build.json'),browser=read('browser.json');
+          assert.equal(build.sha,process.env.GITHUB_SHA);
+          assert.equal(browser.sha,build.sha);
+          assert.equal(build.success,true);
+          assert.equal(build.publicationBlocked,true);
+          assert.equal(browser.success,true);
+          assert.equal(browser.runtimeChunk,build.runtimeChunk);
+          assert.equal(browser.cold.length,8);
+          assert.equal(browser.progress.independentReset,true);
+          assert.equal(browser.switcher.bothDirections,true);
+          assert.equal(browser.runtime.explicitRequest,true);
+          NODE
       - name: Save QA evidence only
         if: always()
         uses: actions/upload-artifact@v4
