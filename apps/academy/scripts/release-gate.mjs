@@ -4,6 +4,7 @@ import {validateAcademy} from '../../../packages/learning-core/core.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import {assertImplementedCourseScope} from './implemented-course-scope.mjs';
 import {checkLearningVersions} from './learning-versions.mjs';
+import {verifyCourseVersions} from './course-version-registry.mjs';
 
 export const releasePolicy=JSON.parse(readFileSync(new URL('../release/manifest.json',import.meta.url),'utf8'));
 const slug=value=>typeof value==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)&&!/[\r\n]/.test(value);
@@ -63,16 +64,15 @@ export function publicationErrors(courses,policy=releasePolicy){
  return errors;
 }
 
-// Actual production composition is fail-closed until every renderer/version
-// adapter is implemented. Pure release validation supports isolated fixtures.
+// Production verification adapters are explicit; no synthetic registrations
+// or fallback verifier may grant release approval.
+const releaseVersionAdapters=Object.freeze([
+ Object.freeze({courseId:'babylon',verify:()=>checkLearningVersions().babylon}),
+]);
 export function loadReleaseCourses(){
  const ids=assertImplementedCourseScope();
- const versions=checkLearningVersions();
  const courses=ids.map(id=>loadRegisteredCourse(id));
- for(const course of courses){
-  if(course.descriptor.id!=='babylon')throw Error('Missing release version verification adapter: '+course.descriptor.id);
-  if(course.version!==versions.babylon)throw Error('Registered course version does not match learning policy: '+course.descriptor.id);
- }
+ verifyCourseVersions(courses,releaseVersionAdapters);
  return courses;
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
