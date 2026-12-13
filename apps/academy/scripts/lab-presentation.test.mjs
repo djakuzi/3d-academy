@@ -15,7 +15,7 @@ test('all current demonstration components use one truthful lab identity',()=>{
   assert.ok(source.includes('<LabIdentity kind="'+kind+'" />'),file);
   if(kind==='webgl'){
    assert.match(source,/data-viewport-state="stopped"/,file);
-   assert.match(source,/className="lab-controls" role="group"/,file);
+   assert.match(source,/className="lab-controls(?:\s+[^"]+)?" role="group"/,file);
   }
  }
  assert.ok(counts.webgl>=14&&counts.model>=9&&counts.assessment>=1);
