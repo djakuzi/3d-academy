@@ -1,6 +1,6 @@
 # AGENTS — курс Babylon.js
 
-Применять только к `courseId=babylon`. Перед работой прочитать корневой AGENTS.md и ближайший AGENTS.md изменяемой области. Общий skill выбирается по задаче; для реализации и проверки Babylon API дополнительно использовать `.ai-core/academy/skills/babylonjs-development/SKILL.md`. Владение skills определено в `.ai-core/skill-ownership.json`.
+Применять только к `courseId=babylon`. Перед работой прочитать корневой AGENTS.md и ближайший AGENTS.md изменяемой области. Общий skill выбирается по задаче; для реализации и проверки Babylon API дополнительно использовать `.ai-core/babylon/skills/babylonjs-development/SKILL.md`. Владение skills определено в `.ai-core/skill-ownership.json`.
 
 `course.json` определяет идентичность, curriculumRoot и versionPolicy; `learning-versions.json` — каноническая версия API и evidence по уровням. Не брать версию из rolling-документации. Проверять официальный API против закреплённых зависимостей.
 

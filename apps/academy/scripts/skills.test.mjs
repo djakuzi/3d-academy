@@ -7,6 +7,9 @@ const root=fileURLToPath(new URL('../../../',import.meta.url));
 const json=p=>JSON.parse(readFileSync(resolve(root,p),'utf8'));
 const expected=["assessment-design","babylonjs-development","computer-graphics","curriculum-architect","curriculum-review","documentation-development","educational-visualization","github-pages-deployment","interactive-demo","lesson-author","technical-review","ui-ux-design"];
 const ownership=json('.ai-core/skill-ownership.json');
+const pluginRoots={'babylon-academy':'.ai-core/academy','babylon-course':'.ai-core/babylon'};
+const pluginFor=owner=>owner.scope==='platform'?'babylon-academy':owner.courseId+'-course';
+const skillPath=name=>resolve(root,pluginRoots[pluginFor(ownership.skills[name])],'skills',name,'SKILL.md');
 
 test('every canonical skill has exactly one valid platform or registered course owner',()=>{
  assert.equal(ownership.schemaVersion,1);
@@ -25,7 +28,7 @@ test('every canonical skill has exactly one valid platform or registered course 
    assert.equal(json('courses/'+owner.courseId+'/course.json').id,owner.courseId);
    const instructions='courses/'+owner.courseId+'/AGENTS.md';
    assert.ok(existsSync(resolve(root,instructions)),name+' missing course instructions');
-   const skill=readFileSync(resolve(root,'.ai-core/academy/skills',name,'SKILL.md'),'utf8');
+   const skill=readFileSync(skillPath(name),'utf8');
    assert.ok(skill.includes(instructions),name+' must read its course instructions');
    scoped.push(name);
   }
@@ -37,10 +40,19 @@ test('every canonical skill has exactly one valid platform or registered course 
  assert.ok(instructions.includes('courses/<courseId>/AGENTS.md'));
 });
 test('all canonical skills have unique matching names and existing documentation references',()=>{
- const dir=resolve(root,'.ai-core/academy/skills');
- assert.deepEqual(readdirSync(dir,{withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>x.name).sort(),expected);
+ const seen=[];
+ for(const [plugin,directory] of Object.entries(pluginRoots)){
+  const dir=resolve(root,directory,'skills');
+  const entries=readdirSync(dir,{withFileTypes:true});
+  assert.ok(entries.every(x=>x.isDirectory()),plugin+' unexpected skill entry');
+  const names=entries.map(x=>x.name).sort();
+  assert.deepEqual(names,expected.filter(name=>pluginFor(ownership.skills[name])===plugin),plugin+' ownership mismatch');
+  seen.push(...names);
+ }
+ assert.equal(new Set(seen).size,seen.length);
+ assert.deepEqual(seen.sort(),expected);
  for(const name of expected){
-  const source=readFileSync(resolve(dir,name,'SKILL.md'),'utf8');
+  const source=readFileSync(skillPath(name),'utf8');
   assert.match(source,new RegExp('^---\\r?\\nname: '+name+'\\r?\\ndescription: [^\\r\\n]+\\r?\\n---'));
   assert.ok(source.includes('AGENTS.md'));
   const refs=[...source.matchAll(/\x60(docs\/[^\x60]+\.md)\x60/g)].map(m=>m[1]);
@@ -48,25 +60,31 @@ test('all canonical skills have unique matching names and existing documentation
   for(const p of refs)assert.ok(existsSync(resolve(root,p)),name+' missing '+p);
  }
 });
-test('local Codex manifest resolves to the canonical plugin and skills',()=>{
+test('Codex marketplace lists exactly the two independently scoped canonical plugins',()=>{
  const market=json('.agents/plugins/marketplace.json');
- const plugin=market.plugins.find(p=>p.name==='babylon-academy');
- assert.equal(plugin.source.source,'local');
- const directory=resolve(root,plugin.source.path);
- const manifest=JSON.parse(readFileSync(resolve(directory,'.codex-plugin/plugin.json'),'utf8'));
- assert.equal(manifest.name,plugin.name);
- assert.equal(resolve(directory,manifest.skills),resolve(root,'.ai-core/academy/skills'));
+ assert.deepEqual(market.plugins.map(p=>p.name).sort(),Object.keys(pluginRoots).sort());
+ for(const plugin of market.plugins){
+  assert.equal(plugin.source.source,'local');
+  const directory=resolve(root,plugin.source.path);
+  assert.equal(directory,resolve(root,pluginRoots[plugin.name]));
+  const manifest=JSON.parse(readFileSync(resolve(directory,'.codex-plugin/plugin.json'),'utf8'));
+  assert.equal(manifest.name,plugin.name);
+  assert.equal(resolve(directory,manifest.skills),resolve(directory,'skills'));
+ }
 });
-test('Claude marketplace and project settings reference the same plugin',()=>{
+test('Claude marketplace and project settings expose exactly the same canonical plugins',()=>{
  const settings=json('.claude/settings.json');
  const marketplace=settings.extraKnownMarketplaces['babylon-academy-local'].source;
  const folder=resolve(root,marketplace.path);
  const manifestPath=resolve(folder,'.claude-plugin/marketplace.json');
  const market=JSON.parse(readFileSync(manifestPath,'utf8'));
- const plugin=market.plugins.find(p=>p.name==='babylon-academy');
- const pluginDirectory=resolve(dirname(dirname(manifestPath)),plugin.source);
- const manifest=JSON.parse(readFileSync(resolve(pluginDirectory,'.claude-plugin/plugin.json'),'utf8'));
- assert.equal(manifest.name,plugin.name);
- assert.equal(settings.enabledPlugins[plugin.name+'@'+market.name],true);
- assert.equal(resolve(pluginDirectory,'skills'),resolve(root,'.ai-core/academy/skills'));
+ assert.deepEqual(market.plugins.map(p=>p.name).sort(),Object.keys(pluginRoots).sort());
+ assert.deepEqual(Object.keys(settings.enabledPlugins).sort(),Object.keys(pluginRoots).map(name=>name+'@'+market.name).sort());
+ for(const plugin of market.plugins){
+  const directory=resolve(dirname(dirname(manifestPath)),plugin.source);
+  assert.equal(directory,resolve(root,pluginRoots[plugin.name]));
+  const manifest=JSON.parse(readFileSync(resolve(directory,'.claude-plugin/plugin.json'),'utf8'));
+  assert.equal(manifest.name,plugin.name);
+  assert.equal(settings.enabledPlugins[plugin.name+'@'+market.name],true);
+ }
 });

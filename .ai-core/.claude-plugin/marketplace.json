@@ -7,7 +7,12 @@
     {
       "name": "babylon-academy",
       "source": "./academy",
-      "description": "3D Academy platform and course skills"
+      "description": "Shared 3D Academy platform skills"
+    },
+    {
+      "name": "babylon-course",
+      "source": "./babylon",
+      "description": "Babylon.js course-specific development skill"
     }
   ]
 }

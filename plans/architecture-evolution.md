@@ -40,7 +40,7 @@ Keep apps/academy, apps/documentation, courses/<courseId>, packages/learning-cor
 | A06 | CLI and generation | deterministic, validated course/level/module/lesson/lab scaffolding; dry-run, no overwrite, planned by default | started: planned-course scaffold prepared |
 | A07 | Test/CI structure | discoverable owner-based suites; same mandatory coverage and artifact lineage | started: explicit unit test ownership inventory prepared |
 | A08 | Documentation | project/apps/courses/packages ownership, stable slugs, links/index checks | started: verification and setup documentation sync |
-| A09 | Agent tooling | scoped AGENTS, skill sources and manifests, no duplicate skills; report actual activation separately | pending |
+| A09 | Agent tooling | scoped AGENTS, skill sources and manifests, no duplicate skills; report actual activation separately | started: independently installable scoped plugins |
 | A10 | Acceptance | exact-SHA full CI, synthetic second course + six-level budgets, no content or storage regressions, actual publication after explicit intent | pending |
 
 ## Execution rules
@@ -221,3 +221,7 @@ Document owner-filtered test commands in Academy's existing verification page; d
 ## A08 — explicit application and package documentation ownership (prepared)
 
 Keep every existing Markdown path, document ID and explicit public slug. Separate applications from platform in the technical sidebar, preserve the existing Babylon group and one-time membership regression, add exact independent application ownership assertion. Technical home links to canonical package READMEs rather than duplicate package contracts. Academy overview documents the observed app/core/features/integrations/platform/shared layers and retained framework/MDX entry points. Documentation rules record owner-specific sources. Static preflight compares all changed frontmatter slugs and sidebar doc IDs, checks new relative Markdown links and referenced package paths against the complete tracked tree. Full Documentation build, rendered anchors/index and CI acceptance remain open. The preceding A07 full Verify 49163491989 was cancelled; not passing evidence. No Engine activation, release, dependency or lesson changes.
+
+## A09 — independent platform and Babylon plugins (prepared)
+
+Keep historical marketplace and common plugin ID babylon-academy to preserve 11 shared command namespaces. Move the single Babylon skill byte-for-byte to .ai-core/babylon/skills under babylon-course, remove the old source, add both client manifests and marketplace entries; update project Claude settings and the explicit course AGENTS path. Keep ownership schema v1 and all 12 skill identities. Extend the existing registered skills test to enforce exact scope-to-directory membership, unique names, both marketplace source paths and project settings. Document the one changed command namespace and cache refresh. No real client activation claimed; full CI pending. No release, course registration or dependency changes.

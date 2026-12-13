@@ -1,6 +1,6 @@
 {
   "name": "babylon-academy",
-  "version": "0.1.0",
-  "description": "3D Academy curriculum, graphics, platform development and course-scoped technical review",
+  "version": "0.2.0",
+  "description": "Shared 3D Academy curriculum, graphics, platform development and technical review skills",
   "skills": "./skills/"
 }
