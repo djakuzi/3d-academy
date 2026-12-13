@@ -38,7 +38,7 @@ Keep apps/academy, apps/documentation, courses/<courseId>, packages/learning-cor
 | A04 | Course registration | second isolated course demonstrates version, docs, context, route and renderer adapters with no accidental Babylon loading; legacy retained | accepted for synthetic course: isolated build/browser on 5ea17ea |
 | A05 | UI / CSS | token, component and feature ownership; four-mode regression; accessible controls | started: global cascade and first colocated CSS Modules |
 | A06 | CLI and generation | deterministic, validated course/level/module/lesson/lab scaffolding; dry-run, no overwrite, planned by default | started: planned-course scaffold prepared |
-| A07 | Test/CI structure | discoverable owner-based suites; same mandatory coverage and artifact lineage | pending |
+| A07 | Test/CI structure | discoverable owner-based suites; same mandatory coverage and artifact lineage | started: explicit unit test ownership inventory prepared |
 | A08 | Documentation | project/apps/courses/packages ownership, stable slugs, links/index checks | pending |
 | A09 | Agent tooling | scoped AGENTS, skill sources and manifests, no duplicate skills; report actual activation separately | pending |
 | A10 | Acceptance | exact-SHA full CI, synthetic second course + six-level budgets, no content or storage regressions, actual publication after explicit intent | pending |
@@ -201,3 +201,7 @@ Add `scripts/platform/scaffold-curriculum.mjs module|lesson` with explicit cours
 ## A06 — unified CLI and laboratory planning scaffold (prepared)
 
 One public `scripts/platform/academy.mjs` dispatcher exposes course/module/lesson/lab with the same default dry run and explicit apply. Lab requires an existing canonical lesson ID and explicit objective/observation; generates only non-executable course-owned Markdown in laboratories/planned, with a design/acceptance checklist. No model or runtime stub, registry, generated source or public route is added. Reject unsafe paths, existing plans and standalone lab IDs; use shared cooperative lock and exclusive file publication. Document commands and recovery limits in AGENTS; existing course and curriculum entry points preserved. Tests exercise full temporary-repository CLI flow, model inventory, route isolation and conflicts. A06 acceptance requires actual tests and CI; actual Engine and publication remain untouched.
+
+## A07 — unit suite ownership inventory (prepared)
+
+Classify every Academy unit test into architecture, platform, learning, Babylon, tooling or release. Explicit manifest and completeness/uniqueness regression, including its own test. Ownership is by verification responsibility, not a physical move or a second test implementation. Repository/Documentation tests remain in their current independent suites. Existing npm test glob, pretest generators, mandatory Verify/browser/laboratory/route/security gates and evidence artifacts are unchanged. Next: filtered owner runner with deterministic discovery and same default coverage; full CI required. A05 four-mode automated captures succeeded on 3a7a475, manual image assessment remains open; A06 unified CLI integrated at ee4207e, full CI pending.

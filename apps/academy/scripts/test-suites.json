@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "suites": [
+    {
+      "id": "architecture",
+      "files": [
+        "architecture-boundaries.test.mjs",
+        "architecture-inventory.test.mjs",
+        "architecture-policy.test.mjs",
+        "design-tokens.test.mjs",
+        "learning-core-boundary.test.mjs",
+        "selector-dependency-triage.test.mjs",
+        "skills.test.mjs",
+        "storage-boundaries.test.mjs",
+        "styles-ownership.test.mjs",
+        "test-suites.test.mjs"
+      ]
+    },
+    {
+      "id": "platform",
+      "files": [
+        "check-build-routes.test.mjs",
+        "check-client-iteration.test.mjs",
+        "course-context.test.mjs",
+        "course-directory.test.mjs",
+        "course-navbar.test.mjs",
+        "course-registration.test.mjs",
+        "course-sidebar.test.mjs",
+        "course-version-registry.test.mjs",
+        "implemented-course-scope.test.mjs",
+        "legacy-redirects.test.mjs",
+        "lesson-legacy-routes.test.mjs",
+        "multi-course-isolation.test.mjs",
+        "multi-course-runtime-graph.test.mjs",
+        "platform-catalog.test.mjs",
+        "platform-deployment.test.mjs",
+        "platform-entry-pages.test.mjs",
+        "published-legacy-routes.test.mjs",
+        "route-manifest.test.mjs",
+        "scalability-budgets.test.mjs",
+        "scalability-fixture.test.mjs"
+      ]
+    },
+    {
+      "id": "learning",
+      "files": [
+        "catalog-display.test.mjs",
+        "catalog-presentation.test.mjs",
+        "check-learning-navigation.test.mjs",
+        "curriculum-core.test.mjs",
+        "learning-resume.test.mjs",
+        "learning-version-evidence.test.mjs",
+        "learning-versions.test.mjs",
+        "lesson-links.test.mjs",
+        "lesson-navigation-core.test.mjs",
+        "levels.test.mjs",
+        "progress-browser.test.mjs",
+        "progress-store.test.mjs",
+        "progress.test.mjs",
+        "quiz-order.test.mjs",
+        "roadmap-profile.test.mjs",
+        "search-index.test.mjs",
+        "sidebar-progress.test.mjs",
+        "validate-curriculum.test.mjs"
+      ]
+    },
+    {
+      "id": "babylon",
+      "files": [
+        "babylon-camera-light.test.mjs",
+        "babylon-geometry.test.mjs",
+        "babylon-material-debug.test.mjs",
+        "camera.test.mjs",
+        "debugging.test.mjs",
+        "engine-scene.test.mjs",
+        "first-scene.test.mjs",
+        "geometry.test.mjs",
+        "getting-started-fixtures.test.mjs",
+        "independent-outpost-plan.test.mjs",
+        "independent-outpost-review.test.mjs",
+        "isometric-model.test.mjs",
+        "lab-presentation.test.mjs",
+        "lab-runtime.test.mjs",
+        "lighting.test.mjs",
+        "materials.test.mjs",
+        "outpost.test.mjs",
+        "practice.test.mjs",
+        "raster.test.mjs",
+        "standalone-entry.test.mjs",
+        "transform-spaces.test.mjs",
+        "vector-math.test.mjs",
+        "visual-inventory.test.mjs",
+        "visual-models.test.mjs"
+      ]
+    },
+    {
+      "id": "tooling",
+      "files": [
+        "academy-cli.test.mjs",
+        "generate-babylon-runtime.test.mjs",
+        "generate-curriculum.test.mjs",
+        "generate-lab-models.test.mjs",
+        "generate-references.test.mjs",
+        "npm-projects.test.mjs",
+        "scaffold-course.test.mjs",
+        "scaffold-curriculum.test.mjs"
+      ]
+    },
+    {
+      "id": "release",
+      "files": [
+        "pwa.test.mjs",
+        "release-gate.test.mjs",
+        "release-publication.test.mjs",
+        "release-security.test.mjs",
+        "security-audit.test.mjs"
+      ]
+    }
+  ]
+}
