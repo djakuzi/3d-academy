@@ -92,7 +92,7 @@ test('Academy core contains only pure, acyclic platform models',()=>{
  const dir=resolve(root,'apps/academy/src/core'),files=sources(dir);
  assert.ok(files.length>0);
  graphCheck(files,dir,{pure:true,sharedTypes:coreSharedTypes});
- for(const name of ['catalogPresentation.ts','courseRouteScope.ts','progress.ts','sidebarProgress.ts','catalogDisplay.ts','learningResume.ts','courseNavModel.ts']){
+ for(const name of ['catalogPresentation.ts','courseRouteScope.ts','progress.ts','sidebarProgress.ts','catalogDisplay.ts','learningResume.ts','courseNavModel.ts','learningVersion.ts']){
   assert.ok(existsSync(resolve(dir,name)),name);
   assert.equal(existsSync(resolve(root,'apps/academy/src/curriculum',name)),false,name+' duplicate implementation');
  }
@@ -136,11 +136,22 @@ test('progress hook delegates browser access to the platform adapter',()=>{
 });
 test('catalog and version views do not import course data or single-course state',()=>{
  const dir=resolve(root,'apps/academy/src');
- for(const name of ['features/catalog/LevelCatalogView.tsx','components/education/LearningVersionView.tsx']){
+ for(const name of ['features/catalog/LevelCatalogView.tsx','shared/LearningVersionView.tsx']){
   const file=resolve(dir,name),source=readFileSync(file,'utf8'),{edges}=inspect(source,file);
   assert.ok(edges.every(edge=>!/(?:courses\/|curriculum\/catalog$|(?:features\/)?progress\/use(?:Course)?Progress|LearningVersion$|generated)/.test(edge)),name+' course-specific dependency');
   assert.doesNotMatch(source,/Babylon|Lunar Outpost|Vector3|data-babylon-version/);
  }
+});
+test('shared presentation is independent of route context and course composition',()=>{
+ const dir=resolve(root,'apps/academy/src');
+ const file=resolve(dir,'shared/LearningVersionView.tsx');
+ const {edges,typeOnly}=inspect(readFileSync(file,'utf8'),file);
+ assert.deepEqual(edges,['@docusaurus/Link','../core/learningVersion']);
+ assert.deepEqual(typeOnly,[false,true]);
+ assert.equal(localTarget(file,edges[1],dir),resolve(dir,'core/learningVersion.ts'));
+ assert.equal(existsSync(resolve(dir,'components/education/LearningVersionView.tsx')),false);
+ const entry=resolve(dir,'components/education/LearningVersion.tsx');
+ assert.ok(inspect(readFileSync(entry,'utf8'),entry).edges.includes('../../shared/LearningVersionView'));
 });
 test('catalog route adapter and view have explicit feature ownership',()=>{
  const dir=resolve(root,'apps/academy/src');
@@ -188,7 +199,7 @@ test('shared course integration contracts are pure and have explicit public depe
  const dir=resolve(root,'apps/academy/src/integrations');
  const contracts={
   'courseRoutes.ts':['../../../../courses/course-core.mjs','../../../../packages/learning-core/navigation.mjs'],
-  'courseContextModel.ts':['../../../../courses/course-core.mjs','../../../../packages/learning-core/snapshot.mjs','../../../../packages/learning-core/search.mjs','./courseRoutes.ts','../core/catalogPresentation.ts','../../../../packages/learning-core/core.mjs','../../../../packages/learning-core/navigation.mjs','../core/courseRouteScope.ts'],
+  'courseContextModel.ts':['../../../../courses/course-core.mjs','../../../../packages/learning-core/snapshot.mjs','../../../../packages/learning-core/search.mjs','./courseRoutes.ts','../core/catalogPresentation.ts','../../../../packages/learning-core/core.mjs','../../../../packages/learning-core/navigation.mjs','../core/learningVersion.ts','../core/courseRouteScope.ts'],
   'courseContextRegistry.ts':['../../../../courses/course-core.mjs','../core/courseRouteScope.ts','./courseContextModel.ts'],
  };
  for(const [name,expected] of Object.entries(contracts)){

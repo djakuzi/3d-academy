@@ -6,10 +6,7 @@ import { catalogPresentation, type CourseCopy } from '../core/catalogPresentatio
 import type { AcademyCatalog, LevelDescriptor } from '../../../../packages/learning-core/core.mjs';
 import type { LessonRoutes } from '../../../../packages/learning-core/navigation.mjs';
 
-export type LearningVersionData = {
-  technology: string; version: string; language: string; languageVersion: string;
-  href: string; verified: boolean; legacyAttributes?: Record<`data-${string}`, string>;
-};
+import type { LearningVersionData } from '../core/learningVersion.ts';
 
 type CourseMetadata = {id: string; title: string; technology: {name: string; language: string}};
 type VersionPolicy = {version: string; languageVersion: string; verifiedLevels: readonly string[]; hasEvidence: boolean; legacyAttributes?: Record<`data-${string}`, string>};
