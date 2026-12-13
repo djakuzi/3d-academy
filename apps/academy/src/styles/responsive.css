@@ -23,7 +23,6 @@
   .academy-filter input[type=search],.academy-progress-control select,.academy-experiment select,.academy-experiment textarea,.academy-lab select { font-size:1rem; }
   .academy-catalog-actions > .button { flex:1 1 8rem; }
   .academy-catalog-resume .button { width:100%; }
-  .academy-lesson-nav-grid a { min-height:var(--academy-touch-target); }
   .academy-knowledge-check > .button { min-height:var(--academy-touch-target); white-space:normal; max-width:100%; }
 }
 

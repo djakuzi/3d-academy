@@ -33,10 +33,10 @@ Keep apps/academy, apps/documentation, courses/<courseId>, packages/learning-cor
 | ID | Stage | Acceptance | Status |
 | --- | --- | --- | --- |
 | A01 | Inventory and baseline | tracked ownership + AST dependency inventory, UI baseline green, documented debt | accepted: published UI 7591b68; inventory and verify on d854f63 |
-| A02 | Ownership and public contracts | local rules, explicit boundaries, import tests, no parallel sources | started: package entry contracts and repository import guard |
-| A03 | Academy internals | move by feature in slices, preserve generated/MDX/theme entry contracts, behavior regressions green | started: pure core models and progress browser adapter; verification pending |
-| A04 | Course registration | second isolated course demonstrates version, docs, context, route and renderer adapters with no accidental Babylon loading; legacy retained | pending |
-| A05 | UI / CSS | token, component and feature ownership; four-mode regression; accessible controls | pending |
+| A02 | Ownership and public contracts | local rules, explicit boundaries, import tests, no parallel sources | accepted: full Verify and tracked dependency guard on 5ea17ea |
+| A03 | Academy internals | move by feature in slices, preserve generated/MDX/theme entry contracts, behavior regressions green | accepted: full route, lab, browser and composition regression on 5ea17ea |
+| A04 | Course registration | second isolated course demonstrates version, docs, context, route and renderer adapters with no accidental Babylon loading; legacy retained | accepted for synthetic course: isolated build/browser on 5ea17ea |
+| A05 | UI / CSS | token, component and feature ownership; four-mode regression; accessible controls | started: global cascade and first colocated CSS Modules |
 | A06 | CLI and generation | deterministic, validated course/level/module/lesson/lab scaffolding; dry-run, no overwrite, planned by default | pending |
 | A07 | Test/CI structure | discoverable owner-based suites; same mandatory coverage and artifact lineage | pending |
 | A08 | Documentation | project/apps/courses/packages ownership, stable slugs, links/index checks | pending |
@@ -165,3 +165,11 @@ Extract eleven contiguous sections from custom.css into ordered peer stylesheets
 ## A05 — first colocated CSS Module (prepared)
 
 Move LearningVersionView's base container, link and narrow-viewport geometry from learning-base/responsive into shared/LearningVersionView.module.css. Preserve declaration values, one-class specificity, existing DOM compatibility classes and global interaction rules; no change to text, semantics, routes or version evidence. Shared interactions keep focus/hover/active/reduced-motion/forced-colors handling, whose selectors have higher specificity than the local base rules. Extend the architecture contract to the exact colocated stylesheet and semantic token coverage to local source CSS Modules. Source ownership and declaration checks added. Browser/build regression remains required on exact candidate SHA; no publication.
+
+## A02–A04 — acceptance evidence, 2026-12-13
+
+Exact integrated SHA 5ea17ea4b3735ff5297e3a718e4cdc5c1faf557d: Documentation / Verify 49123281025 completed successfully, including Academy Verify, independent Documentation, routes, browser, laboratories, composed preview/browser and security; Platform / Multi-course isolation 49123281001 completed successfully. These accept ownership/public entry guards, the Academy internal migration and the synthetic registration/version/context/renderer contract. Prior six-level production comparison 49116162028 at bc76013 passed; final exact-SHA scalability still belongs to A10. Dedicated four-mode visuals were skipped in this run and A05 remains open. Actual Engine activation and publication remain outside this acceptance.
+
+## A05 — navigation and progress feature CSS Modules (prepared)
+
+Move lesson navigation layout and course progress card styles to colocated CSS Modules with unchanged declarations and retained DOM selectors. Keep global interaction contracts and directory-owned layout/focus rules. Both SSR/loading status and lazily loaded progress share the same local stylesheet; no eager curriculum/runtime import. Preserve responsive thresholds, status attributes and selector specificity. Extend exact module ownership tests and global duplication guards; full exact-SHA CI/browser acceptance required.

@@ -29,7 +29,7 @@
   background:var(--academy-surface);
   overflow-wrap:anywhere;
 }
-.academy-course-card-intro,.academy-course-progress {
+.academy-course-card-intro {
   display:flex;
   flex-direction:column;
   min-width:0;
@@ -43,14 +43,6 @@
 .academy-course-meta { display:flex; flex-wrap:wrap; gap:var(--academy-space-2) var(--academy-space-4); margin-bottom:var(--academy-space-4); }
 .academy-course-meta > span { min-width:0; }
 .academy-course-meta strong { color:var(--academy-text); font-variant-numeric:tabular-nums; }
-.academy-course-progress { min-height:9rem; }
-.academy-course-progress p { margin:0 0 var(--academy-space-3); }
-.academy-course-progress p:last-child { margin-bottom:0; }
-.academy-course-progress .academy-course-count strong { font-size:1.35rem; font-variant-numeric:tabular-nums; }
-.academy-course-count span { color:var(--academy-muted); }
-.academy-course-progress .academy-progress { display:block; margin-bottom:var(--academy-space-4); }
-.academy-course-next { font-weight:600; }
-.academy-course-next .academy-note { display:block; font-size:.85rem; font-weight:400; margin-bottom:var(--academy-space-1); }
 .academy-course-directory .button {
   display:flex;
   min-width:0;
@@ -61,18 +53,13 @@
   text-align:center;
   white-space:normal;
 }
-.academy-course-progress .button,.academy-course-overview-link { width:100%; margin-top:auto; margin-bottom:0; }
-.academy-course-next { margin-bottom:var(--academy-space-4); }
+.academy-course-overview-link { width:100%; margin-top:auto; margin-bottom:0; }
 .academy-course-directory > article:focus-within { border-color:var(--academy-accent); }
 /* Keep an explicit focus ring on both card actions, independent of the
    shared filled-button inset indicator. It must not change card geometry. */
 .academy-course-directory > article a.button:focus-visible {
   outline:var(--academy-focus-width) solid var(--academy-focus-color);
   outline-offset:2px;
-}
-.academy-course-progress[data-state="loading"] { min-height:12rem; }
-.academy-course-progress[data-state="error"],.academy-course-progress[data-state="unavailable"] {
-  border-inline-start:3px solid var(--academy-control-border);
 }
 .academy-course-switcher .dropdown__link:focus-visible {
   outline:var(--academy-focus-width) solid var(--academy-focus-color);
@@ -99,5 +86,5 @@
   .academy-platform-facts > div strong { min-width:3ch; flex-shrink:0; }
   .academy-platform-home .academy-actions > * { flex:1 1 100%; }
   .academy-course-directory > article { padding:var(--academy-space-3); }
-  .academy-course-card-intro,.academy-course-progress { padding:var(--academy-space-3); }
+  .academy-course-card-intro { padding:var(--academy-space-3); }
 }

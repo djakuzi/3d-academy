@@ -139,7 +139,7 @@ test('course directory progress is owned by the progress feature and stays lazy'
  const feature=resolve(dir,'features/progress');
  const card=resolve(feature,'CourseCardProgress.tsx'),slot=resolve(feature,'CourseProgressSlot.tsx'),status=resolve(feature,'CourseProgressStatus.tsx');
  assert.deepEqual(inspect(readFileSync(card,'utf8'),card).edges,[
-  '@docusaurus/Link','../../integrations/useCourseContext','./useCourseProgress','../../core/learningResume','../../integrations/courseContextModel','./CourseProgressStatus',
+  '@docusaurus/Link','../../integrations/useCourseContext','./useCourseProgress','../../core/learningResume','../../integrations/courseContextModel','./CourseProgressStatus','./CourseCardProgress.module.css',
  ]);
  const lazy=inspect(readFileSync(slot,'utf8'),slot);
  assert.deepEqual(lazy.edges,['react','./CourseProgressStatus','./CourseCardProgress','./CourseCardProgress']);
@@ -152,7 +152,9 @@ test('course directory progress is owned by the progress feature and stays lazy'
  }
  visit(ast);
  assert.equal(lazyCalls,1);
- assert.deepEqual(inspect(readFileSync(status,'utf8'),status).edges,[]);
+ assert.deepEqual(inspect(readFileSync(status,'utf8'),status).edges,['./CourseCardProgress.module.css']);
+ assert.equal(localTarget(card,'./CourseCardProgress.module.css',dir),resolve(feature,'CourseCardProgress.module.css'));
+ assert.equal(localTarget(status,'./CourseCardProgress.module.css',dir),resolve(feature,'CourseCardProgress.module.css'));
  const directory=resolve(dir,'components/platform/CourseDirectoryCards.tsx');
  assert.deepEqual(inspect(readFileSync(directory,'utf8'),directory).edges,['@docusaurus/Link','../../features/progress/CourseProgressSlot']);
  for(const file of [card,slot,status]){
@@ -262,8 +264,9 @@ test('lesson navigation has explicit feature ownership and keeps the MDX progres
  const {edges}=inspect(readFileSync(feature,'utf8'),feature);
  assert.deepEqual(edges,[
   '@docusaurus/Link','../../integrations/useCourseContext',
-  '../../../../../packages/learning-core/navigation.mjs','../../../../../packages/learning-core/core.mjs',
+  '../../../../../packages/learning-core/navigation.mjs','../../../../../packages/learning-core/core.mjs','./LessonNavigation.module.css',
  ]);
+ assert.equal(localTarget(feature,'./LessonNavigation.module.css',dir),resolve(dir,'features/navigation/LessonNavigation.module.css'));
  const entry=resolve(dir,'components/education/LessonProgress.tsx');
  assert.ok(inspect(readFileSync(entry,'utf8'),entry).edges.includes('../../features/navigation/LessonNavigation'));
  assert.equal(existsSync(resolve(dir,'components/education/LessonNavigation.tsx')),false);
