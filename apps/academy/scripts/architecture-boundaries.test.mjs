@@ -134,6 +134,31 @@ test('progress hook delegates browser access to the platform adapter',()=>{
  const browser=resolve(root,'apps/academy/src/platform/progressBrowser.ts');
  assert.deepEqual(inspect(readFileSync(browser,'utf8'),browser).edges,['./progressStore.ts']);
 });
+test('course directory progress is owned by the progress feature and stays lazy',()=>{
+ const dir=resolve(root,'apps/academy/src');
+ const feature=resolve(dir,'features/progress');
+ const card=resolve(feature,'CourseCardProgress.tsx'),slot=resolve(feature,'CourseProgressSlot.tsx'),status=resolve(feature,'CourseProgressStatus.tsx');
+ assert.deepEqual(inspect(readFileSync(card,'utf8'),card).edges,[
+  '@docusaurus/Link','../../integrations/useCourseContext','./useCourseProgress','../../core/learningResume','../../integrations/courseContextModel','./CourseProgressStatus',
+ ]);
+ const lazy=inspect(readFileSync(slot,'utf8'),slot);
+ assert.deepEqual(lazy.edges,['react','./CourseProgressStatus','./CourseCardProgress','./CourseCardProgress']);
+ assert.deepEqual(lazy.typeOnly,[false,false,true,false]);
+ const ast=ts.createSourceFile(slot,readFileSync(slot,'utf8'),ts.ScriptTarget.Latest,true);
+ let lazyCalls=0;
+ function visit(n){
+  if(ts.isCallExpression(n)&&n.expression.kind===ts.SyntaxKind.ImportKeyword&&n.arguments[0]?.text==='./CourseCardProgress')lazyCalls++;
+  ts.forEachChild(n,visit);
+ }
+ visit(ast);
+ assert.equal(lazyCalls,1);
+ assert.deepEqual(inspect(readFileSync(status,'utf8'),status).edges,[]);
+ const directory=resolve(dir,'components/platform/CourseDirectoryCards.tsx');
+ assert.deepEqual(inspect(readFileSync(directory,'utf8'),directory).edges,['@docusaurus/Link','../../features/progress/CourseProgressSlot']);
+ for(const file of [card,slot,status]){
+  assert.equal(existsSync(resolve(dir,'components/platform',file.split(sep).at(-1))),false);
+ }
+});
 test('catalog and version views do not import course data or single-course state',()=>{
  const dir=resolve(root,'apps/academy/src');
  for(const name of ['features/catalog/LevelCatalogView.tsx','shared/LearningVersionView.tsx']){

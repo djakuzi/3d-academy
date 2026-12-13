@@ -1,6 +1,6 @@
 import Link from '@docusaurus/Link';
 import { getCourseContext } from '../../integrations/useCourseContext';
-import { useCourseProgress } from '../../features/progress/useCourseProgress';
+import { useCourseProgress } from './useCourseProgress';
 import { courseLearningResume } from '../../core/learningResume';
 import type { CourseContext } from '../../integrations/courseContextModel';
 import CourseProgressStatus from './CourseProgressStatus';

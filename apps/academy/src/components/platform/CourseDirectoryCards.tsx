@@ -1,5 +1,5 @@
 import Link from '@docusaurus/Link';
-import CourseProgressSlot from './CourseProgressSlot';
+import CourseProgressSlot from '../../features/progress/CourseProgressSlot';
 
 export type CourseCard = {
  id:string; title:string; description:string; href:string;
