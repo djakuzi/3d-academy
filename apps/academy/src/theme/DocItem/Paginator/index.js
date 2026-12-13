@@ -4,7 +4,7 @@ import React from 'react';
 import Paginator from '@theme-original/DocItem/Paginator';
 import {useLocation} from '@docusaurus/router';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
-import {useOptionalCourseContext} from '../../../curriculum/useCourseContext';
+import {useOptionalCourseContext} from '../../../integrations/useCourseContext';
 import {normalizeCourseRoute} from '../../../core/courseRouteScope';
 
 export default function PaginatorWrapper(props){

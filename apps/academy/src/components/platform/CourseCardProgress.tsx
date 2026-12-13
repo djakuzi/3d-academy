@@ -1,5 +1,5 @@
 import Link from '@docusaurus/Link';
-import { getCourseContext } from '../../curriculum/useCourseContext';
+import { getCourseContext } from '../../integrations/useCourseContext';
 import { useCourseProgress } from '../../features/progress/useCourseProgress';
 import { courseLearningResume } from '../../core/learningResume';
 import type { CourseContext } from '../../integrations/courseContextModel';

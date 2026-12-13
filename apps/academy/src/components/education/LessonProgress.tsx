@@ -1,4 +1,4 @@
-import { useCourseContext } from '../../curriculum/useCourseContext';
+import { useCourseContext } from '../../integrations/useCourseContext';
 import { labels, milestones, type Milestone } from '../../core/progress';
 import { useProgress } from '../../features/progress/useProgress';
 import LessonNavigation from '../../features/navigation/LessonNavigation';

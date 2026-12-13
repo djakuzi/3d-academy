@@ -2,7 +2,7 @@
 // and mobile behavior. The project docs sidebar has no academy metadata.
 import React from 'react';
 import DocSidebarItem from '@theme-original/DocSidebarItem';
-import { useOptionalCourseContext } from '../../curriculum/useCourseContext';
+import { useOptionalCourseContext } from '../../integrations/useCourseContext';
 import { useProgress } from '../../features/progress/useProgress';
 import { summarizeProgress, lessonSidebarStatus } from '../../core/sidebarProgress';
 

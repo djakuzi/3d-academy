@@ -128,7 +128,7 @@ test('progress hook delegates browser access to the platform adapter',()=>{
  const routeHook=resolve(dir,'useProgress.ts');
  const route=inspect(readFileSync(routeHook,'utf8'),routeHook,true);
  assert.deepEqual(route.host,[]);
- assert.deepEqual(route.edges,['../../curriculum/useCourseContext','./useCourseProgress']);
+ assert.deepEqual(route.edges,['../../integrations/useCourseContext','./useCourseProgress']);
  assert.equal(existsSync(resolve(root,'apps/academy/src/curriculum/useProgress.ts')),false);
  assert.equal(existsSync(resolve(root,'apps/academy/src/curriculum/progressStore.ts')),false);
  const browser=resolve(root,'apps/academy/src/platform/progressBrowser.ts');
@@ -158,7 +158,7 @@ test('catalog route adapter and view have explicit feature ownership',()=>{
  const page=resolve(dir,'features/catalog/LevelCatalogPage.tsx');
  const view=resolve(dir,'features/catalog/LevelCatalogView.tsx');
  assert.deepEqual(inspect(readFileSync(page,'utf8'),page).edges,[
-  '../../curriculum/useCourseContext','../progress/useProgress','../../components/education/LearningVersion','./LevelCatalogView',
+  '../../integrations/useCourseContext','../progress/useProgress','../../components/education/LearningVersion','./LevelCatalogView',
  ]);
  const {edges}=inspect(readFileSync(view,'utf8'),view);
  for(const name of edges){
@@ -186,8 +186,8 @@ test('generic lesson adapters resolve course context rather than importing a sel
  assert.ok(inspect(readFileSync(file,'utf8'),file).edges.every(edge=>!/(?:generated|babylon|useProgress|react|docusaurus)/i.test(edge)));
 });
 test('course context registry and generic hooks do not import course-specific composition data directly',()=>{
- const dir=resolve(root,'apps/academy/src/curriculum');
- const registry=resolve(dir,'../integrations/courseContextRegistry.ts'),hook=resolve(dir,'useCourseContext.ts');
+ const dir=resolve(root,'apps/academy/src/integrations');
+ const registry=resolve(dir,'courseContextRegistry.ts'),hook=resolve(dir,'useCourseContext.ts');
  const model=inspect(readFileSync(registry,'utf8'),registry,true);
  assert.deepEqual(model.host,[]);
  assert.ok(model.edges.every(edge=>!/(?:generated|babylon|useProgress|react|docusaurus)/i.test(edge)));
@@ -210,8 +210,9 @@ test('shared course integration contracts are pure and have explicit public depe
   for(const edge of edges)localTarget(file,edge,root);
   assert.equal(existsSync(resolve(dir,'../curriculum',name)),false,name+' duplicate implementation');
  }
- const hook=resolve(dir,'../curriculum/useCourseContext.ts');
- assert.ok(inspect(readFileSync(hook,'utf8'),hook).edges.includes('../integrations/courseContextModel'));
+ const hook=resolve(dir,'./useCourseContext.ts');
+ assert.deepEqual(inspect(readFileSync(hook,'utf8'),hook).edges,['@docusaurus/router','@docusaurus/useDocusaurusContext','../app/courseComposition','./courseContextModel']);
+ assert.equal(existsSync(resolve(dir,'../curriculum/useCourseContext.ts')),false);
 });
 test('application composition and Babylon integration are explicit',()=>{
  const dir=resolve(root,'apps/academy/src');
@@ -234,7 +235,7 @@ test('lesson navigation has explicit feature ownership and keeps the MDX progres
  const feature=resolve(dir,'features/navigation/LessonNavigation.tsx');
  const {edges}=inspect(readFileSync(feature,'utf8'),feature);
  assert.deepEqual(edges,[
-  '@docusaurus/Link','../../curriculum/useCourseContext',
+  '@docusaurus/Link','../../integrations/useCourseContext',
   '../../../../../packages/learning-core/navigation.mjs','../../../../../packages/learning-core/core.mjs',
  ]);
  const entry=resolve(dir,'components/education/LessonProgress.tsx');

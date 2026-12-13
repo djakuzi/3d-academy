@@ -1,4 +1,4 @@
-import { useCourseContext } from '../../curriculum/useCourseContext';
+import { useCourseContext } from '../../integrations/useCourseContext';
 import { useCourseProgress } from './useCourseProgress';
 
 export function useProgress(expectedCourseId?:string){

@@ -1,6 +1,6 @@
 import Link from '@docusaurus/Link';
 import type { ReactNode } from 'react';
-import { useCourseContext } from '../../curriculum/useCourseContext';
+import { useCourseContext } from '../../integrations/useCourseContext';
 import { lessonContext, type LessonRoutes } from '../../../../../packages/learning-core/navigation.mjs';
 import type { AcademyCatalog } from '../../../../../packages/learning-core/core.mjs';
 import LearningVersion from './LearningVersion';

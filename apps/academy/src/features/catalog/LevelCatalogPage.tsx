@@ -1,4 +1,4 @@
-import { useCourseContext } from '../../curriculum/useCourseContext';
+import { useCourseContext } from '../../integrations/useCourseContext';
 import { useProgress } from '../progress/useProgress';
 import LearningVersion from '../../components/education/LearningVersion';
 import { LevelCatalogView } from './LevelCatalogView';

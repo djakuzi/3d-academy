@@ -89,7 +89,7 @@ try{
   write('apps/academy/src/pages/courses/'+id+'/'+section+'.tsx',[
    "import Layout from '@theme/Layout';",
    "import Link from '@docusaurus/Link';",
-   "import {useCourseContext} from '../../../curriculum/useCourseContext';",
+   "import {useCourseContext} from '../../../integrations/useCourseContext';",
    "import LearningVersion from '../../../components/education/LearningVersion';",
    "export default function FixtureSection(){const course=useCourseContext('engine-fixture');return <Layout title={'Fixture "+section+"'}><main className=\"academy-shell\"><h1>Fixture "+section+"</h1><LearningVersion/><Link to={course.routes.level('beginner')}>Beginner</Link></main></Layout>;}",
   ].join('\n')+'\n');

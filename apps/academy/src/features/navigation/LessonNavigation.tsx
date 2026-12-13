@@ -1,5 +1,5 @@
 import Link from '@docusaurus/Link';
-import { useCourseContext } from '../../curriculum/useCourseContext';
+import { useCourseContext } from '../../integrations/useCourseContext';
 import { lessonNavigation, type LessonRoutes } from '../../../../../packages/learning-core/navigation.mjs';
 import type { AcademyCatalog } from '../../../../../packages/learning-core/core.mjs';
 

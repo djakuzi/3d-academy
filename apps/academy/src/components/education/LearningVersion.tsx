@@ -1,4 +1,4 @@
-import { useCourseContext } from '../../curriculum/useCourseContext';
+import { useCourseContext } from '../../integrations/useCourseContext';
 import { LearningVersionView } from '../../shared/LearningVersionView';
 
 export default function LearningVersion({ levelId }: { levelId?: string }) {
