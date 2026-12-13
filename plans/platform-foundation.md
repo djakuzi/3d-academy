@@ -354,22 +354,22 @@ Documentation / Verify run 49092882957 on 063c0b49f0c221fabe553e3dd4e5a162f71dd2
 
 | ID | Результат | Статус |
 |---|---|---|
-| PF01 | Baseline, полный аудит зависимостей и URL, карта shared/course ownership | В работе: карта границ и сканер добавлены; требуется фактический inventory и review |
-| PF02 | ADR: границы, модель course identity, migration и compatibility | В работе: course identity зафиксирован; остальные контракты впереди |
-| PF03 | Course Registry, manifest и валидаторы; один источник metadata | В работе: registry и Node adapter, generation/validation интегрированы; CI и остальные потребители впереди |
-| PF04 | Новый base и course-aware routes, legacy route mapping, navigation | В работе: целевой route contract и aliases; Docusaurus integration впереди |
-| PF05 | Миграция канонических Babylon curriculum/labs/examples/runtime/assets с сохранением ID | В работе: curriculum, pure labs, standalone projects перенесены; runtime/assets и удаление адаптеров впереди |
-| PF06 | Shared Core, нейтральные контракты UI/lab/search/content | В работе: shared core, UI contracts, course-scoped search/sidebar/snapshots реализованы; composition и приёмка впереди |
-| PF07 | Progress: миграция v1, milestones, scope, fallback, resume | В работе: scoped v2, migration, resume и storage inventory реализованы; требуется регрессионная приёмка |
-| PF08 | Landing, catalog, course overview, context switcher | Реализация готова; CI/visual и multi-course acceptance открыты |
-| PF09 | Design system, typography, mobile/desktop, themes, accessibility | В работе: platform layout, contrast/focus/touch checks; визуальная приёмка впереди |
-| PF10 | Platform PWA: install, cache scope, offline, update | В работе: offline/update lifecycle подтверждены на 1af8cfa; итоговая регрессия и compatibility review впереди |
-| PF11 | Documentation: platform/course knowledge, ссылки и актуализация | В работе: ownership sidebar, branding, scoped contracts, сохранение slug |
-| PF12 | AI Core: общие и course skills, AGENTS, manifests, tests | В работе: ownership registry, course AGENTS, compatibility manifests; runtime sign-off открыт |
-| PF13 | CI/CD: multi-course validation, compose, security, release gates | В работе: единый inventory npm projects/build/security; course release scope впереди |
-| PF14 | Изолированный второй synthetic course + F10, без попадания fixture в deploy | Принят на 5bc8503: two-course build/browser, двусторонняя runtime isolation; повтор в PF15 |
-| PF15 | Регрессия 72 уроков, 25 labs, 2 examples, 4 visual modes, search, progress, PWA, docs | Автоматическая приёмка пройдена на 063c0b4; выборочный визуальный review, финальная доводка в PF16 |
-| PF16 | Branding, финальная независимая приёмка, явное разрешение, v4.0.0 и public smoke | В работе: branding и актуализация архитектуры; повторная проверка и разрешение впереди |
+| PF01 | Baseline, полный аудит зависимостей и URL, карта shared/course ownership | Inventory и карта ownership проверены; внешняя доступность старого Pages base не подтверждена. |
+| PF02 | ADR: границы, модель course identity, migration и compatibility | Архитектурные контракты реализованы; ограничения legacy hosting/PWA требуют решения владельца. |
+| PF03 | Course Registry, manifest и валидаторы; один источник metadata | Реализован и проверен: registry, course-aware metadata, validation и explicit adapters. |
+| PF04 | Новый base и course-aware routes, legacy route mapping, navigation | Реализован и проверен: 157 routes / 77 legacy redirects; старый внешний base отдельно. |
+| PF05 | Миграция канонических Babylon curriculum/labs/examples/runtime/assets с сохранением ID | Реализован; исходное содержание, runtime и standalone projects сохранены, регрессия пройдена. |
+| PF06 | Shared Core, нейтральные контракты UI/lab/search/content | Реализован; общие контракты и изоляция второго renderer проверены PF14. |
+| PF07 | Progress: миграция v1, milestones, scope, fallback, resume | Реализован; миграция, reset, resume, scoped storage и browser regression пройдены. |
+| PF08 | Landing, catalog, course overview, context switcher | Реализован; каталог, overview и переключение двух курсов проверены. |
+| PF09 | Design system, typography, mobile/desktop, themes, accessibility | Автоматическая приёмка 4/4 visual modes; выборочный качественный review, не полная ручная WCAG-аудитация. |
+| PF10 | Platform PWA: install, cache scope, offline, update | Browser offline/update lifecycle принят; физическая старая PWA и внешний scope не подтверждены. |
+| PF11 | Documentation: platform/course knowledge, ссылки и актуализация | Независимая Documentation и архитектурные границы проверены. |
+| PF12 | AI Core: общие и course skills, AGENTS, manifests, tests | Ownership и manifests проверены; фактическая активация в Codex/Claude не подтверждена. |
+| PF13 | CI/CD: multi-course validation, compose, security, release gates | Release gates, exact compose, F10 и severity gate проверены; обновление lock-bound advisory review требует CI нового SHA. |
+| PF14 | Изолированный второй synthetic course + F10, без попадания fixture в deploy | Принят на 37263a0: exact two-course build/browser и двусторонняя runtime isolation. |
+| PF15 | Регрессия 72 уроков, 25 labs, 2 examples, 4 visual modes, search, progress, PWA, docs | Полная автоматическая регрессия повторно пройдена на 37263a0 (15/15 jobs после retry Mobile Light); выборочный качественный review. |
+| PF16 | Branding, финальная независимая приёмка, явное разрешение, v4.0.0 и public smoke | Техническая регрессия 37263a0 пройдена; актуализация advisory, повторный CI нового SHA, совместимость и отдельное разрешение публикации открыты. |
 
 Порядок допускает предварительные согласованные изменения base/CI перед PF02–PF04 для устранения риска rename, но не публикацию промежуточного состояния. Каждый шаг фиксирует SHA, фактическое evidence и открытые блокеры. Никаких planned материалов в опубликованном build. После завершения перенести постоянные решения в канонические docs; рабочий план убрать после проверки ссылок, сохранить историю SHA.
 
@@ -396,3 +396,11 @@ Scope: align Lunar Outpost assessment controls independently of criterion length
 ## PF16 — application package boundary follow-up
 
 Reviewed historical-name matches from PF15 migration inventory after branding correction. Documentation application-boundaries guard still rejected only old npm identities. It now derives current private application package names from the two manifests, retains old-name rejection, verifies root lock identities and distinct expected names, and tests both application directions and subpath imports. Legacy storage, offline namespace, plugin IDs and old URL fixtures remain intentional. Public Pages root URLs were not accessible through the external verification tool; actual HTTP status remains unconfirmed. New exact-SHA regression required; publication blocked.
+
+## PF16 — exact-SHA regression and advisory lock migration
+
+Run [49095862911](https://github.com/djakuzi/3d-academy/actions/runs/49095862911), SHA 37263a0bbe789bb9331b00dc7c7417b350a29531: all 15 verification jobs successful after retry of Mobile Light (initial APT Microsoft repository HTTP 403, before browser execution; retry job 151029846855 succeeded). Deploy/public-check/release skipped. Academy 421/421 tests plus 3 inventory tests; F10 127/127 budgets, 572 synthetic lessons; independent Documentation, PF14, routes, labs, both standalone examples, Getting Started, Inspector and composed browser passed. Mobile Light artifact 16670060541: exact SHA, 74 placements, 340 viewport states, zero reported overflow. All four modes passed automated checks; qualitative review was selective and not a comprehensive manual accessibility certification.
+
+Compared actual security artifacts 16669237555 (PF16) and 16668540960 (PF15): all ten raw npm audit JSON payloads identical; 12 concrete findings equal except lockSha256. The two lock files differ only in their two root package name fields each. Existing historical 18 approvals preserved, 12 exact new fingerprints added with prior rationale and current CI evidence; no severity/range/scope policy weakened. Moderate build-time residual risk remains; upstream remediation open. Candidate matches all 12 current findings by exact fingerprint; canonical advisory evaluator and regression on this new commit still required. No publication authorization.
+
+Remaining external acceptance: old Pages URL, installed old PWA across deployment scopes, actual Codex/Claude activation; do not describe these as verified. No v4.0.0 tag or public smoke until explicit publication approval and exact release gate. Engine remains inactive.
