@@ -35,3 +35,7 @@
 ## CSS Academy (A05)
 
 `src/styles/custom.css` — единственная точка входа глобального каскада; явный порядок импортов является контрактом. `tokens.css` владеет шрифтом, семантическими токенами и темами; `laboratory.css` и `platform.css` сохраняют исходный порядок. Отдельные глобальные блоки sidebar, catalog, lesson, home, roadmap, interactions принадлежат соответствующим сценариям. `learning-visuals.css` — общий контракт иллюстраций, легенд и интерактивных учебных визуализаций, используемых в MDX и компонентах курсов. PWA и локальная геометрия перенесённых компонентов принадлежат соседним CSS Modules. `learning-base.css` и `responsive.css` сохраняют общие и framework-зависимые правила; при дальнейшей декомпозиции учитывать specificity и порядок каскада, не менять их вслепую. Локальные новые стили — CSS Modules. Не дублировать font-face и общие токены; проверять desktop/mobile × light/dark, focus, touch, reduced motion и forced colors.
+
+## Unit test suites (A07)
+
+Из `apps/academy`: `npm run test:list` показывает области и число файлов, `npm run test:suite -- architecture` запускает выбранную область (architecture, platform, learning, babylon, tooling, release) с тем же pretest. Каждый `scripts/*.test.mjs` должен принадлежать ровно одной области в `scripts/test-suites.json`; проверка целостности выполняется при выборочном запуске и в полном наборе. `npm test` и `npm run verify` остаются обязательными и не фильтруют тесты. Выборочная проверка не заменяет браузерную, release gate или независимую Documentation.
