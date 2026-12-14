@@ -44,5 +44,5 @@ test('generation replaces a stale source and fails if a canonical file is missin
 
 test('standalone projects have only course-owned source directories',()=>{
  assert.equal(existsSync(new URL('../../../../examples/',import.meta.url)),false);
- for(const name of ['first-scene','lunar-outpost'])for(const file of ['package.json','package-lock.json','src/main.ts'])assert.ok(existsSync(new URL('../../../courses/babylon/examples/'+name+'/'+file,import.meta.url)));
+ for(const name of ['first-scene','lunar-outpost'])for(const file of ['package.json','package-lock.json','src/main.ts'])assert.ok(existsSync(new URL('../../../../courses/babylon/examples/'+name+'/'+file,import.meta.url)));
 });
