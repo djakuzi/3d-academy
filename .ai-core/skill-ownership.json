@@ -4,6 +4,30 @@
     "assessment-design": {
       "scope": "platform"
     },
+    "babylon-beginner": {
+      "scope": "course",
+      "courseId": "babylon"
+    },
+    "babylon-boss": {
+      "scope": "course",
+      "courseId": "babylon"
+    },
+    "babylon-expert": {
+      "scope": "course",
+      "courseId": "babylon"
+    },
+    "babylon-junior": {
+      "scope": "course",
+      "courseId": "babylon"
+    },
+    "babylon-middle": {
+      "scope": "course",
+      "courseId": "babylon"
+    },
+    "babylon-senior": {
+      "scope": "course",
+      "courseId": "babylon"
+    },
     "babylonjs-development": {
       "scope": "course",
       "courseId": "babylon"

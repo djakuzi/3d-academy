@@ -1,6 +1,6 @@
 {
   "name": "babylon-course",
   "version": "0.1.0",
-  "description": "Babylon.js course-specific development skill",
+  "description": "Babylon.js course API and six level-specific competency skills",
   "skills": "./skills/"
 }
