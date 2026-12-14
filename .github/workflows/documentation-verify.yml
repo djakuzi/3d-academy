@@ -74,7 +74,7 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Capture tracked architecture dependency inventory
-        run: node scripts/architecture-inventory.mjs "$RUNNER_TEMP/architecture-inventory.json"
+        run: node scripts/architecture/architecture-inventory.mjs "$RUNNER_TEMP/architecture-inventory.json"
       - name: Save architecture dependency inventory
         uses: actions/upload-artifact@v4
         with:

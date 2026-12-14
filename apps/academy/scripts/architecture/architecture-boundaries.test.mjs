@@ -6,7 +6,7 @@ import {resolve,dirname,relative,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import ts from 'typescript';
 
-const root=fileURLToPath(new URL('../../../',import.meta.url));
+const root=fileURLToPath(new URL('../../../../',import.meta.url));
 const inside=(base,file)=>{const r=relative(base,file);return r!==''&&!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep);};
 const sources=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>{
  const file=resolve(dir,e.name);

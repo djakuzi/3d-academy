@@ -15,7 +15,7 @@
 ## Локальные ограничения
 
 - Канонические уроки, runtime, модели и примеры принадлежат зарегистрированным courses; не переносить их в src. Не редактировать и не коммитить generated; при изменении источника перезапускать dev. Не восстанавливать academy.json, catalog.ts и старые runtime adapters.
-- Сохранять разделение app/core/features/shared/integrations/platform и публичные точки входа MDX; точные импорты контролирует scripts/architecture-policy.mjs. Не расширять allowlist без проверяемого изменения контракта.
+- Сохранять разделение app/core/features/shared/integrations/platform и публичные точки входа MDX; точные импорты контролирует scripts/architecture/architecture-policy.mjs. Не расширять allowlist без проверяемого изменения контракта.
 - TypeScript strict, GPU только на клиенте, корректный lifecycle. Новые локальные стили — CSS Modules, общий каскад и токены не дублировать. Проверять доступность, desktop/mobile и обе темы.
 - Не включать технические страницы, проектные ресурсы или индекс в Academy. Независимый Documentation и composed preview проверяются отдельно.
 - Каждый unit-тест в scripts/ и его подкаталогах зарегистрировать ровно в одной области scripts/test-suites.json относительным путём. Полный npm test проверяет рекурсивный инвентарь и запускает все зарегистрированные файлы. Выборочная проверка не заменяет npm run verify, браузерные сценарии и release gate.

@@ -4,9 +4,9 @@
     {
       "id": "architecture",
       "files": [
-        "architecture-boundaries.test.mjs",
-        "architecture-inventory.test.mjs",
-        "architecture-policy.test.mjs",
+        "architecture/architecture-boundaries.test.mjs",
+        "architecture/architecture-inventory.test.mjs",
+        "architecture/architecture-policy.test.mjs",
         "client-graph.test.mjs",
         "design-tokens.test.mjs",
         "education-consistency.test.mjs",

@@ -96,12 +96,12 @@ test('tracked repository respects import ownership policy',()=>{
 });
 
 test('curriculum directory contains no tracked implementation or retired catalog file references',()=>{
- const root=new URL('../../../',import.meta.url);
+ const root=new URL('../../../../',import.meta.url);
  const tracked=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
  assert.deepEqual(tracked.filter(path=>path.startsWith('apps/academy/src/curriculum/')),[],'curriculum is generated-only');
  assert.equal(existsSync(new URL('apps/academy/src/curriculum/catalog.ts',root)),false);
  const retired=/(?:^|[^\w-])curriculum\/catalog(?:\.ts)?(?=$|[^\w./-])/;
- const own='apps/academy/scripts/architecture-policy.test.mjs';
+ const own='apps/academy/scripts/architecture/architecture-policy.test.mjs';
  const stale=tracked.filter(path=>path!==own&&/\.(?:[cm]?[jt]s|[jt]sx|mdx|json|ya?ml|sh|toml)$/.test(path)&&retired.test(readFileSync(new URL(path,root),'utf8')));
  assert.deepEqual(stale,[],'retired catalog path remains in executable source or configuration');
 });

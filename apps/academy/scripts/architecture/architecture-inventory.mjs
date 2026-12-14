@@ -8,7 +8,7 @@ import ts from 'typescript';
 import {createProcessor} from '@mdx-js/mdx';
 import remarkFrontmatter from 'remark-frontmatter';
 
-const root=fileURLToPath(new URL('../../../',import.meta.url));
+const root=fileURLToPath(new URL('../../../../',import.meta.url));
 const codePattern=/\.(?:[cm]?[jt]s|[jt]sx)$/;
 const mdxPattern=/\.mdx$/;
 const sourcePattern=path=>codePattern.test(path)||mdxPattern.test(path);
