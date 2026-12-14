@@ -23,10 +23,10 @@
     "generate:curriculum": "node scripts/generate-curriculum.mjs",
     "pretypecheck": "npm run generate:labs && npm run generate:references && npm run generate:babylon-runtime && npm run generate:curriculum",
     "postbuild": "node scripts/check-build-routes.mjs",
-    "generate:references": "node scripts/generate-references.mjs",
+    "generate:references": "node scripts/generators/generate-references.mjs",
     "pretest": "npm run generate:labs && npm run generate:references && npm run generate:babylon-runtime",
-    "generate:labs": "node scripts/generate-lab-models.mjs",
-    "generate:babylon-runtime": "node scripts/generate-babylon-runtime.mjs"
+    "generate:labs": "node scripts/generators/generate-lab-models.mjs",
+    "generate:babylon-runtime": "node scripts/generators/generate-babylon-runtime.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "9.39.0",

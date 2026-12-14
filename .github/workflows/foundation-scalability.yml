@@ -10,12 +10,10 @@ on:
       - 'apps/academy/package-lock.json'
       - 'apps/academy/plugins/curriculum-routes.cjs'
       - 'apps/academy/sidebars.ts'
-      - 'curriculum/core.mjs'
-      - 'curriculum/load.mjs'
       - 'courses/**'
       - 'packages/learning-core/**'
       - 'packages/laboratory-core/**'
-      - 'apps/academy/scripts/generate-babylon-runtime*.mjs'
+      - 'apps/academy/scripts/generators/**'
       - 'apps/academy/docusaurus.config.ts'
       - 'apps/academy/plugins/lesson-legacy-routes.cjs'
   workflow_dispatch:

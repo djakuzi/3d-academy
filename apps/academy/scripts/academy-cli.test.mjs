@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {runAcademy,help} from '../../../scripts/platform/academy.mjs';
 import {scaffoldLab,planLab} from '../../../scripts/platform/scaffold-lab.mjs';
 import {loadPlatformCatalog} from '../../../courses/load.mjs';
-import {listModels} from './generate-lab-models.mjs';
+import {listModels} from './generators/generate-lab-models.mjs';
 
 const course={id:'fixture',title:'Fixture',description:'Fixture',technology:'Synthetic',language:'TypeScript',version:'0.1.0'};
 const module={course:'fixture',level:'beginner',module:'geometry',title:'Geometry'};

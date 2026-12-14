@@ -2,8 +2,8 @@ import {mkdirSync,readFileSync,writeFileSync,rmSync,realpathSync,existsSync} fro
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {resolve,relative,isAbsolute,sep,dirname,basename} from 'node:path';
 
-const examplesRoot = new URL('../../../courses/babylon/examples/', import.meta.url);
-const outputRoot = new URL('../src/generated/reference/', import.meta.url);
+const examplesRoot = new URL('../../../../courses/babylon/examples/', import.meta.url);
+const outputRoot = new URL('../../src/generated/reference/', import.meta.url);
 export const referenceFiles = [
   ['first-scene/src/world.ts', 'first-scene/world.ts'],
   ['lunar-outpost/src/outpostModel.ts', 'lunar-outpost/outpostModel.ts'],

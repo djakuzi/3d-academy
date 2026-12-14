@@ -1,8 +1,8 @@
 import {mkdirSync,copyFileSync,readdirSync,rmSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
-const labsRoot=new URL('../../../courses/babylon/laboratories/',import.meta.url);
-const outputRoot=new URL('../src/generated/labs/',import.meta.url);
+const labsRoot=new URL('../../../../courses/babylon/laboratories/',import.meta.url);
+const outputRoot=new URL('../../src/generated/labs/',import.meta.url);
 
 // Only canonical TypeScript models are copied, not documentation or arbitrary assets.
 export function listModels(root=labsRoot){

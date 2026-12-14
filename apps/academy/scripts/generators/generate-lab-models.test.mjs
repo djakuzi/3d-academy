@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {generateLabModels,listModels} from './generate-lab-models.mjs';
 
-const root=new URL('../../../courses/babylon/laboratories/',import.meta.url);
+const root=new URL('../../../../courses/babylon/laboratories/',import.meta.url);
 test('canonical lab model inventory is nonempty and generated sources are identical',t=>{
  const dir=mkdtempSync(join(tmpdir(),'academy-labs-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
  const output=pathToFileURL(dir+'/');
@@ -31,6 +31,6 @@ test('regeneration removes stale generated models',t=>{
 });
 
 test('canonical models have one course-owned source',()=>{
- assert.equal(existsSync(new URL('../../../labs/',import.meta.url)),false);
+ assert.equal(existsSync(new URL('../../../../labs/',import.meta.url)),false);
  assert.equal(listModels(root).length,14);
 });

@@ -6,8 +6,8 @@ import {join,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {generateBabylonRuntime,projectBabylonCanvas,projectBabylonScene,sceneFiles,projectBabylonDemonstration,demonstrationFiles,illustrationFiles} from './generate-babylon-runtime.mjs';
 
-const runtime=new URL('../../../courses/babylon/runtime/',import.meta.url);
-const shared=new URL('../../../packages/laboratory-core/',import.meta.url);
+const runtime=new URL('../../../../courses/babylon/runtime/',import.meta.url);
+const shared=new URL('../../../../packages/laboratory-core/',import.meta.url);
 test('runtime generation changes only declared shared import paths and preserves source bytes otherwise',t=>{
  const dir=mkdtempSync(join(tmpdir(),'babylon-runtime-'));
  t.after(()=>rmSync(dir,{recursive:true,force:true}));

@@ -5,9 +5,9 @@ import {pathToFileURL} from 'node:url';
 import {resolve,relative,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-const runtimeRoot=new URL('../../../courses/babylon/runtime/',import.meta.url);
-const sharedRoot=new URL('../../../packages/laboratory-core/',import.meta.url);
-const outputRoot=new URL('../src/generated/babylon-runtime/',import.meta.url);
+const runtimeRoot=new URL('../../../../courses/babylon/runtime/',import.meta.url);
+const sharedRoot=new URL('../../../../packages/laboratory-core/',import.meta.url);
+const outputRoot=new URL('../../src/generated/babylon-runtime/',import.meta.url);
 const imports=['renderGate','cleanupScope'];
 export const sceneFiles=Object.freeze([
   "cameras/cameraScene.ts",
