@@ -61,7 +61,7 @@ test('application navigation has explicit independent Academy and Documentation 
  assert.equal(academy.label,'Образовательная платформа Academy');
  assert.deepEqual(academy.items,[
   'apps/academy/index','apps/academy/sections/setup','apps/academy/sections/navigation',
-  'apps/academy/rules/generated-sources','apps/academy/sections/progress','apps/academy/sections/verification',
+  'apps/academy/rules/generated-sources','apps/academy/sections/progress','apps/academy/sections/pwa','apps/academy/sections/verification',
  ]);
  assert.equal(documentation.type,'doc');
  assert.equal(documentation.id,'apps/documentation/index');

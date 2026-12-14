@@ -15,6 +15,7 @@ module.exports={
     'apps/academy/sections/navigation',
     'apps/academy/rules/generated-sources',
     'apps/academy/sections/progress',
+    'apps/academy/sections/pwa',
     'apps/academy/sections/verification',
    ]),
    {type:'doc',id:'apps/documentation/index',label:'Техническое приложение Documentation'},
