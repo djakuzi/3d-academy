@@ -57,7 +57,6 @@ button, input, select, textarea { font-family: inherit; }
   --academy-touch-target: 44px;
   --academy-focus-width: 2px;
   --academy-focus-color: var(--academy-accent);
-  --academy-focus-on-fill: var(--academy-canvas);
   --academy-focus-on-viewport: var(--academy-viewport-text);
   --academy-invalid: var(--ifm-color-danger);
   --academy-viewport: #0e1721;

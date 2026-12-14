@@ -21,7 +21,12 @@ test('academy shared styles consume only declared semantic tokens',()=>{
  for(const name of modules)styles.push(readFileSync(join(src,name),'utf8'));
  const declarations=new Set(Array.from(tokens.matchAll(/(--academy-[a-z0-9-]+)\s*:/g),m=>m[1]));
  assert.ok(declarations.size>=24);
- for(const css of styles)for(const match of css.matchAll(/var\((--academy-[a-z0-9-]+)/g))assert.ok(declarations.has(match[1]),'Undefined '+match[1]);
+ const references=new Set();
+ for(const css of [tokens,...styles])for(const match of css.matchAll(/var\((--academy-[a-z0-9-]+)/g)){
+  assert.ok(declarations.has(match[1]),'Undefined '+match[1]);
+  references.add(match[1]);
+ }
+ for(const name of declarations)assert.ok(references.has(name),'Unused semantic token '+name);
  assert.ok(!/--ifm-color-primary\s*:/.test(styles.join('\n')));
  assert.match(tokens,/--academy-touch-target:\s*44px/);
  assert.match(tokens,/\[data-theme='dark'\]/);
