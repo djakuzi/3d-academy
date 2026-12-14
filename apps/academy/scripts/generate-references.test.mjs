@@ -21,18 +21,25 @@ test('generation replaces a stale source and fails if a canonical file is missin
   const dir=mkdtempSync(join(tmpdir(),'academy-reference-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const root=pathToFileURL(dir+'/');
+  const sourceRoot=new URL('examples/',root);
+  mkdirSync(sourceRoot);
   const output=new URL('generated/',root);
   for(const [source] of referenceFiles){
-    const file=new URL(source,root);
+    const file=new URL(source,sourceRoot);
     mkdirSync(new URL('./',file),{recursive:true});writeFileSync(file,'initial');
   }
-  generateReferences({root,output});
+  generateReferences({root:sourceRoot,output});
+  writeFileSync(new URL('obsolete.ts',output),'stale');
   const [source,target]=referenceFiles[0];
-  writeFileSync(new URL(source,root),'updated');
-  generateReferences({root,output});
+  writeFileSync(new URL(source,sourceRoot),'updated');
+  generateReferences({root:sourceRoot,output});
   assert.equal(readFileSync(new URL(target,output),'utf8'),'updated');
-  rmSync(new URL(source,root));
-  assert.throws(()=>generateReferences({root,output}),/ENOENT/);
+  assert.equal(existsSync(new URL('obsolete.ts',output)),false);
+  assert.throws(()=>generateReferences({root:sourceRoot,output:sourceRoot}),/overlaps canonical examples/);
+  assert.throws(()=>generateReferences({root:sourceRoot,output:root}),/overlaps canonical examples/);
+  rmSync(new URL(source,sourceRoot));
+  assert.throws(()=>generateReferences({root:sourceRoot,output}),/ENOENT/);
+  assert.equal(readFileSync(new URL(target,output),'utf8'),'updated');
 });
 
 test('standalone projects have only course-owned source directories',()=>{

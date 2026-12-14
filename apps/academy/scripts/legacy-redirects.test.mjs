@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,existsSync,rmSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,dirname} from 'node:path';
 import {runInNewContext} from 'node:vm';
 import {loadPlatformCatalog} from '../../../courses/load.mjs';
 import {createLegacyAliases} from '../../../courses/platform-catalog.mjs';
 import {loadLegacyRouteManifest} from './route-manifest.mjs';
-import {planLegacyRedirects,renderLegacyRedirect,writeLegacyRedirects,replaceRenderedLegacyStubs} from './legacy-redirects.mjs';
+import {planLegacyRedirects,renderLegacyRedirect,replaceRenderedLegacyStubs} from './legacy-redirects.mjs';
 
 const options={basePath:'/3d-academy/',canonicalPaths:['/courses/babylon/learn/','/courses/babylon/labs/transform/'],aliases:[
  {from:'/learn/',to:'/courses/babylon/learn/'},
@@ -46,36 +46,26 @@ test('unsafe destinations, chains, duplicates and canonical collisions fail clos
  assert.throws(()=>planLegacyRedirects({...options,aliases:[options.aliases[0],options.aliases[0]]}));
  assert.throws(()=>planLegacyRedirects({...options,basePath:'//evil/'}));
 });
-test('writer requires built targets and never overwrites existing pages',t=>{
- const root=mkdtempSync(join(tmpdir(),'redirect-build-'));
- t.after(()=>rmSync(root,{recursive:true,force:true}));
- const put=(route,content)=>{const file=join(root,route.slice(1),'index.html');mkdirSync(dirname(file),{recursive:true});writeFileSync(file,content);};
- put(options.canonicalPaths[0],'canonical page');
- assert.throws(()=>writeLegacyRedirects(root,options),/Missing built redirect target/);
- assert.equal(existsSync(join(root,'learn/index.html')),false);
- put(options.canonicalPaths[1],'lab page');
- put('/labs/transform/','existing legacy content');
- assert.throws(()=>writeLegacyRedirects(root,options),/Refusing to overwrite route/);
- assert.equal(existsSync(join(root,'learn/index.html')),false);
- rmSync(join(root,'labs'),{recursive:true});
- const plan=writeLegacyRedirects(root,options);
- for(const entry of plan)assert.equal(readFileSync(join(root,entry.file),'utf8'),renderLegacyRedirect(entry));
- assert.equal(readFileSync(join(root,options.canonicalPaths[0].slice(1),'index.html'),'utf8'),'canonical page');
- assert.throws(()=>writeLegacyRedirects(root,options),/Refusing to overwrite route/);
-});
-
 test('only explicit SSR stubs may be replaced; all sources and targets are preflighted',t=>{
  const root=mkdtempSync(join(tmpdir(),'redirect-stubs-'));
  t.after(()=>rmSync(root,{recursive:true,force:true}));
  const put=(route,content)=>{const file=join(root,route.slice(1),'index.html');mkdirSync(dirname(file),{recursive:true});writeFileSync(file,content);};
  const plan=planLegacyRedirects(options);
  const stub=entry=>'<main data-legacy-redirect="'+entry.to+'"><a href="'+entry.href+'">Open</a></main>';
- for(const entry of plan)put(entry.to,'canonical');
  put(plan[0].from,stub(plan[0]));
+ assert.throws(()=>replaceRenderedLegacyStubs(root,options),/Missing built redirect target/);
+ assert.equal(readFileSync(join(root,plan[0].file),'utf8'),stub(plan[0]));
+ for(const entry of plan)put(entry.to,'canonical');
+ assert.throws(()=>replaceRenderedLegacyStubs(root,options),/Missing rendered redirect stub/);
+ assert.equal(readFileSync(join(root,plan[0].file),'utf8'),stub(plan[0]));
  put(plan[1].from,'actual content');
  assert.throws(()=>replaceRenderedLegacyStubs(root,options),/non-redirect page/);
  assert.equal(readFileSync(join(root,plan[0].file),'utf8'),stub(plan[0]));
  put(plan[1].from,stub(plan[1]));
  assert.deepEqual(replaceRenderedLegacyStubs(root,options),plan);
- for(const entry of plan)assert.equal(readFileSync(join(root,entry.file),'utf8'),renderLegacyRedirect(entry));
+ for(const entry of plan){
+  assert.equal(readFileSync(join(root,entry.file),'utf8'),renderLegacyRedirect(entry));
+  assert.equal(readFileSync(join(root,entry.to.slice(1),'index.html'),'utf8'),'canonical');
+ }
+ assert.throws(()=>replaceRenderedLegacyStubs(root,options),/non-redirect page/);
 });
