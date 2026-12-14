@@ -2,7 +2,7 @@ import {readdirSync,existsSync,readFileSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {join,relative,sep} from 'node:path';
 import {loadRouteManifest,loadActiveRedirectOptions} from './route-manifest.mjs';
-import {planLegacyRedirects,renderLegacyRedirect} from './legacy-redirects.mjs';
+import {planLegacyRedirects,renderLegacyRedirect} from './routes/legacy-redirects.mjs';
 import {deployment} from '../../../scripts/platform/deployment.mjs';
 import {assertSafeCourseIteration} from './check-client-iteration.mjs';
 

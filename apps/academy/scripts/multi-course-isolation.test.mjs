@@ -14,7 +14,7 @@ import {writeCourseSnapshots} from './generators/generate-curriculum.mjs';
 import {generatePlatformCatalog} from './generators/generate-platform-catalog.mjs';
 import {buildSearchIndexes} from './search-index.mjs';
 import {buildRouteManifest} from './route-manifest.mjs';
-import {buildPlatformEntryPages} from './platform-entry-pages.mjs';
+import {buildPlatformEntryPages} from './routes/platform-entry-pages.mjs';
 import {buildCourseDocsOptions,buildCourseDocsConfiguration,courseRegistrations} from '../course-registration.mjs';
 import {assertImplementedCourseScope} from './implemented-course-scope.mjs';
 import {releaseErrors,publicationErrors,releasePolicy} from './release-gate.mjs';

@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {buildPlatformEntryPages} from './platform-entry-pages.mjs';
-import {loadLegacyRouteManifest,loadRouteManifest,loadPlatformEntryPages,availableSearchIds} from './route-manifest.mjs';
-import {loadPlatformCatalog} from '../../../courses/load.mjs';
-import platformEntryRoutes from '../plugins/platform-entry-routes.cjs';
+import {loadLegacyRouteManifest,loadRouteManifest,loadPlatformEntryPages,availableSearchIds} from '../route-manifest.mjs';
+import {loadPlatformCatalog} from '../../../../courses/load.mjs';
+import platformEntryRoutes from '../../plugins/platform-entry-routes.cjs';
 
 test('entry pages register only implemented destinations, preserving all legacy learning routes',()=>{
  const legacy=loadLegacyRouteManifest(),pages=loadPlatformEntryPages();
@@ -38,7 +38,7 @@ test('entry pages register only implemented destinations, preserving all legacy 
  assert.throws(()=>buildPlatformEntryPages(platform,paths),/Platform entry route collision/);
 });
 test('Docusaurus plugin and route manifest register the same entry routes under a nondefault base',async()=>{
- const siteDir=fileURLToPath(new URL('../',import.meta.url));
+ const siteDir=fileURLToPath(new URL('../../',import.meta.url));
  const plugin=platformEntryRoutes({siteDir,baseUrl:'/fixture/'});
  const content=await plugin.loadContent();
  const routes=[],data=new Map();

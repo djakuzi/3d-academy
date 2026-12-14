@@ -1,6 +1,6 @@
 // Pure entry page model. The caller supplies implemented canonical destinations;
 // legacy aliases and renderer selection belong to the composition layer.
-import {courseDirectoryCards,courseLevelRoute,courseSectionRoute} from '../../../courses/platform-catalog.mjs';
+import {courseDirectoryCards,courseLevelRoute,courseSectionRoute} from '../../../../courses/platform-catalog.mjs';
 
 export function buildPlatformEntryPages(platform,implementedPaths){
  if(!(implementedPaths instanceof Set))throw Error('Missing implemented route inventory');

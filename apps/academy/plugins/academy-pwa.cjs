@@ -66,7 +66,7 @@ module.exports=function academyPwa(context,options={}){
     async postBuild({outDir}){
       if(options.materializeLegacyRedirects===true){
         const {loadActiveRedirectOptions}=await import('../scripts/route-manifest.mjs');
-        const {replaceRenderedLegacyStubs}=await import('../scripts/legacy-redirects.mjs');
+        const {replaceRenderedLegacyStubs}=await import('../scripts/routes/legacy-redirects.mjs');
         replaceRenderedLegacyStubs(outDir,loadActiveRedirectOptions(context.baseUrl));
       }
       const dir=join(outDir,'pwa');mkdirSync(dir,{recursive:true});

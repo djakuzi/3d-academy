@@ -29,15 +29,15 @@
         "course-sidebar.test.mjs",
         "curriculum/course-version-registry.test.mjs",
         "implemented-course-scope.test.mjs",
-        "legacy-redirects.test.mjs",
         "lesson-legacy-routes.test.mjs",
         "multi-course-isolation.test.mjs",
         "multi-course-runtime-graph.test.mjs",
         "platform-catalog.test.mjs",
         "platform-deployment.test.mjs",
-        "platform-entry-pages.test.mjs",
         "published-legacy-routes.test.mjs",
         "route-manifest.test.mjs",
+        "routes/legacy-redirects.test.mjs",
+        "routes/platform-entry-pages.test.mjs",
         "scalability-budgets.test.mjs",
         "scalability-fixture.test.mjs"
       ]
