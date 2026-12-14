@@ -29,7 +29,7 @@ const sharedInfrastructure=[
  'apps/academy/course-docs-config.mjs',
  'apps/academy/scripts/route-manifest.mjs',
  'apps/academy/scripts/implemented-course-scope.mjs',
- 'apps/academy/scripts/generate-curriculum.mjs',
+ 'apps/academy/scripts/generators/generate-curriculum.mjs',
  'apps/academy/scripts/search-index.mjs',
  'apps/academy/plugins/curriculum-routes.cjs',
  'apps/academy/plugins/platform-entry-routes.cjs',

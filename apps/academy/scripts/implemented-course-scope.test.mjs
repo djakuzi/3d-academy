@@ -9,7 +9,7 @@ import {courseRegistrations} from '../course-registration.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import {loadRouteManifest,availableSearchIds} from './route-manifest.mjs';
 import {buildSearchIndexes} from './search-index.mjs';
-import {generateCurriculum} from './generate-curriculum.mjs';
+import {generateCurriculum} from './generators/generate-curriculum.mjs';
 
 test('production course consumers agree on the registered Babylon lesson set',async t=>{
  const dir=mkdtempSync(join(tmpdir(),'course-consumers-'));

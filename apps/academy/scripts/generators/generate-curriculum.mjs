@@ -1,12 +1,12 @@
 import {mkdirSync,writeFileSync,mkdtempSync,renameSync,rmSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {loadCurriculum} from '../../../packages/learning-core/load.mjs';
-import {createCourseSnapshot,courseSnapshotFile} from '../../../packages/learning-core/snapshot.mjs';
-import {loadRegisteredCourse} from '../../../courses/load.mjs';
-import {assertImplementedCourseScope} from './implemented-course-scope.mjs';
+import {loadCurriculum} from '../../../../packages/learning-core/load.mjs';
+import {createCourseSnapshot,courseSnapshotFile} from '../../../../packages/learning-core/snapshot.mjs';
+import {loadRegisteredCourse} from '../../../../courses/load.mjs';
+import {assertImplementedCourseScope} from '../implemented-course-scope.mjs';
 import {generatePlatformCatalog} from './generate-platform-catalog.mjs';
 
-const defaultOutput=new URL('../src/curriculum/generated/',import.meta.url);
+const defaultOutput=new URL('../../src/curriculum/generated/',import.meta.url);
 
 // Independent snapshot projection; it does not register Docusaurus routes.
 export function writeCourseSnapshots(courses,output=defaultOutput){

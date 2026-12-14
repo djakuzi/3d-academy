@@ -1,11 +1,11 @@
 // Compact build-time projections consumed by the directory and navbar.
 import {mkdirSync,writeFileSync,rmSync} from 'node:fs';
-import {loadPlatformCatalog} from '../../../courses/load.mjs';
-import {createLegacyAliases,courseDirectoryCards,courseNavigationEntries} from '../../../courses/platform-catalog.mjs';
-import {loadLegacyRouteManifest} from './route-manifest.mjs';
-import {selectPublishedLegacyRoutes} from './published-legacy-routes.mjs';
+import {loadPlatformCatalog} from '../../../../courses/load.mjs';
+import {createLegacyAliases,courseDirectoryCards,courseNavigationEntries} from '../../../../courses/platform-catalog.mjs';
+import {loadLegacyRouteManifest} from '../route-manifest.mjs';
+import {selectPublishedLegacyRoutes} from '../published-legacy-routes.mjs';
 
-export function generatePlatformCatalog({output=new URL('../src/curriculum/generated/',import.meta.url),platform=loadPlatformCatalog(),legacyRoutes=loadLegacyRouteManifest()}={}){
+export function generatePlatformCatalog({output=new URL('../../src/curriculum/generated/',import.meta.url),platform=loadPlatformCatalog(),legacyRoutes=loadLegacyRouteManifest()}={}){
  const published=selectPublishedLegacyRoutes(legacyRoutes);
  const aliases=createLegacyAliases(platform,'babylon',published);
  if(aliases.length!==published.length)throw Error('Missing published legacy destination');

@@ -99,8 +99,8 @@
       "files": [
         "academy-cli.test.mjs",
         "babylon-version-monitor.test.mjs",
-        "generate-curriculum.test.mjs",
         "generators/generate-babylon-runtime.test.mjs",
+        "generators/generate-curriculum.test.mjs",
         "generators/generate-lab-models.test.mjs",
         "generators/generate-references.test.mjs",
         "npm-projects.test.mjs",

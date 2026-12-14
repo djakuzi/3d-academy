@@ -7,8 +7,8 @@ import {pathToFileURL} from 'node:url';
 import {loadCourseDirectory,loadRegisteredCourse,loadPlatformCatalog} from '../../../courses/load.mjs';
 import {createPlatformCatalog,createLegacyAliases,courseLevelRoute,courseSectionRoute,courseLabRoute,courseNavigationEntries} from '../../../courses/platform-catalog.mjs';
 import {loadLegacyRouteManifest} from './route-manifest.mjs';
-import {generateCurriculum} from './generate-curriculum.mjs';
-import {generatePlatformCatalog} from './generate-platform-catalog.mjs';
+import {generateCurriculum} from './generators/generate-curriculum.mjs';
+import {generatePlatformCatalog} from './generators/generate-platform-catalog.mjs';
 
 test('target catalog preserves all 72 Babylon lessons and maps all non-root legacy routes',t=>{
  const dir=mkdtempSync(join(tmpdir(),'platform-catalog-'));

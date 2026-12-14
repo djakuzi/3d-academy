@@ -20,7 +20,7 @@
     "verify": "npm run validate:curriculum && npm run test && npm run lint && npm run typecheck && npm run build",
     "predev": "node scripts/clean-project-public-assets.mjs && npm run generate:labs && npm run generate:references && npm run generate:babylon-runtime && npm run generate:curriculum && node scripts/search-index.mjs",
     "prebuild": "node scripts/clean-project-public-assets.mjs && npm run generate:labs && npm run generate:references && npm run generate:babylon-runtime && npm run generate:curriculum && node scripts/search-index.mjs",
-    "generate:curriculum": "node scripts/generate-curriculum.mjs",
+    "generate:curriculum": "node scripts/generators/generate-curriculum.mjs",
     "pretypecheck": "npm run generate:labs && npm run generate:references && npm run generate:babylon-runtime && npm run generate:curriculum",
     "postbuild": "node scripts/check-build-routes.mjs",
     "generate:references": "node scripts/generators/generate-references.mjs",
