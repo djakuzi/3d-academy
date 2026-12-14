@@ -6,7 +6,7 @@ slug: /project/agents
 
 AGENTS.md — маршрутизатор контекста. Канонические стандарты в docs/project, skills в .ai-core. Не дублировать правила. Каждый skill — SKILL.md с name/description, условиями применения, алгоритмом, ссылками и проверкой. Использовать отдельный skill только при независимом сценарии.
 
-Два независимо подключаемых проектных плагина используют общий marketplace `babylon-academy-local`. Исторический ID `babylon-academy` сохраняется для 11 платформенных skills в `.ai-core/academy/skills/`; `babylon-course` содержит только `babylonjs-development` в `.ai-core/babylon/skills/`. Владение задаёт `.ai-core/skill-ownership.json`; каждый SKILL.md имеет единственный источник. Общие команды сохраняются, команда Babylon меняет namespace. Для нового курса отдельный плагин создаётся только при наличии собственных skills и явного зарегистрированного владельца. Проверять загрузку в реальном окружении; если клиент недоступен, читать канонический SKILL.md напрямую.
+Два независимо подключаемых проектных плагина используют общий marketplace `babylon-academy-local`. Исторический ID `babylon-academy` сохраняется для 11 платформенных skills в `.ai-core/academy/skills/`; `babylon-course` содержит только `babylonjs-development` в `.ai-core/courses/babylon/skills/`. Владение задаёт `.ai-core/skill-ownership.json`; каждый SKILL.md имеет единственный источник. Команды обоих плагинов и marketplace ID сохраняются при изменении физического пути. Новый course plugin размещать в `.ai-core/courses/<courseId>/`. Для нового курса отдельный плагин создаётся только при наличии собственных skills и явного зарегистрированного владельца. Проверять загрузку в реальном окружении; если клиент недоступен, читать канонический SKILL.md напрямую.
 
 
 ## Рабочий протокол

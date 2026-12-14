@@ -7,7 +7,8 @@ const root=fileURLToPath(new URL('../../../',import.meta.url));
 const json=p=>JSON.parse(readFileSync(resolve(root,p),'utf8'));
 const expected=["assessment-design","babylonjs-development","computer-graphics","curriculum-architect","curriculum-review","documentation-development","educational-visualization","github-pages-deployment","interactive-demo","lesson-author","technical-review","ui-ux-design"];
 const ownership=json('.ai-core/skill-ownership.json');
-const pluginRoots={'babylon-academy':'.ai-core/academy','babylon-course':'.ai-core/babylon'};
+const courseOwners=[...new Set(Object.values(ownership.skills).filter(owner=>owner.scope==='course').map(owner=>owner.courseId))].sort();
+const pluginRoots={'babylon-academy':'.ai-core/academy',...Object.fromEntries(courseOwners.map(id=>[id+'-course','.ai-core/courses/'+id]))};
 const pluginFor=owner=>owner.scope==='platform'?'babylon-academy':owner.courseId+'-course';
 const skillPath=name=>resolve(root,pluginRoots[pluginFor(ownership.skills[name])],'skills',name,'SKILL.md');
 
@@ -38,6 +39,15 @@ test('every canonical skill has exactly one valid platform or registered course 
  const instructions=readFileSync(resolve(root,'AGENTS.md'),'utf8');
  assert.ok(instructions.includes('.ai-core/skill-ownership.json'));
  assert.ok(instructions.includes('courses/<courseId>/AGENTS.md'));
+});
+test('AI core has one canonical platform root and one root per course with skills',()=>{
+ const directories=path=>readdirSync(resolve(root,path),{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name).sort();
+ assert.deepEqual(directories('.ai-core'),['.claude-plugin','academy','courses']);
+ assert.deepEqual(directories('.ai-core/courses'),courseOwners);
+ for(const id of courseOwners){
+  assert.ok(existsSync(resolve(root,'.ai-core/courses',id,'.codex-plugin/plugin.json')));
+  assert.ok(existsSync(resolve(root,'.ai-core/courses',id,'.claude-plugin/plugin.json')));
+ }
 });
 test('all canonical skills have unique matching names and existing documentation references',()=>{
  const seen=[];

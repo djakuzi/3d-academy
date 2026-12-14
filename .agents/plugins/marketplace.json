@@ -20,7 +20,7 @@
       "name": "babylon-course",
       "source": {
         "source": "local",
-        "path": "./.ai-core/babylon"
+        "path": "./.ai-core/courses/babylon"
       },
       "policy": {
         "installation": "AVAILABLE",

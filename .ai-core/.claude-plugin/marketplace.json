@@ -11,7 +11,7 @@
     },
     {
       "name": "babylon-course",
-      "source": "./babylon",
+      "source": "./courses/babylon",
       "description": "Babylon.js course-specific development skill"
     }
   ]
