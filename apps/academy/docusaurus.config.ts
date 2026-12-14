@@ -31,7 +31,7 @@ const config: Config = {
     './plugins/lesson-legacy-routes.cjs',
     './plugins/platform-entry-routes.cjs',
     ['./plugins/academy-pwa.cjs', {materializeLegacyRedirects: true}],
-    ...(process.env.RELEASE_GRAPH_DIR ? ['./scripts/selector-dependency-triage.cjs'] : []),
+    ...(process.env.RELEASE_GRAPH_DIR ? ['./scripts/client-graph.cjs'] : []),
   ],
   presets: [
     [

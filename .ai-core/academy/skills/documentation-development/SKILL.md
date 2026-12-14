@@ -1,6 +1,6 @@
 ---
 name: documentation-development
-description: Развивает техническую документацию и механизмы Docusaurus: навигацию, маршруты, индексы и сборку.
+description: Развивает техническую документацию, навигацию, маршруты, индексы и сборку Docusaurus.
 ---
 
 # documentation-development

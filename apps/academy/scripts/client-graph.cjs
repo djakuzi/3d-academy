@@ -1,4 +1,4 @@
-// Client graph capture, enabled by CI or the isolated selector triage export.
+// Permanent release client graph capture; binds emitted JavaScript to the artifact.
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
@@ -33,15 +33,15 @@ function collectClientChunks(compilation){
  return chunks;
 }
 
-module.exports=function selectorDependencyTriage(){
- const output=process.env.RELEASE_GRAPH_DIR||process.env.SELECTOR_TRIAGE_DIR;
- assert.ok(output,'Diagnostic plugin requires SELECTOR_TRIAGE_DIR');
+module.exports=function clientGraph(){
+ const output=process.env.RELEASE_GRAPH_DIR;
+ assert.ok(output,'Client graph requires RELEASE_GRAPH_DIR');
  return {
-  name:'selector-dependency-triage',
+  name:'academy-client-graph',
   configureWebpack(_config,isServer){
    if(isServer)return {};
    return {plugins:[{apply(compiler){
-    compiler.hooks.done.tap('SelectorDependencyTriage',stats=>{
+    compiler.hooks.done.tap('AcademyClientGraph',stats=>{
      assert.ok(!stats.hasErrors(),'Client compilation failed');
      const chunks=collectClientChunks(stats.compilation);
      const {hash,safeRelative}=require('./release-artifact-evidence.cjs');
