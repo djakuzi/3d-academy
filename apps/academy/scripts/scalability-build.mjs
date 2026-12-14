@@ -7,7 +7,7 @@ import {gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {createScalabilityFixture} from './scalability-fixture.mjs';
-import {loadRouteManifest, availableSearchIds} from './route-manifest.mjs';
+import {loadRouteManifest, availableSearchIds} from './routes/route-manifest.mjs';
 import {inspectBuildRoutes,assertNoProjectAssets} from './routes/check-build-routes.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import {createCatalog} from '../../../packages/learning-core/core.mjs';

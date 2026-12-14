@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadRegisteredCourse,loadPlatformCatalog} from '../../../courses/load.mjs';
-import {createMultiCourseFixture} from './multi-course-fixture.mjs';
+import {loadRegisteredCourse,loadPlatformCatalog} from '../../../../courses/load.mjs';
+import {createMultiCourseFixture} from '../multi-course-fixture.mjs';
 import {rmSync} from 'node:fs';
 import {buildRouteManifest,availableSearchIds,buildLearningRouteInventory,buildImplementedRouteManifest,loadRouteManifest} from './route-manifest.mjs';
 const load=()=>loadRegisteredCourse('babylon').curriculum;

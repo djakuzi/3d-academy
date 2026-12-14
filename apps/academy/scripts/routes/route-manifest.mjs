@@ -1,9 +1,9 @@
-import {createCatalog,lessonRoute,lessonSource} from '../../../packages/learning-core/core.mjs';
-import {assertImplementedCourseScope} from './implemented-course-scope.mjs';
-import {buildPlatformEntryPages} from './routes/platform-entry-pages.mjs';
-import {loadPlatformCatalog,loadRegisteredCourse} from '../../../courses/load.mjs';
-import {createLegacyAliases} from '../../../courses/platform-catalog.mjs';
-import {hasPublishedLegacyRoute,selectPublishedLegacyRoutes} from './routes/published-legacy-routes.mjs';
+import {createCatalog,lessonRoute,lessonSource} from '../../../../packages/learning-core/core.mjs';
+import {assertImplementedCourseScope} from '../implemented-course-scope.mjs';
+import {buildPlatformEntryPages} from './platform-entry-pages.mjs';
+import {loadPlatformCatalog,loadRegisteredCourse} from '../../../../courses/load.mjs';
+import {createLegacyAliases} from '../../../../courses/platform-catalog.mjs';
+import {hasPublishedLegacyRoute,selectPublishedLegacyRoutes} from './published-legacy-routes.mjs';
 
 // URLs are relative to the project base URL, not to the domain root.
 export function buildRouteManifest(manifest,registries){

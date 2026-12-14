@@ -7,7 +7,7 @@ import {createScalabilityFixture} from './scalability-fixture.mjs';
 import {createCatalog, lessonSlug, lessonSource, validateAcademy} from '../../../packages/learning-core/core.mjs';
 import {loadCurriculum} from '../../../packages/learning-core/load.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
-import {availableSearchIds, buildRouteManifest} from './route-manifest.mjs';
+import {availableSearchIds, buildRouteManifest} from './routes/route-manifest.mjs';
 import {extractLessonText} from '../../../packages/learning-core/search.mjs';
 import {publicationErrors, releaseErrors, releasePolicy} from './release-gate.mjs';
 

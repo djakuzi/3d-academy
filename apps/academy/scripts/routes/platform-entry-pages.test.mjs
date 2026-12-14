@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {buildPlatformEntryPages} from './platform-entry-pages.mjs';
-import {loadLegacyRouteManifest,loadRouteManifest,loadPlatformEntryPages,availableSearchIds} from '../route-manifest.mjs';
+import {loadLegacyRouteManifest,loadRouteManifest,loadPlatformEntryPages,availableSearchIds} from './route-manifest.mjs';
 import {loadPlatformCatalog} from '../../../../courses/load.mjs';
 import platformEntryRoutes from '../../plugins/platform-entry-routes.cjs';
 

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import lessonLegacyRoutes from '../plugins/lesson-legacy-routes.cjs';
-import {loadRouteManifest,loadLegacyRouteManifest} from './route-manifest.mjs';
+import {loadRouteManifest,loadLegacyRouteManifest} from './routes/route-manifest.mjs';
 
 test('legacy learning plugin registers one stub per existing index and lesson',async()=>{
  const plugin=lessonLegacyRoutes({siteDir:fileURLToPath(new URL('../',import.meta.url)),baseUrl:'/fixture/'});

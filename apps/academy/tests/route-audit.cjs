@@ -10,7 +10,7 @@ const {auditUiMobile}=require('./ui-mobile-audit.cjs');
 const {auditPlatform}=require('./ui-platform-audit.cjs');
 const {auditPwaPresentation}=require('./ui-pwa-presentation-audit.cjs');
 async function auditRoutes(browser,address,output){
- const {loadRouteManifest}=await import('../scripts/route-manifest.mjs');
+ const {loadRouteManifest}=await import('../scripts/routes/route-manifest.mjs');
  const {createFontAudit}=await import('../../../scripts/release/font-audit.mjs');
  const routes=loadRouteManifest();
  const report=[];

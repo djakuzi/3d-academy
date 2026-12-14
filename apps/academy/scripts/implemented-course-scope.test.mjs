@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {assertImplementedCourseScope} from './implemented-course-scope.mjs';
 import {courseRegistrations} from '../course-registration.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
-import {loadRouteManifest,availableSearchIds} from './route-manifest.mjs';
+import {loadRouteManifest,availableSearchIds} from './routes/route-manifest.mjs';
 import {buildSearchIndexes} from './search-index.mjs';
 import {generateCurriculum} from './generators/generate-curriculum.mjs';
 

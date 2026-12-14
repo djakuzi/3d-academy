@@ -2,7 +2,7 @@
 import {mkdirSync,writeFileSync,rmSync} from 'node:fs';
 import {loadPlatformCatalog} from '../../../../courses/load.mjs';
 import {createLegacyAliases,courseDirectoryCards,courseNavigationEntries} from '../../../../courses/platform-catalog.mjs';
-import {loadLegacyRouteManifest} from '../route-manifest.mjs';
+import {loadLegacyRouteManifest} from '../routes/route-manifest.mjs';
 import {selectPublishedLegacyRoutes} from '../routes/published-legacy-routes.mjs';
 
 export function generatePlatformCatalog({output=new URL('../../src/curriculum/generated/',import.meta.url),platform=loadPlatformCatalog(),legacyRoutes=loadLegacyRouteManifest()}={}){

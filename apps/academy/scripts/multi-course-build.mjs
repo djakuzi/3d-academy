@@ -27,7 +27,7 @@ const save=()=>writeFileSync(join(reportDir,'build.json'),JSON.stringify(report,
 const sharedInfrastructure=[
  'apps/academy/docusaurus.config.ts',
  'apps/academy/course-docs-config.mjs',
- 'apps/academy/scripts/route-manifest.mjs',
+ 'apps/academy/scripts/routes/route-manifest.mjs',
  'apps/academy/scripts/implemented-course-scope.mjs',
  'apps/academy/scripts/generators/generate-curriculum.mjs',
  'apps/academy/scripts/search-index.mjs',
@@ -132,7 +132,7 @@ try{
  run('npm',['run','typecheck']);
  const graphDir=join(reportDir,'client-graph');
  run('npm',['run','build'],{...process.env,RELEASE_GRAPH_DIR:graphDir});
- const {loadRouteManifest}=await import('./route-manifest.mjs');
+ const {loadRouteManifest}=await import('./routes/route-manifest.mjs');
  const {inspectBuildRoutes}=await import('./routes/check-build-routes.mjs');
  const {courseLessonRoute}=await import('../../../courses/course-core.mjs');
  const {courseSearchPath}=await import('../../../packages/learning-core/search.mjs');

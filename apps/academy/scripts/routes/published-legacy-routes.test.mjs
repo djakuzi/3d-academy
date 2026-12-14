@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadLegacyRouteManifest,loadRouteManifest} from '../route-manifest.mjs';
+import {loadLegacyRouteManifest,loadRouteManifest} from './route-manifest.mjs';
 import {publishedLegacyPaths,hasPublishedLegacyRoute,selectPublishedLegacyRoutes} from './published-legacy-routes.mjs';
 
 test('published aliases are exactly the 77 former non-root routes',()=>{

@@ -13,7 +13,7 @@ import {lessonContext,lessonNavigation} from '../../../packages/learning-core/na
 import {writeCourseSnapshots} from './generators/generate-curriculum.mjs';
 import {generatePlatformCatalog} from './generators/generate-platform-catalog.mjs';
 import {buildSearchIndexes} from './search-index.mjs';
-import {buildRouteManifest} from './route-manifest.mjs';
+import {buildRouteManifest} from './routes/route-manifest.mjs';
 import {buildPlatformEntryPages} from './routes/platform-entry-pages.mjs';
 import {buildCourseDocsOptions,buildCourseDocsConfiguration,courseRegistrations} from '../course-registration.mjs';
 import {assertImplementedCourseScope} from './implemented-course-scope.mjs';

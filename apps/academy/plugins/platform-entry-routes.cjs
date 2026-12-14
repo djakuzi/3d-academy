@@ -31,7 +31,7 @@ module.exports=function platformEntryRoutes(context){
  return {
   name:'academy-platform-entry-routes',
   async loadContent(){
-   const {loadPlatformEntryPages}=await import(pathToFileURL(resolve(context.siteDir,'scripts/route-manifest.mjs')).href);
+   const {loadPlatformEntryPages}=await import(pathToFileURL(resolve(context.siteDir,'scripts/routes/route-manifest.mjs')).href);
    return loadPlatformEntryPages();
   },
   async contentLoaded({content,actions}){

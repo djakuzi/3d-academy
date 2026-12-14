@@ -5,7 +5,7 @@ import {readFileSync,existsSync,statSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {relative,isAbsolute,sep} from 'node:path';
-import {loadRouteManifest} from '../../apps/academy/scripts/route-manifest.mjs';
+import {loadRouteManifest} from '../../apps/academy/scripts/routes/route-manifest.mjs';
 import {listProjectDocs} from '../../apps/documentation/scripts/project-doc-routes.mjs';
 import {deployment} from '../platform/deployment.mjs';
 const root=new URL('../../',import.meta.url),base=deployment.previewUrl;

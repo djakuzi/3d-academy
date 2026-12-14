@@ -5,7 +5,7 @@ module.exports=function lessonLegacyRoutes(context){
  return {
   name:'academy-lesson-legacy-routes',
   async loadContent(){
-   const {loadRouteManifest,loadLegacyRouteManifest}=await import(pathToFileURL(resolve(context.siteDir,'scripts/route-manifest.mjs')).href);
+   const {loadRouteManifest,loadLegacyRouteManifest}=await import(pathToFileURL(resolve(context.siteDir,'scripts/routes/route-manifest.mjs')).href);
    const {selectPublishedLegacyRoutes}=await import(pathToFileURL(resolve(context.siteDir,'scripts/routes/published-legacy-routes.mjs')).href);
    const ids=new Set(selectPublishedLegacyRoutes(loadLegacyRouteManifest()).filter(r=>r.id==='learning'||r.source?.endsWith('.mdx')).map(r=>'legacy:'+r.id));
    const routes=loadRouteManifest().filter(r=>ids.has(r.id)&&r.redirectTo);

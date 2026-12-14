@@ -6,7 +6,7 @@ import {join,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {loadCourseDirectory,loadRegisteredCourse,loadPlatformCatalog} from '../../../courses/load.mjs';
 import {createPlatformCatalog,createLegacyAliases,courseLevelRoute,courseSectionRoute,courseLabRoute,courseNavigationEntries} from '../../../courses/platform-catalog.mjs';
-import {loadLegacyRouteManifest} from './route-manifest.mjs';
+import {loadLegacyRouteManifest} from './routes/route-manifest.mjs';
 import {generateCurriculum} from './generators/generate-curriculum.mjs';
 import {generatePlatformCatalog} from './generators/generate-platform-catalog.mjs';
 

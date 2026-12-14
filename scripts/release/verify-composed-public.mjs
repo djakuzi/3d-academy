@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-import {loadRouteManifest,availableSearchIds} from '../../apps/academy/scripts/route-manifest.mjs';
+import {loadRouteManifest,availableSearchIds} from '../../apps/academy/scripts/routes/route-manifest.mjs';
 import {listProjectDocs} from '../../apps/documentation/scripts/project-doc-routes.mjs';
 
 import {deployment} from '../platform/deployment.mjs';

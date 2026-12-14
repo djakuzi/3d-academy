@@ -6,7 +6,7 @@ import {join,dirname} from 'node:path';
 import {runInNewContext} from 'node:vm';
 import {loadPlatformCatalog} from '../../../../courses/load.mjs';
 import {createLegacyAliases} from '../../../../courses/platform-catalog.mjs';
-import {loadLegacyRouteManifest} from '../route-manifest.mjs';
+import {loadLegacyRouteManifest} from './route-manifest.mjs';
 import {planLegacyRedirects,renderLegacyRedirect,replaceRenderedLegacyStubs} from './legacy-redirects.mjs';
 
 const options={basePath:'/3d-academy/',canonicalPaths:['/courses/babylon/learn/','/courses/babylon/labs/transform/'],aliases:[
