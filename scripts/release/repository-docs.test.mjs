@@ -42,7 +42,7 @@ test('technical catalog contains permanent documents but not the temporary worki
  for(const url of ['docs/','docs/apps/documentation/','docs/apps/technical-documentation/','docs/examples/','docs/project/code/rules/css-and-interaction/'])assert.ok(routes.some(r=>r.url===url),url+' missing');
  assert.ok(routes.every(r=>r.source!=='project/workflow/product-finalization.md'));
  assert.doesNotMatch(read('apps/documentation/sidebars.cjs'),/product-finalization/);
- assert.match(read('apps/documentation/docusaurus.config.ts'),/exclude:\s*\[[^\]]*'project\/workflow\/product-finalization\.md'/);
+ assert.match(read('apps/documentation/docusaurus.config.ts'),/exclude:\s*\[\s*'\*\*\/AGENTS\.md'\s*\]/);
  for(const name of ['README.md','CONTRIBUTING.md','docs/project/workflow/index.md'])assert.ok(links(read(name)).every(link=>!link.includes('product-finalization.md')),name+' links to temporary work');
 });
 
@@ -50,7 +50,7 @@ test('archived plan has no live consumers in tracked text',()=>{
  assert.equal(existsSync(new URL('docs/project/workflow/product-finalization.md',root)),false,'Working plan must be archived, not tracked');
  const archive='https://github.com/djakuzi/babylon-js-ai/blob/b0bbaed79b8afd1dfb24ebbced0dbe15df835bbc/docs/project/workflow/product-finalization.md';
  assert.ok(read('docs/project/workflow/release-history.md').includes(archive),'Missing immutable archive');
- const guards=new Set(['apps/documentation/docusaurus.config.ts','apps/documentation/scripts/project-doc-routes.mjs','apps/documentation/scripts/project-doc-routes.test.mjs','scripts/release/verify-composed-public.mjs','scripts/release/verify-composed-public.test.mjs','scripts/release/repository-docs.test.mjs']);
+ const guards=new Set(['scripts/release/verify-composed-public.mjs','scripts/release/verify-composed-public.test.mjs','scripts/release/repository-docs.test.mjs']);
  const matches=execFileSync('git',['grep','-I','-l','-F','product-finalization.md','--'],{cwd:fileURLToPath(root),encoding:'utf8'}).trim().split('\n');
  for(const path of matches){
   if(guards.has(path))continue;

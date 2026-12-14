@@ -63,3 +63,13 @@ test('implemented route manifest includes scoped second-course routes without mu
   assert.ok(availableSearchIds(multi).includes('course:'+fixture.courseId+':lesson:'+id));
  }
 });
+
+test('all course routes require a canonical destination after completed migration',()=>{
+ const {manifest,registries}=load();
+ const legacy=buildRouteManifest(manifest,registries),platform=loadPlatformCatalog();
+ const {canonical,redirects}=buildLearningRouteInventory(platform,legacy);
+ assert.deepEqual(canonical.find(r=>r.id==='home'),{id:'home',url:''});
+ assert.ok(canonical.filter(r=>r.id!=='home').every(r=>r.url.startsWith('courses/babylon/')));
+ assert.equal(redirects.length,77);
+ assert.throws(()=>buildLearningRouteInventory(platform,[...legacy,{id:'unknown',url:'unknown/'}]),/Missing canonical course route: unknown/);
+});

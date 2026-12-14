@@ -346,7 +346,7 @@ test('course-owned SVG illustrations are isolated from applications and WebGL',(
 
 });
 test('retired application and root compatibility modules are absent',()=>{
- const paths=['curriculum','apps/academy/scripts/babylon-compatibility.mjs','apps/academy/src/demonstrations','apps/academy/src/runtime','apps/academy/src/components/laboratory',...['IsometricPrimitives.tsx','isometricModel.ts','OutpostPreview.tsx','WorldSpacePreview.tsx'].map(name=>'apps/academy/src/components/education/'+name)];
+ const paths=['curriculum','apps/academy/scripts/babylon-compatibility.mjs','apps/academy/scripts/route-migration.mjs','apps/academy/src/demonstrations','apps/academy/src/runtime','apps/academy/src/components/laboratory',...['IsometricPrimitives.tsx','isometricModel.ts','OutpostPreview.tsx','WorldSpacePreview.tsx'].map(name=>'apps/academy/src/components/education/'+name)];
  for(const name of paths)assert.equal(existsSync(resolve(root,name)),false,name);
 });
 test('standalone examples do not depend on documentation or each other',()=>{

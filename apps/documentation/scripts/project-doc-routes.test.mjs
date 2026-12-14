@@ -14,8 +14,7 @@ test('explicit slugs decouple document paths from public routes',t=>{
  writeFileSync(new URL('index.md',root),'---\nslug: /\n---\n# Home');
  writeFileSync(new URL('renamed/file.md',root),'---\nslug: /stable\n---\n# Doc');
  writeFileSync(new URL('AGENTS.md',root),'Private instructions');
- mkdirSync(new URL('project/workflow/',root),{recursive:true});
- writeFileSync(new URL('project/workflow/product-finalization.md',root),'---\nslug: /project/workflow/product-finalization\n---\n# Temporary plan');
+ writeFileSync(new URL('renamed/AGENTS.md',root),'Private nested instructions');
  assert.deepEqual(listProjectDocs(root).map(r=>r.url),['docs/','docs/stable/']);
  writeFileSync(new URL('renamed/duplicate.md',root),'---\nslug: /stable\n---\n# Duplicate');
  assert.throws(()=>listProjectDocs(root),/Duplicate project documentation slug/);

@@ -7,7 +7,7 @@ export function listProjectDocs(root=docsRoot){
   for(const entry of readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
    const source=prefix+entry.name;
    if(entry.isDirectory())walk(new URL(entry.name+'/',dir),source+'/');
-   else if(entry.isFile()&&entry.name.endsWith('.md')&&entry.name!=='AGENTS.md'&&source!=='project/workflow/product-finalization.md'){
+   else if(entry.isFile()&&entry.name.endsWith('.md')&&entry.name!=='AGENTS.md'){
     const text=readFileSync(new URL(entry.name,dir),'utf8');
     const frontmatter=/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text)?.[1];
     const slug=/^slug: (\/(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*)?)\s*$/m.exec(frontmatter??'')?.[1];

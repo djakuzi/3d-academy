@@ -3,7 +3,6 @@ import {assertImplementedCourseScope} from './implemented-course-scope.mjs';
 import {buildPlatformEntryPages} from './platform-entry-pages.mjs';
 import {loadPlatformCatalog,loadRegisteredCourse} from '../../../courses/load.mjs';
 import {createLegacyAliases} from '../../../courses/platform-catalog.mjs';
-import {isMigratedRoute} from './route-migration.mjs';
 import {hasPublishedLegacyRoute,selectPublishedLegacyRoutes} from './published-legacy-routes.mjs';
 
 // URLs are relative to the project base URL, not to the domain root.
@@ -31,19 +30,17 @@ export function loadLegacyRouteManifest(){
 // Keep historical Babylon IDs and aliases as a compatibility projection.
 // Every other implemented course uses the canonical scoped platform routes.
 export function buildLearningRouteInventory(platform,legacy){
- // Activate only migrations whose canonical Docusaurus page and legacy stub exist.
- const active=new Set(legacy.filter(isMigratedRoute).map(route=>route.id));
  const aliases=new Map(createLegacyAliases(platform,'babylon',legacy).map(a=>[a.from,a.to]));
- selectPublishedLegacyRoutes(legacy); // Fail closed rather than silently dropping a published URL.
+ const publishedCount=selectPublishedLegacyRoutes(legacy).length; // Never silently drop a published URL.
  const redirects=[];
  const canonical=legacy.map(route=>{
-  if(!active.has(route.id))return route;
+  if(route.id==='home'&&route.url==='')return route; // Platform home is not a course redirect.
   const target=aliases.get('/'+route.url);
-  if(!target)throw Error('Missing active route alias: '+route.id);
+  if(!target)throw Error('Missing canonical course route: '+route.id);
   if(hasPublishedLegacyRoute(route.url))redirects.push({id:'legacy:'+route.id,url:route.url,redirectTo:target.slice(1)});
   return {...route,url:target.slice(1)};
  });
- if(redirects.length!==selectPublishedLegacyRoutes(legacy).length)throw Error('Published route migration is incomplete');
+ if(redirects.length!==publishedCount)throw Error('Published legacy redirect coverage is incomplete');
  canonical.push(...platform.routes.filter(route=>route.courseId&&route.courseId!=='babylon'&&route.kind!=='course').map(route=>({
   id:route.id,url:route.path.slice(1),...(route.source?{source:route.source}:{}),
  })));
