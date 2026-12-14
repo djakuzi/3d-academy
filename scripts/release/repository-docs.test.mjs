@@ -33,8 +33,8 @@ test('CONTRIBUTING navigates to real repository files and current public routes'
   assert.ok(existsSync(file),name+' missing target: '+target);
   assert.ok(statSync(file).isFile()||statSync(file).isDirectory(),name+' invalid target: '+target);
  }
- assert.ok(targets.includes('docs/apps/documentation/sections/setup.md'),name+' missing Academy setup');
- assert.ok(targets.includes('docs/apps/technical-documentation/index.md'),name+' missing Documentation setup');
+ assert.ok(targets.includes('docs/apps/academy/sections/setup.md'),name+' missing Academy setup');
+ assert.ok(targets.includes('docs/apps/documentation/index.md'),name+' missing Documentation setup');
  assert.ok(targets.includes(new URL('docs/',base).href),name+' missing independent Documentation site');
 });
 test('technical catalog contains permanent documents but not the temporary working plan',()=>{
