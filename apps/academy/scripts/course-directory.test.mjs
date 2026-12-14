@@ -8,7 +8,7 @@ import {createCourseDirectory,courseRoute,courseLessonKey,courseLessonRoute} fro
 import {loadCourseDirectory,loadRegisteredCourse} from '../../../courses/load.mjs';
 import {createCatalog,lessonRoute} from '../../../packages/learning-core/core.mjs';
 import {loadCurriculum} from '../../../packages/learning-core/load.mjs';
-import {learningVersions} from './learning-versions.mjs';
+import {learningVersions} from './curriculum/learning-versions.mjs';
 
 test('registered Babylon course reuses original curriculum and version policy',()=>{
  const directory=loadCourseDirectory();

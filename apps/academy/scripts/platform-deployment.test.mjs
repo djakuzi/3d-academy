@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createDeployment,deployment,isWorkflowEvidence,assertPublicationTarget} from '../../../scripts/platform/deployment.mjs';
-import {learningVersions,validateLearningVersions} from './learning-versions.mjs';
+import {learningVersions,validateLearningVersions} from './curriculum/learning-versions.mjs';
 const read=path=>JSON.parse(readFileSync(new URL('../../../'+path,import.meta.url),'utf8'));
 const config=read('config/platform.json');
 test('canonical and transitional paths are derived from platform identity',()=>{

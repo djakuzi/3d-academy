@@ -7,7 +7,7 @@ import {loadRouteManifest,availableSearchIds} from '../../apps/academy/scripts/r
 import {listProjectDocs} from '../../apps/documentation/scripts/project-doc-routes.mjs';
 
 import {deployment} from '../platform/deployment.mjs';
-import {renderLegacyRedirect} from '../../apps/academy/scripts/legacy-redirects.mjs';
+import {renderLegacyRedirect} from '../../apps/academy/scripts/routes/legacy-redirects.mjs';
 
 const canonical=deployment.publicUrl;
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
