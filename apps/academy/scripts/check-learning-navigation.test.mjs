@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createCatalog } from '../../../packages/learning-core/core.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import { verifyLearningPage } from './check-learning-navigation.mjs';
-import { learningVersions } from './learning-versions.mjs';
+import { learningVersions } from './curriculum/learning-versions.mjs';
 import { deployment } from '../../../scripts/platform/deployment.mjs';
 
 const {manifest,registries} = loadRegisteredCourse('babylon').curriculum;

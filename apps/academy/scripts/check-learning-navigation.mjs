@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
 import { createCatalog } from '../../../packages/learning-core/core.mjs';
 import { loadRegisteredCourse } from '../../../courses/load.mjs';
-import { learningVersions } from './learning-versions.mjs';
+import { learningVersions } from './curriculum/learning-versions.mjs';
 
 import { courseLessonRoute } from '../../../courses/course-core.mjs';
 import { deployment } from '../../../scripts/platform/deployment.mjs';
