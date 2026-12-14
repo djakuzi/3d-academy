@@ -48,7 +48,7 @@ Lunar Outpost не моделирует физику, текстуры, тени
 
 Штатный генератор apps/academy/scripts/generate-references.mjs копирует world.ts, outpostModel.ts и outpostWorld.ts в src/generated/reference. Направление данных одностороннее: courses/babylon/examples → generated Academy. Примеры не импортируют приложение и не используют его generated-файлы. Изменять канонические исходники в courses/babylon/examples, а не их копии.
 
-Правила генерации описаны в [генерируемых исходниках](../apps/documentation/rules/generated-sources.md). Изменение канонической сцены требует согласованной проверки учебной лаборатории и самостоятельной сборки.
+Правила генерации описаны в [генерируемых исходниках](../apps/academy/rules/generated-sources.md). Изменение канонической сцены требует согласованной проверки учебной лаборатории и самостоятельной сборки.
 
 ## Проверки и добавление примера
 

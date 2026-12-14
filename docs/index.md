@@ -24,8 +24,8 @@ sidebar_position: 1
 
 | Раздел | Содержание |
 | --- | --- |
-| [Образовательная платформа Academy](apps/documentation/index.md) | Слои приложения, сборка, навигация, поиск и прогресс |
-| [Техническое приложение Documentation](apps/technical-documentation/index.md) | Конфигурация, маршруты, технический поиск и сборка |
+| [Образовательная платформа Academy](apps/academy/index.md) | Слои приложения, сборка, навигация, поиск и прогресс |
+| [Техническое приложение Documentation](apps/documentation/index.md) | Конфигурация, маршруты, технический поиск и сборка |
 
 ## Общие пакеты
 
@@ -43,8 +43,8 @@ sidebar_position: 1
 | Раздел | Содержание |
 | --- | --- |
 | [Дорожная карта Babylon.js](project/curriculum/advanced-roadmap.md) | План Junior–Boss, не готовые уроки |
-| [Runtime лабораторий](apps/documentation/sections/runtime.md) | Babylon Engine, SceneCanvas, кадры и освобождение ресурсов |
-| [Лаборатории Beginner](apps/documentation/sections/laboratories.md) | Реализованные демонстрации |
+| [Runtime лабораторий](courses/babylon/sections/runtime.md) | Babylon Engine, SceneCanvas, кадры и освобождение ресурсов |
+| [Лаборатории Beginner](courses/babylon/sections/laboratories.md) | Реализованные демонстрации |
 | [Самостоятельные примеры](examples/index.md) | First Scene и Lunar Outpost |
 
 ## Исходники

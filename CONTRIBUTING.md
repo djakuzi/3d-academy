@@ -11,8 +11,8 @@ README предназначен для учащихся: краткое опис
 | Задача | Документ |
 | --- | --- |
 | Устройство репозитория и границы приложений | [Архитектура](docs/project/architecture/index.md) |
-| Установка, локальная разработка и сборка Academy | [Запуск Academy](docs/apps/documentation/sections/setup.md) |
-| Технический сайт, его конфигурация и поиск | [Documentation](docs/apps/technical-documentation/index.md) |
+| Установка, локальная разработка и сборка Academy | [Запуск Academy](docs/apps/academy/sections/setup.md) |
+| Технический сайт, его конфигурация и поиск | [Documentation](docs/apps/documentation/index.md) |
 | TypeScript, React, зависимости и проверки | [Правила кода](docs/project/code/index.md) |
 | CSS, темы, доступность и интерактивные состояния | [CSS и интерактивность](docs/project/code/rules/css-and-interaction.md) |
 | Git, CI, release gate и Pages | [Git и публикация](docs/project/workflow/rules/git-and-release.md) |
@@ -24,10 +24,10 @@ README предназначен для учащихся: краткое опис
 | --- | --- |
 | Новая тема, уровень или prerequisite | [Учебная архитектура](docs/project/curriculum/index.md) |
 | Написание и независимая оценка урока | [Стандарт урока](docs/project/content/lesson-standard.md) |
-| Модель, сцена и жизненный цикл лаборатории | [Runtime](docs/apps/documentation/sections/runtime.md), [лаборатории](docs/apps/documentation/sections/laboratories.md) |
+| Модель, сцена и жизненный цикл лаборатории | [Runtime](docs/courses/babylon/sections/runtime.md), [лаборатории](docs/courses/babylon/sections/laboratories.md) |
 | Самостоятельные примеры | [Устройство и проверка примеров](docs/examples/index.md), [First Scene](courses/babylon/examples/first-scene/README.md), [Lunar Outpost](courses/babylon/examples/lunar-outpost/README.md) |
-| Генерация данных и канонические источники | [Правила генерации](docs/apps/documentation/rules/generated-sources.md) |
-| Поиск, навигация и прогресс | [Навигация](docs/apps/documentation/sections/navigation.md), [поиск и прогресс](docs/apps/documentation/sections/progress.md) |
+| Генерация данных и канонические источники | [Правила генерации](docs/apps/academy/rules/generated-sources.md) |
+| Поиск, навигация и прогресс | [Навигация](docs/apps/academy/sections/navigation.md), [поиск и прогресс](docs/apps/academy/sections/progress.md) |
 | AI-агенты и подключение Skills | [AI-инструменты](docs/project/agents/index.md), [настройка](docs/project/agents/setup.md) |
 
 ## Порядок изменения

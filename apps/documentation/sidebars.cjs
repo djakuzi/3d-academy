@@ -1,5 +1,5 @@
-// Ownership, not physical file paths, determines the technical navigation.
-// Existing doc IDs and public slugs remain unchanged during architecture evolution.
+// Sidebar document IDs follow source ownership and physical paths.
+// Explicit public slugs remain stable when document IDs change.
 const category=(label,items)=>({type:'category',label,items});
 module.exports={
  project:[
@@ -12,19 +12,19 @@ module.exports={
   ]),
   category('Приложения',[
    category('Образовательная платформа Academy',[
-    'apps/documentation/index',
-    'apps/documentation/sections/setup',
-    'apps/documentation/sections/navigation',
-    'apps/documentation/rules/generated-sources',
-    'apps/documentation/sections/progress',
-    'apps/documentation/sections/verification',
+    'apps/academy/index',
+    'apps/academy/sections/setup',
+    'apps/academy/sections/navigation',
+    'apps/academy/rules/generated-sources',
+    'apps/academy/sections/progress',
+    'apps/academy/sections/verification',
    ]),
-   {type:'doc',id:'apps/technical-documentation/index',label:'Техническое приложение Documentation'},
+   {type:'doc',id:'apps/documentation/index',label:'Техническое приложение Documentation'},
   ]),
   category('Курс Babylon.js',[
    'project/curriculum/advanced-roadmap',
-   'apps/documentation/sections/runtime',
-   'apps/documentation/sections/laboratories',
+   'courses/babylon/sections/runtime',
+   'courses/babylon/sections/laboratories',
    {type:'doc',id:'examples/index',label:'Самостоятельные примеры'},
   ]),
   category('Правила кода',[

@@ -39,4 +39,4 @@ Standalone Academy: postbuild и браузерные проверки треб�
 
 В объединённом Pages preview техническая документация доступна под docs/, но не становится частью Academy. Отдельная проверка composed-browser проверяет оба контекста и технические поисковые якоря. Public-check использует отдельный combined contract: оба SHA, точные HTML и индексы, публичные маршруты и интерактивные сценарии. Прежние проверки 404 для /docs/ остаются только в standalone Academy. Фактическая публичная проверка обязательна после авторизованного выпуска.
 
-Общие критерии доказательств — [проверки кода](../../../project/code/rules/verification.md), технический build — [Documentation](../../technical-documentation/index.md).
+Общие критерии доказательств — [проверки кода](../../../project/code/rules/verification.md), технический build — [Documentation](../../documentation/index.md).
