@@ -41,7 +41,7 @@ test('technical sidebar covers every permanent document exactly once and separat
  const course=sidebars.project.find(item=>item.label==='Курс Babylon.js');
  assert.ok(course);
  assert.deepEqual(course.items.map(item=>typeof item==='string'?item:item.id),[
-  'courses/babylon/index','courses/babylon/sections/advanced-roadmap','courses/babylon/levels/beginner','courses/babylon/levels/junior','courses/babylon/levels/middle','courses/babylon/levels/senior','courses/babylon/levels/expert','courses/babylon/levels/boss','courses/babylon/sections/runtime','courses/babylon/sections/laboratories','courses/babylon/sections/examples',
+  'courses/babylon/index','courses/babylon/sections/advanced-roadmap','courses/babylon/sections/version-monitor','courses/babylon/levels/beginner','courses/babylon/levels/junior','courses/babylon/levels/middle','courses/babylon/levels/senior','courses/babylon/levels/expert','courses/babylon/levels/boss','courses/babylon/sections/runtime','courses/babylon/sections/laboratories','courses/babylon/sections/examples',
  ]);
 });
 

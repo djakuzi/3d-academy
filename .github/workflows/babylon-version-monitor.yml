@@ -1,0 +1,41 @@
+name: Course / Babylon version monitor
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/babylon-version-monitor.yml'
+      - 'scripts/platform/babylon-version-monitor.mjs'
+      - 'apps/academy/scripts/babylon-version-monitor.test.mjs'
+permissions:
+  contents: read
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test monitor without network
+        run: node --test apps/academy/scripts/babylon-version-monitor.test.mjs
+      - name: Check upstream and save candidate report
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/babylon-version-monitor"
+          node scripts/platform/babylon-version-monitor.mjs > "$RUNNER_TEMP/babylon-version-monitor/report.json"
+      - name: Save diagnostic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: babylon-version-monitor
+          path: ${{ runner.temp }}/babylon-version-monitor/report.json
+          if-no-files-found: warn
+      - name: Confirm checkout is untouched
+        if: always()
+        run: test -z "$(git status --porcelain --untracked-files=all)"

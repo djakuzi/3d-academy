@@ -33,6 +33,7 @@ module.exports={
   category('Курс Babylon.js',[
    'courses/babylon/index',
    'courses/babylon/sections/advanced-roadmap',
+   'courses/babylon/sections/version-monitor',
    'courses/babylon/levels/beginner',
    'courses/babylon/levels/junior',
    'courses/babylon/levels/middle',

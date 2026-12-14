@@ -97,6 +97,7 @@
       "id": "tooling",
       "files": [
         "academy-cli.test.mjs",
+        "babylon-version-monitor.test.mjs",
         "generate-babylon-runtime.test.mjs",
         "generate-curriculum.test.mjs",
         "generate-lab-models.test.mjs",
