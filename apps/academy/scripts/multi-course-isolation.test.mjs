@@ -95,7 +95,6 @@ test('PF14: isolated registered second course flows through shared data, routes,
  writeCourseSnapshots(courses,generated);
  const projections=generatePlatformCatalog({output:generated,platform,legacyRoutes:buildRouteManifest(a.curriculum.manifest,a.curriculum.registries)});
  assert.equal(projections.aliases.length,77);
- assert.deepEqual(projections.unresolvedLegacy,[]);
  assert.ok(projections.aliases.every(alias=>alias.to.startsWith('/courses/babylon/')));
  const cards=readJson(new URL('course-directory.json',generated)).courses;
  const nav=readJson(new URL('course-navigation.json',generated)).courses;

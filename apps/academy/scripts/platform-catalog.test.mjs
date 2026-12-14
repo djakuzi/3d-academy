@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync,existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -8,14 +8,23 @@ import {loadCourseDirectory,loadRegisteredCourse,loadPlatformCatalog} from '../.
 import {createPlatformCatalog,createLegacyAliases,courseLevelRoute,courseSectionRoute,courseLabRoute,courseNavigationEntries} from '../../../courses/platform-catalog.mjs';
 import {loadLegacyRouteManifest} from './route-manifest.mjs';
 import {generateCurriculum} from './generate-curriculum.mjs';
+import {generatePlatformCatalog} from './generate-platform-catalog.mjs';
 
 test('target catalog preserves all 72 Babylon lessons and maps all non-root legacy routes',t=>{
  const dir=mkdtempSync(join(tmpdir(),'platform-catalog-'));
  t.after(()=>rmSync(dir,{recursive:true,force:true}));
  const output=pathToFileURL(dir+sep);
+ writeFileSync(new URL('platform-catalog.json',output),'obsolete');
  generateCurriculum({output});
- const result=JSON.parse(readFileSync(new URL('platform-catalog.json',output),'utf8'));
- assert.equal(result.schemaVersion,1);
+ assert.equal(existsSync(new URL('platform-catalog.json',output)),false);
+ const platform=loadPlatformCatalog();
+ const result={...platform,aliases:createLegacyAliases(platform,'babylon',loadLegacyRouteManifest())};
+ const directory=JSON.parse(readFileSync(new URL('course-directory.json',output),'utf8'));
+ const navigation=JSON.parse(readFileSync(new URL('course-navigation.json',output),'utf8'));
+ assert.equal(directory.schemaVersion,1);
+ assert.equal(navigation.schemaVersion,1);
+ assert.deepEqual(directory.courses.map(course=>course.id),['babylon']);
+ assert.deepEqual(navigation.courses.map(course=>course.id),['babylon']);
  assert.equal(result.courses.length,1);
  const course=result.courses[0];
  assert.equal(course.id,'babylon');assert.equal(course.levels.length,6);
@@ -24,7 +33,6 @@ test('target catalog preserves all 72 Babylon lessons and maps all non-root lega
  assert.equal(result.routes.filter(r=>r.kind==='level').length,1);
  assert.equal(new Set(result.routes.map(r=>r.path)).size,result.routes.length);
  assert.equal(result.aliases.length,77);
- assert.deepEqual(result.unresolvedLegacy,[]);
  assert.deepEqual(result.aliases.find(r=>r.from==='/labs/transform/'),{from:'/labs/transform/',to:'/courses/babylon/labs/transform/'});
  assert.equal(result.routes.find(r=>r.kind==='lab').path,courseLabRoute('babylon','transform'));
  assert.throws(()=>courseLabRoute('babylon','../transform'));
@@ -64,4 +72,16 @@ test('route contract rejects reserved levels and invalid aliases',()=>{
  const platform=loadPlatformCatalog();
  assert.throws(()=>createLegacyAliases(platform,'babylon',[{id:'learning',url:'../learn/'}]),/Invalid legacy route/);
  assert.throws(()=>createLegacyAliases(platform,'babylon',[{id:'roadmap',url:'roadmap/'},{id:'roadmap',url:'roadmap/'}]),/Invalid legacy alias/);
+});
+
+test('compact catalog generation validates all published aliases before writing',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'platform-projection-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const output=pathToFileURL(dir+sep),platform=loadPlatformCatalog();
+ const initial=generatePlatformCatalog({output,platform});
+ const legacy=loadLegacyRouteManifest().map(route=>route.id==='roadmap'?{...route,id:'unmapped-roadmap'}:route);
+ assert.throws(()=>generatePlatformCatalog({output,platform,legacyRoutes:legacy}),/Missing published legacy destination/);
+ assert.deepEqual(JSON.parse(readFileSync(new URL('course-directory.json',output),'utf8')),initial.directory);
+ assert.deepEqual(JSON.parse(readFileSync(new URL('course-navigation.json',output),'utf8')),initial.navigation);
+ assert.equal(existsSync(new URL('platform-catalog.json',output)),false);
 });

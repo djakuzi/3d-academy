@@ -8,7 +8,7 @@ sidebar_position: 1
 | Производный файл или каталог | Канонический источник | Команда |
 | --- | --- | --- |
 | src/curriculum/generated/courses/&lt;courseId&gt;.json | зарегистрированный curriculum соответствующего курса | npm run generate:curriculum |
-| src/curriculum/generated/platform-catalog.json, course-directory.json, course-navigation.json | registry, descriptors, curriculum и проверенные course routes; отдельные сводки без runtime реализации | npm run generate:curriculum |
+| src/curriculum/generated/course-directory.json, course-navigation.json | registry, descriptors, curriculum и проверенные course routes; компактные сводки каталога и навигации без полного snapshot маршрутов | npm run generate:curriculum |
 | src/generated/reference/ | три исходника сцен и модели в courses/babylon/examples | npm run generate:references |
 | src/generated/labs/ | чистые модели courses/babylon/laboratories | npm run generate:labs |
 | src/generated/babylon-runtime/ | courses/babylon/runtime + courses/babylon/learning-versions.json + packages/laboratory-core; viewport, contract, lifecycle helpers, 12 scene factories, 24 demonstration components, LabIdentity и 4 исходника courses/babylon/assets/illustrations (byte-for-byte); только локальные пути импортов проецируются к generated shared/labs/reference | npm run generate:babylon-runtime |
