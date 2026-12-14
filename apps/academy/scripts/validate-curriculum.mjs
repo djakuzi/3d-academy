@@ -4,7 +4,7 @@ import { validateAcademy, lessonSlug, lessonSource } from '../../../packages/lea
 import { loadRegisteredCourse } from '../../../courses/load.mjs';
 import { assertImplementedCourseScope } from './implemented-course-scope.mjs';
 import { checkLearningVersions } from './learning-versions.mjs';
-import { demonstrationFiles, illustrationFiles } from './generate-babylon-runtime.mjs';
+import { demonstrationFiles, illustrationFiles } from './generators/generate-babylon-runtime.mjs';
 
 // Single-registry compatibility helper for existing unit tests.
 export function validateCurriculum(registry) {
