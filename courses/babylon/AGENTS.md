@@ -8,4 +8,6 @@
 
 Границы и план уровней: `docs/education/curriculum/index.md`, `docs/courses/babylon/sections/advanced-roadmap.md`. Доступность уровней определяет curriculum/levels.json; Beginner доступен, Junior–Boss planned. Соблюдать текущий scope из корневого AGENTS.md. Сохранять локальные lesson IDs, course-scoped маршруты, прогресс и независимость примеров. Проверки — по `docs/project/code/rules/verification.md`; evidence — точный SHA, фактические тесты и ограничения.
 
-При задаче конкретного уровня прочитать `docs/courses/babylon/levels/<levelId>.md` и соответствующий `.ai-core/courses/babylon/skills/babylon-<levelId>/SKILL.md`. Уровень определяется каноническим levels.json, а не названием запроса. Для API дополнительно применять babylonjs-development; для действия — общий skill. Профиль и skill не дают разрешения реализовать planned.
+При задаче конкретного уровня прочитать `docs/courses/babylon/levels/<levelId>.md` и соответствующий `.ai-core/courses/babylon/skills/babylon-<levelId>/SKILL.md`. Целевой уровень определяется содержанием задачи и сверяется с каноническим levels.json; не выбирать Beginner по умолчанию. Для API дополнительно применять babylonjs-development; для действия — общий skill. Профиль и skill не дают разрешения реализовать planned.
+
+Перед исполнением skill определить режим по [правилам работы агента](../../docs/project/agents/index.md#режим-и-границы-работы). В Academy Evolution разрешены профили и стандарты, но не реализация уровней, учебные изменения или регистрация Engine. Проверку выполнять без изменения защищённых источников.

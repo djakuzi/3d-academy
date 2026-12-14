@@ -67,7 +67,7 @@ test('all canonical skills have unique matching names and existing documentation
   const source=readFileSync(skillPath(name),'utf8');
   assert.match(source,new RegExp('^---\\r?\\nname: '+name+'\\r?\\ndescription: [^\\r\\n]+\\r?\\n---'));
   assert.ok(source.includes('AGENTS.md'));
-  if(ownership.skills[name].scope==='platform'||levelSkills.includes(name)){
+  if(ownership.skills[name].scope==='platform'||ownership.skills[name].courseId==='babylon'){
    for(const heading of ['Когда применять','Входы','Порядок','Результат и проверка']){
     const section=source.split('## '+heading+'\n')[1]?.split('\n## ')[0];
     assert.ok(section?.trim(),name+' missing actionable section: '+heading);
@@ -95,6 +95,20 @@ test('each canonical Babylon level has exactly one scoped skill and competency p
   assert.ok(doc.includes('**'+profile[level.id].project+'**'));
   for(const heading of ['Вход','Результаты обучения','Тематические области','Границы глубины','Лаборатории','Самостоятельная практика','Итоговый проект','Критерии перехода'])assert.ok(doc.includes('## '+heading+'\n'),level.id+' missing '+heading);
  }
+});
+test('agent instructions distinguish planning, review and authorized implementation',()=>{
+ const rootInstructions=readFileSync(resolve(root,'AGENTS.md'),'utf8');
+ const routing=readFileSync(resolve(root,'docs/project/agents/index.md'),'utf8');
+ assert.match(rootInstructions,/Не изменять учебное содержание/);
+ assert.match(routing,/проектирование, проверка или реализация/);
+ assert.match(routing,/без регистрации и без чужих course skills/);
+ assert.match(routing,/наличие подключённой команды не даёт разрешения/);
+ const api=readFileSync(skillPath('babylonjs-development'),'utf8');
+ assert.match(api,/Реализуй TS-сцену только при разрешённом scope/);
+ assert.match(api,/не меняй учебные источники ради проверки/);
+ const architect=readFileSync(skillPath('curriculum-architect'),'utf8');
+ assert.match(architect,/незарегистрированного курса разрешено только согласованное проектирование без регистрации/);
+ for(const name of levelSkills)assert.match(readFileSync(skillPath(name),'utf8'),/не разрешает реализацию вне текущего scope/);
 });
 test('Codex marketplace lists exactly the two independently scoped canonical plugins',()=>{
  const market=json('.agents/plugins/marketplace.json');

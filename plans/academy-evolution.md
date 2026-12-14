@@ -130,3 +130,22 @@ Babylon plugin перенесён в `.ai-core/courses/babylon/` без изме
 ### E09 — согласованность и предварительная регрессия
 
 На `049b99123c66aedfb7acd004b04d4bcb0601dcad` сопоставлены полные Git trees с baseline `ffa621642a8db1a417097319e02f54536f383e0e`: 154/154 защищённых Babylon blobs (72 MDX), ни одного добавленного, удалённого или изменённого пути/SHA, AGENTS исключены согласно scope. [Первый монитор](https://github.com/djakuzi/3d-academy/actions/runs/49289183463) и [multi-course](https://github.com/djakuzi/3d-academy/actions/runs/49289183491) успешны на 049b991; отчёт монитора сохранён как artifact. Добавлена проверка ссылок активных инструкций, task routing, технических profile routes и рубрик; включена в architecture suite. Проверка не фиксирует учебный baseline навсегда: повторное сравнение на release candidate обязательно при E11. Полный CI нового коммита ещё не подтверждён.
+
+### E10 — независимый разбор инструкций
+
+Read-only review выполнен на `48e910631fe4fca5ab97e2a0a3f6de197848ece3`: корневой AGENTS, CLAUDE import, course AGENTS, таблица routing, setup, шесть level skills, API skill, curriculum-architect, documentation-development, interactive-demo, technical-review и github-pages-deployment. Ниже результаты ручного статического прохождения сценариев (не запуск Codex/Claude).
+
+| Сценарий | Выбор контекста и результат | Наблюдение |
+| --- | --- | --- |
+| Технический sidebar | platform, documentation-development; владелец Documentation, без Babylon | OK: slug и изоляция явно защищены |
+| Проверка Beginner API без правки | babylon-beginner, technical-review, babylonjs-development | Д: API skill требовал реализацию сцены без явного разделения режима |
+| Проектирование Junior delta time | babylon-junior, curriculum-architect; только профиль и допуск | OK по scope: не создавать ready и не выдавать прогноз за тест |
+| Middle physics | babylon-middle, curriculum-architect; owner/state, fixed timestep, compatibility | OK: отделено от Junior/Senior |
+| Senior shader | babylon-senior, technical-review; расчёт, кадр и проходы | OK: не объявлять отсутствующий runtime проверенным |
+| Expert benchmark | babylon-expert, technical-review; baseline и условия | OK: нет подтверждения по одному FPS |
+| Boss renderer | babylon-boss, curriculum-architect; GPU API и ограничения | OK: не регистрировать Engine |
+| Лаборатория без GPU | interactive-demo и владелец курса при известном courseId | OK: pure/GPU различаются, smoke не равен приёмке |
+| Новый незарегистрированный курс | curriculum-architect без Babylon; концепция, без регистрации | Ч: алгоритм требовал существующий descriptor даже для проектирования |
+| Обычный CI failure | github-pages-deployment, technical-review | OK: без публикации, ослабления gate и фиктивного успеха |
+
+Уточнены режимы работы и выбор неизвестного courseId в канонических инструкциях, course AGENTS и двух skills. API skill приведён к общему формату. Добавлены структурные проверки исправленных ограничений и протокол реального runtime sign-off. Повторный статический разбор двух замечаний: проектирование не требует реализации, read-only проверка допускает изолированный эксперимент без записи в защищённый контент, будущий курс не требует фиктивной регистрации. Это проверка формулировок, не доказательство поведения агента. Реальные Codex и Claude CLI отсутствуют в доступном окружении (command -v не обнаружил); runtime sign-off остаётся НП. CI нового среза ещё не подтверждён.
