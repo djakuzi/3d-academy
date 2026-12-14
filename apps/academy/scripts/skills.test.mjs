@@ -65,6 +65,13 @@ test('all canonical skills have unique matching names and existing documentation
   const source=readFileSync(skillPath(name),'utf8');
   assert.match(source,new RegExp('^---\\r?\\nname: '+name+'\\r?\\ndescription: [^\\r\\n]+\\r?\\n---'));
   assert.ok(source.includes('AGENTS.md'));
+  if(ownership.skills[name].scope==='platform'){
+   for(const heading of ['Когда применять','Входы','Порядок','Результат и проверка']){
+    const section=source.split('## '+heading+'\n')[1]?.split('\n## ')[0];
+    assert.ok(section?.trim(),name+' missing actionable section: '+heading);
+   }
+   assert.doesNotMatch(source,/Применяй при задаче, соответствующей description|актуальный scope бери из Foundation plan/);
+  }
   const refs=[...source.matchAll(/\x60(docs\/[^\x60]+\.md)\x60/g)].map(m=>m[1]);
   assert.ok(refs.length>0,name+' has no canonical references');
   for(const p of refs)assert.ok(existsSync(resolve(root,p)),name+' missing '+p);

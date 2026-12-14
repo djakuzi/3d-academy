@@ -106,3 +106,7 @@ Security contract, регистрация npm-проектов и идентич
 ### E05 — перенос course plugin
 
 Babylon plugin перенесён в `.ai-core/courses/babylon/` без изменения содержимого трёх файлов и идентификаторов plugin/skill. Обновлены Codex и Claude marketplaces, инструкции курса и документы подключения. Владение по courseId сохраняется; schemaVersion 1 и `.claude/settings.json` не меняются. Тесты выводят корни course plugins из владельцев skills и запрещают лишние каталоги в `.ai-core` и `.ai-core/courses`. Общий plugin остаётся в `.ai-core/academy` до отдельного решения по разделению образовательных skills. Повторный CI и активация в реальных клиентах не подтверждены.
+
+### E05 — специализация общих skills
+
+Переработаны 11 общих skills: конкретный trigger, входы, алгоритм, результат и проверка вместо общего шаблона. Разведены curriculum architecture/review/author/assessment, graphics/model/visualization/experiment и platform/delivery/quality. Удалена устаревшая ссылка curriculum-architect на Foundation plan; scope берётся из корневых инструкций. Группы логические: физический plugin academy и namespace babylon-academy сохранены, поскольку реальная миграция клиентов не подтверждена. Тест проверяет обязательные секции общих skills. E07 добавит шесть профилей и level skills; учебное содержание не менялось. Полный CI и runtime активация остаются открытыми.
