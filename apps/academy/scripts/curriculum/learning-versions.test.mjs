@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {checkLearningVersions,learningVersions,validateLearningVersions} from './learning-versions.mjs';
-const read=path=>JSON.parse(readFileSync(new URL('../../../'+path,import.meta.url),'utf8'));
+const read=path=>JSON.parse(readFileSync(new URL('../../../../'+path,import.meta.url),'utf8'));
 test('all learning projects match explicit exact target and locks',()=>{
  assert.equal(checkLearningVersions().babylon,learningVersions.babylon);
 });
@@ -29,8 +29,8 @@ test('version history cannot silently claim a duplicate release or nonexact targ
 test('browser verification reads the course-owned learning version policy',async()=>{
  const {readFileSync,readdirSync}=await import('node:fs');
  const {createRequire}=await import('node:module');
- const dir=new URL('../tests/',import.meta.url);
- const policy=new URL('../../../courses/babylon/learning-versions.json',import.meta.url);
+ const dir=new URL('../../tests/',import.meta.url);
+ const policy=new URL('../../../../courses/babylon/learning-versions.json',import.meta.url);
  const expected=JSON.parse(readFileSync(policy,'utf8'));
  let consumers=0;
  for(const name of readdirSync(dir).filter(name=>name.endsWith('.cjs'))){

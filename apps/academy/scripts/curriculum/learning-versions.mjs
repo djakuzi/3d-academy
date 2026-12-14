@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-import {isWorkflowEvidence} from '../../../scripts/platform/deployment.mjs';
+import {isWorkflowEvidence} from '../../../../scripts/platform/deployment.mjs';
 
-const root = new URL('../../../', import.meta.url);
+const root = new URL('../../../../', import.meta.url);
 const read = (path, base=root) => JSON.parse(readFileSync(new URL(path,base),'utf8'));
 export const learningVersions = read('courses/babylon/learning-versions.json');
 const exact = /^\d+\.\d+\.\d+$/;

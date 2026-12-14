@@ -3,8 +3,8 @@ import {pathToFileURL} from 'node:url';
 import {validateAcademy} from '../../../packages/learning-core/core.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import {assertImplementedCourseScope} from './implemented-course-scope.mjs';
-import {checkLearningVersions} from './learning-versions.mjs';
-import {verifyCourseVersions} from './course-version-registry.mjs';
+import {checkLearningVersions} from './curriculum/learning-versions.mjs';
+import {verifyCourseVersions} from './curriculum/course-version-registry.mjs';
 
 export const releasePolicy=JSON.parse(readFileSync(new URL('../release/manifest.json',import.meta.url),'utf8'));
 const slug=value=>typeof value==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)&&!/[\r\n]/.test(value);

@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {checkLearningVersions,projectPaths} from '../../apps/academy/scripts/learning-versions.mjs';
+import {checkLearningVersions,projectPaths} from '../../apps/academy/scripts/curriculum/learning-versions.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 export const sources=Object.freeze({

@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { validateAcademy, lessonSlug, lessonSource } from '../../../../packages/learning-core/core.mjs';
 import { loadRegisteredCourse } from '../../../../courses/load.mjs';
 import { assertImplementedCourseScope } from '../implemented-course-scope.mjs';
-import { checkLearningVersions } from '../learning-versions.mjs';
+import { checkLearningVersions } from './learning-versions.mjs';
 import { demonstrationFiles, illustrationFiles } from '../generators/generate-babylon-runtime.mjs';
 
 // Single-registry compatibility helper for existing unit tests.
