@@ -76,3 +76,7 @@ Academy использует --academy-focus-width, --academy-focus-color, --aca
 ## Устанавливаемая Academy
 
 PWA относится только к Academy. Контракты установки, offline и обновления — в [PWA и офлайн-режим](../../../apps/academy/sections/pwa.md).
+
+## Каскад Academy
+
+`src/styles/custom.css` — единственная точка входа глобального каскада; явный порядок импортов является контрактом. `tokens.css` владеет шрифтом, семантическими токенами и темами; `laboratory.css` и `platform.css` сохраняют исходный порядок. Отдельные глобальные блоки sidebar, catalog, lesson, home, roadmap, interactions принадлежат соответствующим сценариям. `learning-visuals.css` — общий контракт иллюстраций, легенд и интерактивных учебных визуализаций, используемых в MDX и компонентах курсов. PWA и локальная геометрия перенесённых компонентов принадлежат соседним CSS Modules. `learning-base.css` и `responsive.css` сохраняют общие и framework-зависимые правила; при дальнейшей декомпозиции учитывать specificity и порядок каскада, не менять их вслепую. Локальные новые стили — CSS Modules. Не дублировать font-face и общие токены; проверять desktop/mobile × light/dark, focus, touch, reduced motion и forced colors.

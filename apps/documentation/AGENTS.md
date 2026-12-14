@@ -1,3 +1,8 @@
-# Техническая документация
+# AGENTS — Техническое приложение Documentation
 
-Самостоятельное приложение Docusaurus. Канонический контент — ../../docs/. Не импортировать Academy, Babylon runtime, учебные модели или компоненты. Не копировать канонические Markdown в Git. npm ci и npm run verify выполняются в apps/documentation. Базовый путь определяется config/platform.json и scripts/platform/deployment.cjs; текущий preview /3d-academy/docs/. Сохранять explicit slug и единственное членство каждого постоянного документа в sidebars.cjs. Общие и course-specific знания разделять по владельцу, не менять URL ради структуры. Проектный поиск индексирует только docs. Публичная композиция с Academy выполняется отдельной процедурой релиза. Babylon.js удалён из manifest и npm-generated lock после успешной изолированной проверки; не добавлять учебный runtime. ESLint, Prettier и typescript-eslint удалены из прямых devDependencies после успешной изолированной npm-проверки. Сохранять собственные TypeScript, unit, build и search checks; новые инструменты добавлять только с реальным потребителем.
+Самостоятельное приложение Docusaurus. Прочитать [корневые инструкции](../../AGENTS.md), [обзор Documentation](../../docs/apps/documentation/index.md) и [правила документации](../../docs/project/workflow/rules/documentation.md).
+
+- Канонический контент — ../../docs/. Не копировать Markdown и не импортировать Academy, Babylon runtime, учебные модели или компоненты.
+- Сохранять явные slug, корректные относительные ссылки и единственное членство каждого постоянного документа в sidebars.cjs. Поиск индексирует только docs. Разделять знания по владельцам, а не по историческому URL.
+- Deployment определяется config/platform.json и scripts/platform/deployment.cjs. Публичная композиция с Academy — только release tooling.
+- Выполнять npm ci и npm run verify в apps/documentation. Сохранять собственные TypeScript, unit, build и search checks. Не возвращать Babylon.js, ESLint, Prettier или typescript-eslint без реального потребителя и проверки границ.
