@@ -5,7 +5,7 @@ description: Создаёт управляемые образовательны�
 
 # interactive-demo
 
-Применяй при задаче, соответствующей description. Перед работой прочитай AGENTS.md и канонический документ `docs/project/content/lesson-standard.md` от корня репозитория.
+Применяй при задаче, соответствующей description. Перед работой прочитай AGENTS.md и канонический документ `docs/education/lessons/rules/lesson-standard.md` от корня репозитория.
 
 ## Порядок
 Определи эксперимент и наблюдаемую связь; реализуй параметры, reset и синхронный код; проверь клавиатуру, fallback, lifecycle и ресурсы.

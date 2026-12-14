@@ -5,7 +5,7 @@ description: Пишет и перерабатывает технические �
 
 # lesson-author
 
-Применяй при задаче, соответствующей description. Перед работой прочитай AGENTS.md и канонический документ `docs/project/content/lesson-standard.md` от корня репозитория.
+Применяй при задаче, соответствующей description. Перед работой прочитай AGENTS.md и канонический документ `docs/education/lessons/rules/lesson-standard.md` от корня репозитория.
 
 ## Порядок
 Проверь тему и её prerequisites; изложи mental model и механизм; подготовь пример, ошибки, самостоятельное задание и источники; пройди Definition of Done.

@@ -5,7 +5,7 @@ description: Проектирует учебные темы, границы ур
 
 # curriculum-architect
 
-Применяй при задаче, соответствующей description. Перед работой прочитай AGENTS.md и канонический документ `docs/project/curriculum/index.md` от корня репозитория.
+Применяй при задаче, соответствующей description. Перед работой прочитай AGENTS.md и канонический документ `docs/education/curriculum/index.md` от корня репозитория.
 
 ## Порядок
 Разреши courseId по courses/registry.json и course.json; проверь его curriculumRoot, реестр и prerequisite. Выдели уникальную компетенцию, зафиксируй границы и порядок; проверь отсутствующие и циклические зависимости. Не выбирать Babylon по умолчанию для нового курса.

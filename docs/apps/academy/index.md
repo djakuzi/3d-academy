@@ -15,7 +15,7 @@ Docusaurus — приложение представления учебных м
 | [Поиск и прогресс](sections/progress.md) | Индекс, локальное состояние и рубрика |
 | [Проверки сайта](sections/verification.md) | Сборка, browser, routes и laboratories |
 
-Курс Babylon.js имеет отдельные технические описания: [runtime](../../courses/babylon/sections/runtime.md), [лаборатории Beginner](../../courses/babylon/sections/laboratories.md), [самостоятельные примеры](../../examples/index.md). Эти реализации не являются универсальными контрактами платформы.
+Курс Babylon.js имеет отдельные технические описания: [runtime](../../courses/babylon/sections/runtime.md), [лаборатории Beginner](../../courses/babylon/sections/laboratories.md), [самостоятельные примеры](../../courses/babylon/sections/examples.md). Эти реализации не являются универсальными контрактами платформы.
 
 ## Слои приложения
 

@@ -22,10 +22,10 @@ README предназначен для учащихся: краткое опис
 
 | Задача | Документ |
 | --- | --- |
-| Новая тема, уровень или prerequisite | [Учебная архитектура](docs/project/curriculum/index.md) |
-| Написание и независимая оценка урока | [Стандарт урока](docs/project/content/lesson-standard.md) |
+| Новая тема, уровень или prerequisite | [Учебная архитектура](docs/education/curriculum/index.md) |
+| Написание и независимая оценка урока | [Стандарт урока](docs/education/lessons/rules/lesson-standard.md) |
 | Модель, сцена и жизненный цикл лаборатории | [Runtime](docs/courses/babylon/sections/runtime.md), [лаборатории](docs/courses/babylon/sections/laboratories.md) |
-| Самостоятельные примеры | [Устройство и проверка примеров](docs/examples/index.md), [First Scene](courses/babylon/examples/first-scene/README.md), [Lunar Outpost](courses/babylon/examples/lunar-outpost/README.md) |
+| Самостоятельные примеры | [Устройство и проверка примеров](docs/courses/babylon/sections/examples.md), [First Scene](courses/babylon/examples/first-scene/README.md), [Lunar Outpost](courses/babylon/examples/lunar-outpost/README.md) |
 | Генерация данных и канонические источники | [Правила генерации](docs/apps/academy/rules/generated-sources.md) |
 | Поиск, навигация и прогресс | [Навигация](docs/apps/academy/sections/navigation.md), [поиск и прогресс](docs/apps/academy/sections/progress.md) |
 | AI-агенты и подключение Skills | [AI-инструменты](docs/project/agents/index.md), [настройка](docs/project/agents/setup.md) |

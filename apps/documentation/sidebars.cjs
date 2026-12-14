@@ -7,8 +7,6 @@ module.exports={
   {type:'link',label:'Поиск по документации',href:'/search/'},
   category('Платформа',[
    'project/architecture/index',
-   'project/curriculum/index',
-   'project/content/lesson-standard',
   ]),
   category('Приложения',[
    category('Образовательная платформа Academy',[
@@ -21,11 +19,18 @@ module.exports={
    ]),
    {type:'doc',id:'apps/documentation/index',label:'Техническое приложение Documentation'},
   ]),
+  category('Образовательные стандарты',[
+   'education/index',
+   'education/curriculum/index',
+   'education/lessons/rules/lesson-standard',
+  ]),
+  {type:'doc',id:'packages/index',label:'Общие пакеты'},
   category('Курс Babylon.js',[
-   'project/curriculum/advanced-roadmap',
+   'courses/babylon/index',
+   'courses/babylon/sections/advanced-roadmap',
    'courses/babylon/sections/runtime',
    'courses/babylon/sections/laboratories',
-   {type:'doc',id:'examples/index',label:'Самостоятельные примеры'},
+   {type:'doc',id:'courses/babylon/sections/examples',label:'Самостоятельные примеры'},
   ]),
   category('Правила кода',[
    'project/code/index',

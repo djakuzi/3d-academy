@@ -15,8 +15,6 @@ sidebar_position: 1
 | --- | --- |
 | [Архитектура](project/architecture/index.md) | Границы ответственности, зависимости, технические решения |
 | [Правила кода](project/code/index.md) | TypeScript, границы зависимостей, проверки |
-| [Учебная архитектура](project/curriculum/index.md) | Общая модель уровней, реестры, идентичность курса и критерии компетенций |
-| [Стандарты контента](project/content/lesson-standard.md) | Структура урока, практика, иллюстрации и проверка |
 | [AI-агенты и Skills](project/agents/index.md) | Канонические инструкции и подключение инструментов |
 | [Разработка и приёмка](project/workflow/index.md) | Правила разработки, выпуска и история релизов |
 
@@ -27,25 +25,17 @@ sidebar_position: 1
 | [Образовательная платформа Academy](apps/academy/index.md) | Слои приложения, сборка, навигация, поиск и прогресс |
 | [Техническое приложение Documentation](apps/documentation/index.md) | Конфигурация, маршруты, технический поиск и сборка |
 
+## Образовательные стандарты
+
+[Education](education/index.md) — учебная архитектура, требования к урокам, практике и оценке.
+
 ## Общие пакеты
 
-Канонические контракты описаны рядом с исходниками, без копирования в технический сайт.
+[Пакеты](packages/index.md) — Learning Core и Laboratory Core.
 
-| Пакет | Ответственность |
-| --- | --- |
-| [Learning Core](https://github.com/djakuzi/3d-academy/blob/main/packages/learning-core/README.md) | Учебные данные, каталог, навигация, поиск и самопроверка |
-| [Laboratory Core](https://github.com/djakuzi/3d-academy/blob/main/packages/laboratory-core/README.md) | Чистые механизмы lifecycle, освобождение ресурсов и разрешение рендера |
+## Курсы
 
-## Курс Babylon.js
-
-Текущий доступный курс имеет собственные учебные материалы, версию движка и реализации лабораторий. Не переносить его специфические решения в общие контракты без обоснования.
-
-| Раздел | Содержание |
-| --- | --- |
-| [Дорожная карта Babylon.js](project/curriculum/advanced-roadmap.md) | План Junior–Boss, не готовые уроки |
-| [Runtime лабораторий](courses/babylon/sections/runtime.md) | Babylon Engine, SceneCanvas, кадры и освобождение ресурсов |
-| [Лаборатории Beginner](courses/babylon/sections/laboratories.md) | Реализованные демонстрации |
-| [Самостоятельные примеры](examples/index.md) | First Scene и Lunar Outpost |
+[Babylon.js](courses/babylon/index.md) — программа, runtime, лаборатории и примеры.
 
 ## Исходники
 

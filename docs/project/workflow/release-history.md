@@ -32,7 +32,7 @@ sidebar_position: 3
 | QA первого релиза | [qa-audit.md](https://github.com/djakuzi/babylon-js-ai/blob/23d1adac7af801bee23e49a6f569a538606e875f/docs/project/workflow/qa-audit.md) |
 | План и итог первого релиза | [release-plan.md](https://github.com/djakuzi/babylon-js-ai/blob/23d1adac7af801bee23e49a6f569a538606e875f/docs/project/workflow/release-plan.md) |
 
-Визуальный инвентарь, используемый тестами, находится в [актуальной фикстуре](https://github.com/djakuzi/babylon-js-ai/blob/main/apps/academy/tests/fixtures/beginner-visual-placements.md). Правила независимой приёмки — в [стандарте проверок](../code/rules/verification.md) и [стандарте урока](../content/lesson-standard.md).
+Визуальный инвентарь, используемый тестами, находится в [актуальной фикстуре](https://github.com/djakuzi/babylon-js-ai/blob/main/apps/academy/tests/fixtures/beginner-visual-placements.md). Правила независимой приёмки — в [стандарте проверок](../code/rules/verification.md) и [стандарте урока](../../education/lessons/rules/lesson-standard.md).
 
 ## Открытые ограничения
 

@@ -12,4 +12,4 @@ sidebar_position: 1
 - [Зависимости и границы](rules/dependencies.md).
 - [Проверки и доказательства](rules/verification.md).
 
-Архитектурные решения — в [архитектуре](../architecture/index.md); учебный стандарт — в [стандарте урока](../content/lesson-standard.md).
+Архитектурные решения — в [архитектуре](../architecture/index.md); учебный стандарт — в [стандарте урока](../../education/lessons/rules/lesson-standard.md).

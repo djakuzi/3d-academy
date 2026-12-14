@@ -41,15 +41,19 @@ test('technical sidebar covers every permanent document exactly once and separat
  const course=sidebars.project.find(item=>item.label==='Курс Babylon.js');
  assert.ok(course);
  assert.deepEqual(course.items.map(item=>typeof item==='string'?item:item.id),[
-  'project/curriculum/advanced-roadmap','courses/babylon/sections/runtime','courses/babylon/sections/laboratories','examples/index',
+  'courses/babylon/index','courses/babylon/sections/advanced-roadmap','courses/babylon/sections/runtime','courses/babylon/sections/laboratories','courses/babylon/sections/examples',
  ]);
 });
 
 test('application navigation has explicit independent Academy and Documentation owners',()=>{
  const platform=sidebars.project.find(item=>item.label==='Платформа');
  assert.deepEqual(platform.items,[
-  'project/architecture/index','project/curriculum/index','project/content/lesson-standard',
+  'project/architecture/index',
  ]);
+ const education=sidebars.project.find(item=>item.label==='Образовательные стандарты');
+ assert.deepEqual(education.items,['education/index','education/curriculum/index','education/lessons/rules/lesson-standard']);
+ const packages=sidebars.project.find(item=>item.label==='Общие пакеты');
+ assert.equal(packages.id,'packages/index');
  const applications=sidebars.project.find(item=>item.label==='Приложения');
  assert.ok(applications);
  assert.equal(applications.items.length,2);
