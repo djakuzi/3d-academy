@@ -65,7 +65,14 @@ test('all canonical skills have unique matching names and existing documentation
  assert.deepEqual(seen.sort(),expected);
  for(const name of expected){
   const source=readFileSync(skillPath(name),'utf8');
-  assert.match(source,new RegExp('^---\\r?\\nname: '+name+'\\r?\\ndescription: [^\\r\\n]+\\r?\\n---'));
+  // Canonical metadata uses two single-line plain YAML scalars, not arbitrary YAML.
+  const metadata=source.match(/^---\r?\nname: ([a-z0-9-]+)\r?\ndescription: ([^\r\n]+)\r?\n---(?:\r?\n|$)/);
+  assert.ok(metadata,name+' invalid metadata shape');
+  assert.equal(metadata[1],name);
+  const description=metadata[2];
+  assert.equal(description,description.trim(),name+' untrimmed description');
+  assert.match(description,/^\p{L}/u,name+' description must start with a letter');
+  assert.doesNotMatch(description,/:(?:\s|$)|(?:^|\s)#|[\u0000-\u001f]/u,name+' invalid plain YAML description');
   assert.ok(source.includes('AGENTS.md'));
   if(ownership.skills[name].scope==='platform'||ownership.skills[name].courseId==='babylon'){
    for(const heading of ['Когда применять','Входы','Порядок','Результат и проверка']){
