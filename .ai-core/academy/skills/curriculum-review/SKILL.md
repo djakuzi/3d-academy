@@ -9,7 +9,7 @@ description: Независимо оценивает покрытие, посл�
 Аудит программы или урока по образовательным критериям. Не заменяет curriculum-architect при проектировании и technical-review при проверке API.
 
 ## Входы
-courseId, level, scope приёмки, registry, исходники уроков, outcomes и доказательства. Перед работой прочитай AGENTS.md, ближайшие инструкции владельца и `docs/education/curriculum/index.md` от корня репозитория.
+courseId, level, scope приёмки, registry, исходники уроков, outcomes и доказательства. Перед работой прочитай AGENTS.md, ближайшие инструкции владельца и `docs/education/curriculum/index.md` и `docs/education/assessment/rules/assessment-standard.md` от корня репозитория.
 
 ## Порядок
 1. Сопоставь каждый проверяемый outcome с фактической теорией, практикой и предыдущими темами; отличай упоминание от достигнутой компетенции.

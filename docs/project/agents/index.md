@@ -20,12 +20,12 @@ Skill маршрутизирует задачу к каноническому с
 | Задача | Канонический стандарт | Skills |
 | --- | --- | --- |
 | Программа, уровни, prerequisites | [Учебная архитектура](../../education/curriculum/index.md) | curriculum-architect, curriculum-review |
-| Теория и самостоятельная практика | [Стандарт урока](../../education/lessons/rules/lesson-standard.md) | lesson-author, computer-graphics, assessment-design |
-| Лаборатория или визуализация | [Стандарт урока](../../education/lessons/rules/lesson-standard.md#лаборатория) | interactive-demo, educational-visualization |
+| Теория и самостоятельная практика | [Стандарт урока](../../education/lessons/rules/lesson-standard.md), [практика](../../education/practice/rules/practice-standard.md) | lesson-author, computer-graphics, assessment-design |
+| Лаборатория или визуализация | [Лаборатории](../../education/laboratories/rules/laboratory-standard.md), [визуализации](../../education/visualization/rules/visualization-standard.md) | interactive-demo, educational-visualization |
 | Babylon API, сцена и ресурсы | [Контракты курса](../../courses/babylon/index.md) | babylonjs-development (только Babylon), technical-review |
 | UI и доступность | [CSS и интерактивность](../code/rules/css-and-interaction.md) | ui-ux-design |
 | Технические знания и навигация | [Организация документации](../workflow/rules/documentation.md) | documentation-development |
-| Проверка реализации и доказательств | [Проверки](../code/rules/verification.md) | technical-review; для уроков — curriculum-review |
+| Проверка реализации и доказательств | [Проверки](../code/rules/verification.md), [независимая оценка](../../education/assessment/rules/assessment-standard.md) | technical-review; для уроков — curriculum-review |
 | CI и Pages | [Git и публикация](../workflow/rules/git-and-release.md) | github-pages-deployment |
 
 Локальные AGENTS.md уточняют область, которую они обслуживают; общие ограничения корня продолжают действовать. При противоречии не выбирать удобное правило: установить фактического владельца, проверить канонический контракт и исправить рассогласование. Рабочий план ограничивает scope независимо от наличия подходящего skill.

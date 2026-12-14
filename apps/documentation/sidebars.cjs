@@ -24,6 +24,10 @@ module.exports={
    'education/index',
    'education/curriculum/index',
    'education/lessons/rules/lesson-standard',
+   'education/practice/rules/practice-standard',
+   'education/laboratories/rules/laboratory-standard',
+   'education/visualization/rules/visualization-standard',
+   'education/assessment/rules/assessment-standard',
   ]),
   {type:'doc',id:'packages/index',label:'Общие пакеты'},
   category('Курс Babylon.js',[

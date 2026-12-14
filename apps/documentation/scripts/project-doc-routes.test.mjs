@@ -51,7 +51,7 @@ test('application navigation has explicit independent Academy and Documentation 
   'project/architecture/index',
  ]);
  const education=sidebars.project.find(item=>item.label==='Образовательные стандарты');
- assert.deepEqual(education.items,['education/index','education/curriculum/index','education/lessons/rules/lesson-standard']);
+ assert.deepEqual(education.items,['education/index','education/curriculum/index','education/lessons/rules/lesson-standard','education/practice/rules/practice-standard','education/laboratories/rules/laboratory-standard','education/visualization/rules/visualization-standard','education/assessment/rules/assessment-standard']);
  const packages=sidebars.project.find(item=>item.label==='Общие пакеты');
  assert.equal(packages.id,'packages/index');
  const applications=sidebars.project.find(item=>item.label==='Приложения');
