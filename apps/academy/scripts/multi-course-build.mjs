@@ -133,7 +133,7 @@ try{
  const graphDir=join(reportDir,'client-graph');
  run('npm',['run','build'],{...process.env,RELEASE_GRAPH_DIR:graphDir});
  const {loadRouteManifest}=await import('./route-manifest.mjs');
- const {inspectBuildRoutes}=await import('./check-build-routes.mjs');
+ const {inspectBuildRoutes}=await import('./routes/check-build-routes.mjs');
  const {courseLessonRoute}=await import('../../../courses/course-core.mjs');
  const {courseSearchPath}=await import('../../../packages/learning-core/search.mjs');
  const routes=loadRouteManifest(),build=join(app,'build');

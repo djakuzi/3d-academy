@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {createScalabilityFixture} from './scalability-fixture.mjs';
 import {loadRouteManifest, availableSearchIds} from './route-manifest.mjs';
-import {inspectBuildRoutes,assertNoProjectAssets} from './check-build-routes.mjs';
+import {inspectBuildRoutes,assertNoProjectAssets} from './routes/check-build-routes.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import {createCatalog} from '../../../packages/learning-core/core.mjs';
 import {courseSearchPath,readCourseSearchIndex} from '../../../packages/learning-core/search.mjs';
