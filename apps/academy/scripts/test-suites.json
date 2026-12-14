@@ -8,6 +8,7 @@
         "architecture-inventory.test.mjs",
         "architecture-policy.test.mjs",
         "design-tokens.test.mjs",
+        "education-consistency.test.mjs",
         "learning-core-boundary.test.mjs",
         "selector-dependency-triage.test.mjs",
         "skills.test.mjs",
