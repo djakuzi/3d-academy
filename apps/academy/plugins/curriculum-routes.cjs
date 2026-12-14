@@ -12,7 +12,7 @@ module.exports = function curriculumRoutes(context) {
     },
     async contentLoaded({ content, actions }) {
       const {courseLevelRoute}=await import(pathToFileURL(resolve(__dirname,'../../../courses/platform-catalog.mjs')).href);
-      const {hasPublishedLegacyRoute}=await import(pathToFileURL(resolve(__dirname,'../scripts/published-legacy-routes.mjs')).href);
+      const {hasPublishedLegacyRoute}=await import(pathToFileURL(resolve(__dirname,'../scripts/routes/published-legacy-routes.mjs')).href);
       for (const course of content) {
       const scope=await actions.createData(course.courseId+'-scope.json',JSON.stringify(course.courseId));
       for (const level of course.manifest.levels) {

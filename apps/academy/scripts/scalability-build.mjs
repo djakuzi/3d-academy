@@ -14,7 +14,7 @@ import {createCatalog} from '../../../packages/learning-core/core.mjs';
 import {courseSearchPath,readCourseSearchIndex} from '../../../packages/learning-core/search.mjs';
 import {publicationErrors, releasePolicy} from './release-gate.mjs';
 import {evaluateBudgets} from './scalability-budgets.mjs';
-import {publishedLegacyPaths} from './published-legacy-routes.mjs';
+import {publishedLegacyPaths} from './routes/published-legacy-routes.mjs';
 
 const repo = realpathSync(fileURLToPath(new URL('../../../', import.meta.url)));
 const app = join(repo,'apps/academy');

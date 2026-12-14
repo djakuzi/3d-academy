@@ -6,7 +6,7 @@ module.exports=function lessonLegacyRoutes(context){
   name:'academy-lesson-legacy-routes',
   async loadContent(){
    const {loadRouteManifest,loadLegacyRouteManifest}=await import(pathToFileURL(resolve(context.siteDir,'scripts/route-manifest.mjs')).href);
-   const {selectPublishedLegacyRoutes}=await import(pathToFileURL(resolve(context.siteDir,'scripts/published-legacy-routes.mjs')).href);
+   const {selectPublishedLegacyRoutes}=await import(pathToFileURL(resolve(context.siteDir,'scripts/routes/published-legacy-routes.mjs')).href);
    const ids=new Set(selectPublishedLegacyRoutes(loadLegacyRouteManifest()).filter(r=>r.id==='learning'||r.source?.endsWith('.mdx')).map(r=>'legacy:'+r.id));
    const routes=loadRouteManifest().filter(r=>ids.has(r.id)&&r.redirectTo);
    if(routes.length!==ids.size)throw Error('Incomplete legacy lesson redirects');
