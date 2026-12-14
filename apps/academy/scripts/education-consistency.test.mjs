@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync,readdirSync,statSync} from 'node:fs';
 import {dirname,relative,resolve,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {listProjectDocs} from '../../documentation/scripts/project-doc-routes.mjs';
 
 const root=fileURLToPath(new URL('../../../',import.meta.url));
 const read=path=>readFileSync(resolve(root,path),'utf8');
@@ -42,7 +41,9 @@ function references(path,source){
  }
 }
 test('active Markdown instructions resolve concrete documentation and skill references',()=>{
- const docs=listProjectDocs().map(route=>'docs/'+route.source);
+ // Read canonical repository sources directly; route generation belongs to Documentation.
+ const docs=walk('docs',name=>name.endsWith('.md'));
+ assert.ok(docs.includes('docs/index.md'));
  const agents=['AGENTS.md',...['apps','courses','packages'].flatMap(path=>walk(path,name=>name.endsWith('/AGENTS.md')))];
  const skills=Object.entries(ownership).map(([name,owner])=>(owner.scope==='platform'?'.ai-core/academy':'.ai-core/courses/'+owner.courseId)+'/skills/'+name+'/SKILL.md');
  for(const path of [...docs,...agents,...skills]){
@@ -69,10 +70,11 @@ test('task routing references registered common skills and a real course profile
  assert.ok(routed.has('babylonjs-development'));
  const levels=json('courses/babylon/curriculum/levels.json').levels;
  const course=read('docs/courses/babylon/index.md');
- const routes=new Set(listProjectDocs().map(route=>route.source));
  for(const level of levels){
   const path='courses/babylon/levels/'+level.id+'.md';
-  assert.ok(routes.has(path),'Missing technical profile route: '+level.id);
+  const profile=read('docs/'+path);
+  assert.ok(profile.split('\n').includes('slug: /courses/babylon/levels/'+level.id),'Invalid technical profile slug: '+level.id);
+  // Actual route inclusion and uniqueness are checked by Documentation's own suite.
   assert.ok(course.includes('](levels/'+level.id+'.md)'),'Profile not linked from course: '+level.id);
   assert.deepEqual(ownership['babylon-'+level.id],{scope:'course',courseId:'babylon'});
  }
