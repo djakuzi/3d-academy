@@ -4,7 +4,7 @@
 
 ## Текущая задача
 
-[Academy Evolution](plans/academy-evolution.md): улучшение документации, AI-инфраструктуры и образовательных стандартов. Не изменять учебное содержание, не регистрировать Engine и не реализовывать Junior–Boss на этом этапе. Улучшение Beginner и интеграция Engine — отдельные задачи. Исторический [Platform Foundation](plans/platform-foundation.md) и [доказательства релизов](docs/project/workflow/release-history.md) сохранять до согласованного архивирования.
+Завершение Academy Evolution (v4.1.0): дождаться полного release gate и проверки опубликованного SHA. [Архив Academy Evolution](https://github.com/djakuzi/3d-academy/blob/4a0bca4e1a40b9791f504a1b63255215a97c710e/plans/academy-evolution.md), [архив Platform Foundation](https://github.com/djakuzi/3d-academy/blob/4a0bca4e1a40b9791f504a1b63255215a97c710e/plans/platform-foundation.md) и [доказательства релизов](docs/project/workflow/release-history.md) — исторические источники, не действующие планы. Не изменять учебное содержание до отдельной согласованной задачи улучшения Beginner. Не регистрировать Engine и не реализовывать Junior–Boss без отдельного согласованного этапа. После подтверждения публикации сначала отдельный аудит и улучшение Beginner, затем интеграция Engine; не начинать автоматически.
 
 ## Выбор контекста
 

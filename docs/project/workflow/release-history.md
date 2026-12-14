@@ -108,3 +108,15 @@ A01–A10 технически приняты без публикации. [По
 Тег v4.0.0 остаётся на [95f0108](https://github.com/djakuzi/3d-academy/commit/95f010834aad73d07c82e78b1036c8b30bc139b1). Production audit прошёл с нулём выявленных уязвимостей, 30 moderate в полном dev install не означают нулевого риска. Представительная AI-оценка четырёх визуальных режимов не заменяет оценку каждого состояния человеком. Открытые UX-A05-01–03, реальные устройства и активация Codex/Claude Code остаются в архиве и не выдаются за проверенные или исправленные. Новый архивный коммит не меняет исполняемую реализацию; его собственный CI учитывается отдельно. Деплой, public-check и новый release не запрашивались.
 
 Полный прежний архитектурный обзор с историей PF07–PF10 и A01–A10 сохранён в [архиве 0d437e4](https://github.com/djakuzi/3d-academy/blob/0d437e450eb9ae4c315e0684e637e79b3cd3c22a/docs/project/architecture/index.md). Действующие контракты распределены по разделам Academy. UX-доработки завершены на ffa6216: [Verify №557, попытка 2](https://github.com/djakuzi/3d-academy/actions/runs/49175098096), 13 обязательных jobs success; публикации не было. Реальная активация клиентов и физические устройства отдельно не подтверждены.
+
+## Academy Evolution — предрелизная приёмка 4.1.0
+
+Рабочие планы [Academy Evolution](https://github.com/djakuzi/3d-academy/blob/4a0bca4e1a40b9791f504a1b63255215a97c710e/plans/academy-evolution.md) и [Platform Foundation](https://github.com/djakuzi/3d-academy/blob/4a0bca4e1a40b9791f504a1b63255215a97c710e/plans/platform-foundation.md) архивированы по неизменяемому SHA 4a0bca4e1a40b9791f504a1b63255215a97c710e; финальные доказательства E11 здесь дополняют архив. E01–E10 реализованы, ручная статическая приёмка инструкций не заменяет авторизованную проверку Codex/Claude Code. Версионный монитор [первый запуск](https://github.com/djakuzi/3d-academy/actions/runs/49289183463) успешен.
+
+| Проверенный SHA | Доказательство |
+| --- | --- |
+| 4a0bca4e1a40b9791f504a1b63255215a97c710e | [Verify](https://github.com/djakuzi/3d-academy/actions/runs/49293172130) success: 493/493 Academy, 17/17 Documentation, 157 Academy routes, 77 legacy redirects, 72 lesson sidebars, 42 Documentation routes, 14 combined browser checks, лаборатории, Inspector V2, security (12 findings, unreviewed=[], passed:true) |
+| 4a0bca4e1a40b9791f504a1b63255215a97c710e | [Multi-course](https://github.com/djakuzi/3d-academy/actions/runs/49293172188) success |
+| 4f7375fa6596681289fa73d9e5063c11df89fa85 | [Scalability](https://github.com/djakuzi/3d-academy/actions/runs/49290531525) success; предыдущий SHA, не замена релизного gate |
+
+На предрелизном SHA все 154 защищённых Babylon blobs (72 MDX) совпали с baseline ffa621642a8db1a417097319e02f54536f383e0e; изменялись только AGENTS в course tree. Учебные версии, locks и UI сохранены. E12 требует повторного полного gate на релизном SHA, успешной публикации и immutable tag; этот раздел не утверждает, что выпуск уже состоялся. Ограничения реальной активации клиентов, физических устройств и остаточных рассмотренных advisory сохраняются.
