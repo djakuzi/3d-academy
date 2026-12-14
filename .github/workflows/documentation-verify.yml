@@ -66,16 +66,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Inventory platform migration dependencies
-        run: |
-          node --test ../../scripts/platform/migration-inventory.test.mjs
-          node ../../scripts/platform/migration-inventory.mjs "$RUNNER_TEMP/platform-migration-inventory.json"
-      - name: Save platform migration inventory
-        uses: actions/upload-artifact@v4
-        with:
-          name: platform-migration-inventory
-          path: ${{ runner.temp }}/platform-migration-inventory.json
-          if-no-files-found: error
       - name: Validate curriculum and release content scope without dependencies
         run: |
           npm run validate:curriculum

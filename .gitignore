@@ -1,3 +1,4 @@
+# Local dependencies, builds and tool output
 node_modules/
 build/
 dist/
@@ -12,22 +13,18 @@ test-results/
 *.log
 .DS_Store
 
+# Academy generated sources and search indexes
+/apps/academy/src/curriculum/generated/
+/apps/academy/src/generated/
 /apps/academy/static/search-index.json
 /apps/academy/static/search/courses/
 /apps/academy/static/search/.courses-*/
 
-/apps/academy/src/curriculum/generated/
-
-/apps/academy/src/generated/reference/
-
-/apps/academy/src/generated/labs/
-
-/apps/academy/src/generated/project-docs/
+# Retired Academy outputs may remain in an older local checkout
 /apps/academy/static/project-sources/
-
 /apps/academy/static/project-search.json
 
-# Independent technical documentation generated files
+# Independent Documentation generated sources and indexes
 /apps/documentation/src/generated/
 /apps/documentation/static/project-sources/
 /apps/documentation/static/project-search.json
