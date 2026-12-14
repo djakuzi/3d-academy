@@ -36,5 +36,3 @@ export function createCourseContext(course: CourseMetadata, snapshot: unknown, c
     }),
   };
 }
-
-export { normalizeCourseRoute, routeCourseId } from '../core/courseRouteScope.ts';

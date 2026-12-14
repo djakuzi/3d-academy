@@ -228,7 +228,7 @@ test('shared course integration contracts are pure and have explicit public depe
  const dir=resolve(root,'apps/academy/src/integrations');
  const contracts={
   'courseRoutes.ts':['../../../../courses/course-core.mjs','../../../../packages/learning-core/navigation.mjs'],
-  'courseContextModel.ts':['../../../../courses/course-core.mjs','../../../../packages/learning-core/snapshot.mjs','../../../../packages/learning-core/search.mjs','./courseRoutes.ts','../core/catalogPresentation.ts','../../../../packages/learning-core/core.mjs','../../../../packages/learning-core/navigation.mjs','../core/learningVersion.ts','../core/courseRouteScope.ts'],
+  'courseContextModel.ts':['../../../../courses/course-core.mjs','../../../../packages/learning-core/snapshot.mjs','../../../../packages/learning-core/search.mjs','./courseRoutes.ts','../core/catalogPresentation.ts','../../../../packages/learning-core/core.mjs','../../../../packages/learning-core/navigation.mjs','../core/learningVersion.ts'],
   'courseContextRegistry.ts':['../../../../courses/course-core.mjs','../core/courseRouteScope.ts','./courseContextModel.ts'],
  };
  for(const [name,expected] of Object.entries(contracts)){
