@@ -16,7 +16,7 @@
     "test:list": "node scripts/unit-suite.mjs --list",
     "test:suite": "node scripts/unit-suite.mjs",
     "pretest:suite": "npm run pretest",
-    "validate:curriculum": "node scripts/validate-curriculum.mjs",
+    "validate:curriculum": "node scripts/curriculum/validate-curriculum.mjs",
     "verify": "npm run validate:curriculum && npm run test && npm run lint && npm run typecheck && npm run build",
     "predev": "node scripts/clean-project-public-assets.mjs && npm run generate:labs && npm run generate:references && npm run generate:babylon-runtime && npm run generate:curriculum && node scripts/search-index.mjs",
     "prebuild": "node scripts/clean-project-public-assets.mjs && npm run generate:labs && npm run generate:references && npm run generate:babylon-runtime && npm run generate:curriculum && node scripts/search-index.mjs",

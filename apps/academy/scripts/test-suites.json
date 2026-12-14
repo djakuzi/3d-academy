@@ -49,10 +49,11 @@
         "catalog-presentation.test.mjs",
         "check-learning-navigation.test.mjs",
         "curriculum-core.test.mjs",
+        "curriculum/lesson-links.test.mjs",
+        "curriculum/validate-curriculum.test.mjs",
         "learning-resume.test.mjs",
         "learning-version-evidence.test.mjs",
         "learning-versions.test.mjs",
-        "lesson-links.test.mjs",
         "lesson-navigation-core.test.mjs",
         "levels.test.mjs",
         "progress-browser.test.mjs",
@@ -61,8 +62,7 @@
         "quiz-order.test.mjs",
         "roadmap-profile.test.mjs",
         "search-index.test.mjs",
-        "sidebar-progress.test.mjs",
-        "validate-curriculum.test.mjs"
+        "sidebar-progress.test.mjs"
       ]
     },
     {

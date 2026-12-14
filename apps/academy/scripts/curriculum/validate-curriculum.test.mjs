@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validateCurriculum, validateLessonImports } from './validate-curriculum.mjs';
 
-const load = () => JSON.parse(readFileSync(new URL('../../../courses/babylon/curriculum/beginner/registry.json', import.meta.url), 'utf8'));
+const load = () => JSON.parse(readFileSync(new URL('../../../../courses/babylon/curriculum/beginner/registry.json', import.meta.url), 'utf8'));
 test('real registry is valid', () => assert.deepEqual(validateCurriculum(load()), []));
 test('duplicate ID is rejected', () => {
   const r = load(); r.modules[0].lessons[1].id = r.modules[0].lessons[0].id;

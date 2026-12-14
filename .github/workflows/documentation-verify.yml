@@ -69,7 +69,7 @@ jobs:
       - name: Validate curriculum and release content scope without dependencies
         run: |
           npm run validate:curriculum
-          node scripts/lesson-links.mjs
+          node scripts/curriculum/lesson-links.mjs
           node scripts/release-gate.mjs --content-only
       - name: Install locked dependencies
         run: npm ci

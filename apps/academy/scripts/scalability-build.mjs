@@ -53,7 +53,7 @@ function buildAndMeasure(expectedLessons,expectedLevels) {
   // Clear only generated build caches in this disposable export; keep the exact locked install.
   for(const path of [build,join(app,'.docusaurus'),join(app,'node_modules','.cache')])rmSync(path,{recursive:true,force:true});
   const validationMs=run('npm',['run','validate:curriculum']);
-  run('node',['scripts/lesson-links.mjs']);
+  run('node',['scripts/curriculum/lesson-links.mjs']);
   const buildMs=run('npm',['run','build']);
   const {manifest,registries}=loadRegisteredCourse('babylon').curriculum;
   const catalog=createCatalog(manifest,registries);

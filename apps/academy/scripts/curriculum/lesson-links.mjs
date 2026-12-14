@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { lessonSource } from '../../../packages/learning-core/core.mjs';
-import { courseLessonRoute } from '../../../courses/course-core.mjs';
-import { loadRegisteredCourse } from '../../../courses/load.mjs';
+import { lessonSource } from '../../../../packages/learning-core/core.mjs';
+import { courseLessonRoute } from '../../../../courses/course-core.mjs';
+import { loadRegisteredCourse } from '../../../../courses/load.mjs';
 
 export function inspectLinks(registries, sources) {
  const routes=new Set(registries.flatMap(r=>r.modules).flatMap(m=>m.lessons) .filter(l=>l.status!=='planned').map(l=>courseLessonRoute('babylon',l)));
