@@ -30,3 +30,22 @@ test('MDX runtime imports resolve to the course projection, not removed adapters
  assert.deepEqual(validateLessonImports(valid.replace('/TransformLab', '/Missing')),['Unknown course component: @site/src/generated/babylon-runtime/demonstrations/transform/Missing']);
  assert.deepEqual(validateLessonImports(['```ts',old,'```'].join('\n')),[]);
 });
+
+test('Babylon Beginner final review reaches every published lesson through prerequisites',()=>{
+ const r=load(),lessons=r.modules.flatMap(m=>m.lessons),byId=new Map(lessons.map(l=>[l.id,l]));
+ const visited=new Set();
+ function visit(id){
+  if(visited.has(id))return;
+  const lesson=byId.get(id);assert.ok(lesson,id);visited.add(id);
+  for(const prerequisite of lesson.prerequisites)visit(prerequisite);
+ }
+ visit('beginner-final-project-review');
+ assert.deepEqual(lessons.filter(l=>l.status==='ready'&&!visited.has(l.id)).map(l=>l.id),[]);
+});
+test('Beginner competency profile describes evidence for each existing module',()=>{
+ const profile=readFileSync(new URL('../../../../docs/courses/babylon/levels/beginner.md',import.meta.url),'utf8');
+ const rows=profile.split('\n').filter(line=>line.startsWith('| `'));
+ const ids=rows.map(line=>line.split('|')[1].trim().slice(1,-1));
+ assert.deepEqual(ids,load().modules.map(m=>m.id));
+ assert.ok(rows.every(row=>row.split('|').slice(2,4).every(cell=>cell.trim().length>0)));
+});

@@ -985,7 +985,8 @@
           "prerequisites": [
             "beginner-practice-architecture-scene",
             "beginner-cameras-camera-controls",
-            "beginner-lighting-light-combination"
+            "beginner-lighting-light-combination",
+            "beginner-cameras-fov"
           ],
           "outcomes": [
             "Самостоятельно добиться читаемого ракурса и освещения"
@@ -1052,7 +1053,8 @@
           "module": "final-project",
           "title": "Проверка и разбор результата",
           "prerequisites": [
-            "beginner-final-project-build"
+            "beginner-final-project-build",
+            "beginner-cameras-orthographic"
           ],
           "outcomes": [
             "Подтвердить компетенции по рубрике и исправить дефекты"
