@@ -105,10 +105,10 @@ cd first-scene
 npm init -y
 npm install --save-exact @babylonjs/core@9.39.0
 npm install -D --save-exact typescript@5.9.3 vite@7.3.8
-npm pkg set type=module scripts.dev=vite "scripts.build=tsc --noEmit && vite build"
+npm pkg set type=module scripts.dev=vite "scripts.build=tsc --noEmit && vite build" "scripts.preview=vite preview" "engines.node=>=22.12.0 <23"
 ```
 
-Скопируйте HTML, TS, CSS и tsconfig из примера. Запустите dev. Не открывайте index.html через file://: сервер разработки обеспечивает корректную загрузку модулей.
+Скопируйте `index.html`, `tsconfig.json` и каталог `src` из примера. Не копируйте `node_modules` или чужой lock-файл поверх только что созданного. Проверьте `npm ls @babylonjs/core typescript vite --depth=0`: ожидаются версии 9.39.0, 5.9.3 и 7.3.8. Сохраните собственные package.json и package-lock.json. Запустите dev, затем build и preview по той же инструкции, что для клонированного проекта. Не открывайте index.html через file://: сервер разработки обеспечивает корректную загрузку модулей.
 
 ## Диагностика
 
@@ -122,9 +122,9 @@ npm pkg set type=module scripts.dev=vite "scripts.build=tsc --noEmit && vite bui
 
 ## Самостоятельная задача
 
-Запустите проект и убедитесь, что виден куб и камера реагирует на перетаскивание. Измените title в HTML и проверьте, что меняется заголовок вкладки, а не геометрия сцены. Остановите dev-сервер (Ctrl+C), выполните `npm run build`, затем `npm run preview`. Откройте напечатанный адрес и проверьте ту же сцену из папки dist. Найдите в dist HTML и собранный JavaScript; объясните, почему браузеру не требуется исходный TypeScript. Верните исходный title.
+Запустите проект и убедитесь, что виден куб и камера реагирует на перетаскивание. Измените title в HTML и проверьте, что меняется заголовок вкладки, а не геометрия сцены. Остановите dev-сервер (Ctrl+C), выполните `npm run build`, затем `npm run preview`. Откройте напечатанный адрес и проверьте ту же сцену из папки dist. Найдите в dist HTML и собранный JavaScript; объясните, почему браузеру не требуется исходный TypeScript. Верните исходный title. Дополнительно временно добавьте в main.ts строку `const typeProbe: number = 'text';`. Выполните `npm run build`: ожидается ошибка TypeScript, а не ошибка WebGL. Удалите строку и повторите сборку до успеха. Не принимайте наличие старого каталога dist за результат новой сборки: проверяйте код завершения команды и вывод терминала.
 
-Критерий: запишите версию Node, результат build и адрес preview; куб виден в обоих режимах, ошибок Console нет. Вы различаете обязанности npm, Vite, TypeScript и Babylon.js.
+Критерий: запишите версию Node, установленные версии зависимостей, результат обычного build и контролируемой ошибки типов, адрес preview; куб виден в обоих режимах, ошибок Console нет после восстановления. Вы различаете обязанности npm, Vite, TypeScript и Babylon.js.
 
 <details><summary>Ориентир после попытки</summary>npm ci устанавливает зависимости по lock-файлу; tsc проверяет типы; Vite формирует и обслуживает браузерные файлы; Babylon.js создаёт сцену и инициирует рендеринг. Preview обслуживает результат сборки, а не является полноценным production-сервером.</details>
 
