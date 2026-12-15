@@ -88,7 +88,9 @@ function engineSceneVariants(data){
  let main=base.main;
  const controls=String.raw`
 let qaRunning = true;
-let qaCompleted = 0, qaCleanup = 0, qaEvents = 0, qaResizeEvents = 0, qaSceneDisposed = 0, qaEngineDisposed = 0;
+let qaCompleted = 0, qaRenderEntries = 0, qaCleanup = 0, qaDisposeCalls = 0, qaEvents = 0, qaResizeEvents = 0, qaResizeEntries = 0, qaZeroSizeEntries = 0, qaSceneDisposed = 0, qaEngineDisposed = 0;
+const qaScene = scene;
+const qaEngine = engine;
 const qaAbort = new AbortController();
 let qaObserver: ResizeObserver | undefined;
 const small = scene.getMeshByName('small');
@@ -103,17 +105,21 @@ const qaActions: Record<string, () => void> = {
   'qa-resume': () => { if (qaRunning) return; engine.runRenderLoop(render); qaRunning = true; },
   'qa-width': () => { canvas.style.width = canvas.style.width === '70%' ? '100%' : '70%'; },
   'qa-scale': () => { engine.setHardwareScalingLevel(engine.getHardwareScalingLevel() === 1 ? 2 : 1); resize(); },
+  'qa-display': () => { canvas.style.display = canvas.style.display === 'none' ? 'block' : 'none'; },
   'qa-close': () => { dispose(); dispose(); }
 };
 Object.assign(window, { __qaExercise: () => ({
-  completed: qaCompleted, cleanup: qaCleanup, events: qaEvents, resizeEvents: qaResizeEvents,
+  completed: qaCompleted, renderEntries: qaRenderEntries, cleanup: qaCleanup, disposeCalls: qaDisposeCalls, events: qaEvents, resizeEvents: qaResizeEvents, resizeEntries: qaResizeEntries, zeroSizeEntries: qaZeroSizeEntries,
+  sceneIdentity: engine.scenes.includes(qaScene) && scene === qaScene && scene.getEngine() === qaEngine,
+  smallIdentity: scene.getMeshByName('small') === small,
   sceneDisposed: qaSceneDisposed, engineDisposed: qaEngineDisposed, running: qaRunning,
   loops: engine.activeRenderLoops.length, y: world.mesh.position.y
 }) });
 `;
  main=substitute(main,'let disposed = false;','let disposed = false;\n'+controls);
- main=substitute(main,'const render = () => { if (!disposed) scene.render(); };','const render = () => { if (!disposed) { scene.render(); qaCompleted++; } };');
- main=substitute(main,'const resize = () => { if (!disposed) engine.resize(); };','const resize = () => { if (!disposed && canvas.clientWidth > 0 && canvas.clientHeight > 0) { engine.resize(); qaResizeEvents++; } };');
+ main=substitute(main,'const render = () => { if (!disposed) scene.render(); };','const render = () => { qaRenderEntries++; if (!disposed) { scene.render(); qaCompleted++; } };');
+ main=substitute(main,'const resize = () => { if (!disposed) engine.resize(); };','const resize = () => { qaResizeEntries++; if (disposed) return; if (canvas.clientWidth === 0 || canvas.clientHeight === 0) { qaZeroSizeEntries++; return; } engine.resize(); qaResizeEvents++; };');
+ main=substitute(main,'function dispose() {\n  if (disposed) return;','function dispose() {\n  qaDisposeCalls++;\n  if (disposed) return;');
  main=substitute(main,"  window.removeEventListener('resize', resize);","  qaCleanup++; qaRunning = false;\n  qaAbort.abort(); qaObserver?.disconnect();");
  main=substitute(main,"  window.addEventListener('resize', resize);",String.raw`  qaObserver = new ResizeObserver(resize);
   qaObserver.observe(canvas);
@@ -138,6 +144,7 @@ Object.assign(window, { __qaExercise: () => ({
  <button id="qa-resume">Resume</button>
  <button id="qa-width">Width</button>
  <button id="qa-scale">Scaling</button>
+ <button id="qa-display">Hide / show canvas</button>
  <button id="qa-close">Close scene</button>
 </div>
 <canvas id="renderCanvas"`);

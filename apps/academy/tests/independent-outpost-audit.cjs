@@ -45,7 +45,12 @@ async function auditIndependentOutpost({page,canvas,row,c,bg,output,identity,sam
  await click('overview');await waitFrames();const before=await read();await page.setViewportSize({width:820,height:650});await page.waitForFunction(old=>{const s=window.__qaOutpost();return s.buffer[0]!==old.buffer[0]&&s.resizeCalls>old.resizeCalls;},{buffer:before.buffer,resizeCalls:before.resizeCalls});await waitFrames();const resized=await read();checkModes(resized,false,false,true,false);row.outpost.resize.push({before,after:resized,file:(await capture('resized',resized)).file});
  for(let i=0;i<3;i++){await waitFrames();const m=await read();assert.ok(Number.isFinite(m.fps)&&m.fps>0);row.outpost.metrics.push({fps:m.fps,vertices:m.vertices,active:m.active,meshCount:m.meshCount,buffer:m.buffer});}
  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>window.__qaOutpostLife?.().completed>=5,undefined,{timeout:60000});const pagehide=JSON.parse(await page.evaluate(()=>sessionStorage.getItem('qa-outpost-pagehide')));assert.ok(pagehide);assert.equal(pagehide.sceneDisposals,1);assert.equal(pagehide.engineDisposals,1);assert.equal(pagehide.loops,0);const reopened=await read();checkModes(reopened,false,false,true,false);checkView(reopened,'overview');row.outpost.reopen={pagehide,...await capture('reopened',reopened)};
- const beforeDispose=await life();assert.equal(beforeDispose.disposeCalls,0);assert.equal(beforeDispose.cleanupRuns,0);assert.ok(beforeDispose.renderEntries>0&&beforeDispose.resizeCalls>0&&beforeDispose.ownEvents>0);
+ // The reload creates a fresh instance with zero input/resize counters.
+ // Exercise its actual handlers before verifying that cleanup removes them.
+ await click('overview');
+ await page.evaluate(()=>window.dispatchEvent(new Event('resize')));
+ await waitFrames();
+ const beforeDispose=await life();row.disposeEvidence={before:beforeDispose};assert.equal(beforeDispose.disposeCalls,0);assert.equal(beforeDispose.cleanupRuns,0);assert.ok(beforeDispose.renderEntries>0&&beforeDispose.resizeCalls>0&&beforeDispose.ownEvents>0);
  await page.evaluate(()=>window.__qaOutpostDispose());const first=await life();assert.equal(first.disposed,true);assert.equal(first.sceneDisposals,1);assert.equal(first.engineDisposals,1);assert.equal(first.loops,0);assert.equal(first.cleanupRuns,1);assert.equal(first.disposeCalls,1);
  await page.evaluate(()=>window.__qaOutpostDispose());const end=await life();assert.deepEqual(end,{...first,disposeCalls:2});
  await click('close');await click('night');await page.evaluate(async()=>{window.dispatchEvent(new Event('resize'));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});

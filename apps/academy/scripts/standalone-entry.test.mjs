@@ -78,6 +78,14 @@ for(const program of programs){
   assert.equal(h.events.filter(x=>x==='scene-dispose').length,failAt==='factory'?0:1);
   if(program.id==='lunar-outpost'&&!['factory','observer-create'].includes(failAt))assert.equal(h.state().disconnected,true);
  });
+ test(program.id+': BFCache pagehide preserves the current instance; ordinary pagehide disposes it',()=>{
+  const h=harness(program);assert.equal(h.error,undefined);
+  const persisted=new Event('pagehide');Object.defineProperty(persisted,'persisted',{value:true});
+  h.window.dispatchEvent(persisted);assert.equal(h.state().liveEngine,true);assert.equal(h.state().liveScene,true);assert.equal(h.state().loop,true);
+  const ordinary=new Event('pagehide');Object.defineProperty(ordinary,'persisted',{value:false});
+  h.window.dispatchEvent(ordinary);assert.equal(h.state().liveEngine,false);assert.equal(h.state().liveScene,false);assert.equal(h.state().loop,false);assert.equal(h.state().listeners,0);
+  h.dispose();assert.equal(h.events.filter(x=>x==='scene-dispose').length,1);assert.equal(h.events.filter(x=>x==='engine-dispose').length,1);
+ });
  test(program.id+': Engine is released even when Scene.dispose throws',()=>{
   const h=harness(program,'scene-dispose');assert.throws(()=>h.dispose(),/injected scene-dispose/);
   h.dispose();assert.equal(h.state().liveEngine,false);assert.equal(h.state().loop,false);

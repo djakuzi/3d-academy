@@ -1372,21 +1372,22 @@ async function main(){
       };
       assert.equal(state.meshes.length,2);assert.ok(shot.orange>10&&shot.teal>20);
       assert.equal((await exercise()).loops,1);
-      row.sceneEvidence=[state.meshes];
+      const assertIdentity=async()=>{const s=await exercise();assert.equal(s.sceneIdentity,true);assert.equal(s.smallIdentity,true);};
+      await assertIdentity();row.sceneEvidence=[state.meshes];
       await click('toggle');await waitFrames();
       let next=await read();assert.equal(next.meshes.length,2);assert.equal(next.meshes.find(m=>m.name==='small').enabled,false);assert.equal(next.meshes.find(m=>m.name==='box').enabled,true);
-      row.sceneEvidence.push(next.meshes);
+      await assertIdentity();row.sceneEvidence.push(next.meshes);
       const hidden=await sample(page,canvas,'engine-scene-disabled.png',bg);assert.equal(hidden.orange,0);assert.ok(hidden.teal>20);row.files.push(hidden);
       await click('toggle');await waitFrames();next=await read();
-      assert.equal(next.meshes.length,2);assert.equal(next.meshes.find(m=>m.name==='small').enabled,true);row.sceneEvidence.push(next.meshes);
+      assert.equal(next.meshes.length,2);assert.equal(next.meshes.find(m=>m.name==='small').enabled,true);await assertIdentity();row.sceneEvidence.push(next.meshes);
       const visible=await sample(page,canvas,'engine-scene-restored.png',bg);assert.ok(visible.orange>10);row.files.push(visible);
       await click('pause');await click('pause');
       const paused=await exercise();assert.equal(paused.loops,0);assert.equal(paused.y,.5);
-      await page.waitForTimeout(1000);const later=await exercise();assert.equal(later.completed,paused.completed);
+      await page.waitForTimeout(1000);const later=await exercise();assert.equal(later.completed,paused.completed);assert.equal(later.renderEntries,paused.renderEntries);await assertIdentity();
       assert.equal((await read()).meshes.length,2);
       await click('resume');await click('resume');await waitFrames();await page.waitForTimeout(1000);
       const resumed=await exercise();assert.equal(resumed.loops,1);assert.ok(resumed.completed>later.completed);
-      row.loopEvidence={paused,later,resumed};
+      await assertIdentity();row.loopEvidence={paused,later,resumed};
       row.files.push(await sample(page,canvas,'engine-loop-resumed.png',bg));
       row.resizeEvidence=[];
       for(const [width,scale,action] of [[700,1,null],[700,2,'scale'],[1000,2,'width'],[1000,1,'scale']]){
@@ -1397,8 +1398,21 @@ async function main(){
        row.resizeEvidence.push({widthPercent:width/10,hardwareScaling:scale,css:measured.css,buffer:measured.buffer});
        row.files.push(await sample(page,canvas,'engine-resize-'+width+'-'+scale+'.png',bg));
       }
+      const viewportBefore=await page.evaluate(()=>[innerWidth,innerHeight]);
+      const beforeHide=await exercise();
+      await click('display');
+      await page.waitForFunction(n=>window.__qaExercise().zeroSizeEntries>n,beforeHide.zeroSizeEntries);
+      const hiddenSize=await read(),hiddenLife=await exercise();
+      assert.deepEqual(hiddenSize.css,[0,0]);assert.equal(hiddenLife.resizeEvents,beforeHide.resizeEvents);
+      // The guard skips our explicit resize; the backend may manage its own buffer.
+      await click('display');
+      await page.waitForFunction(n=>{const s=window.__qaReadScene();return window.__qaExercise().resizeEvents>n&&s.css[0]===1000&&s.css[1]===620&&s.buffer[0]===1000&&s.buffer[1]===620;},hiddenLife.resizeEvents);
+      await waitFrames();await assertIdentity();
+      const shownSize=await read();assert.deepEqual(await page.evaluate(()=>[innerWidth,innerHeight]),viewportBefore);
+      row.hiddenResizeEvidence={before:beforeHide,hidden:{css:hiddenSize.css,buffer:hiddenSize.buffer,life:hiddenLife},shown:{css:shownSize.css,buffer:shownSize.buffer,life:await exercise()},viewport:viewportBefore};
+      row.files.push(await sample(page,canvas,'engine-resize-shown.png',bg));
       await click('close');
-      const closed=await exercise();assert.equal(closed.cleanup,1);assert.equal(closed.sceneDisposed,1);assert.equal(closed.engineDisposed,1);assert.equal(closed.loops,0);assert.equal(closed.running,false);
+      const closed=await exercise();assert.equal(closed.disposeCalls,2);assert.equal(closed.cleanup,1);assert.equal(closed.sceneDisposed,1);assert.equal(closed.engineDisposed,1);assert.equal(closed.loops,0);assert.equal(closed.running,false);
       await click('close');await click('resume');await click('toggle');
       await page.evaluate(()=>{window.dispatchEvent(new Event('resize'));document.querySelector('#renderCanvas').style.width='70%';});
       await page.waitForTimeout(1000);
