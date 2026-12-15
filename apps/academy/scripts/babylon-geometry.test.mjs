@@ -376,3 +376,15 @@ test('relay practice: actual world bounds distinguish body, roof and platform cl
   near(m.minimumWorld.y,d.maximumWorld.y);near(l.minimumWorld.y,m.maximumWorld.y);
  }
 }));
+
+
+test('debugging metrics: sums over Mesh records are not unique geometry counts',()=>withScene(scene=>{
+ const box=MeshBuilder.CreateBox('box',{size:1},scene),geometry=box.geometry;
+ const a=box.clone('copy-a',null,true),b=box.clone('copy-b',null,true);
+ assert.ok(a&&b&&geometry);assert.equal(a.geometry,geometry);assert.equal(b.geometry,geometry);
+ const count=()=>({meshes:scene.meshes.length,vertices:scene.meshes.reduce((sum,m)=>sum+m.getTotalVertices(),0),indices:scene.meshes.reduce((sum,m)=>sum+m.getTotalIndices(),0),uniqueGeometry:new Set(scene.meshes.map(m=>m.geometry)).size,enabled:scene.meshes.filter(m=>m.isEnabled()).length});
+ assert.deepEqual(count(),{meshes:3,vertices:72,indices:108,uniqueGeometry:1,enabled:3});
+ a.setEnabled(false);assert.deepEqual(count(),{meshes:3,vertices:72,indices:108,uniqueGeometry:1,enabled:2});
+ a.dispose();assert.equal(scene.getMeshByName('copy-a'),null);assert.deepEqual(count(),{meshes:2,vertices:48,indices:72,uniqueGeometry:1,enabled:2});
+ assert.equal(box.geometry,geometry);assert.equal(b.geometry,geometry);assert.equal(box.getTotalVertices(),24);assert.equal(b.getTotalIndices(),36);
+}));

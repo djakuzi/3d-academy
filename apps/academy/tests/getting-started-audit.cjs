@@ -646,7 +646,21 @@ async function main(){
        return {m,shot};
       };
       if(c.id==='debugging-inspect-objects'){
-       const original=await record('inventory','log'),disabled=await record('disabled','disable'),enabled=await record('enabled','enable'),removed=await record('removed','remove');
+       const original=await record('inventory','log');
+       const experiments=[];
+       for(const [action,visible,visibility,alpha,shared] of [['invisible',false,1,1,true],['zeroVisibility',true,0,1,true],['zeroAlpha',true,1,0,false]]){
+        const hidden=await record(action,action),second=hidden.m.rows[1];
+        assert.deepEqual(hidden.m.totals,[2,48,72]);assert.equal(hidden.m.found,true);assert.equal(hidden.m.sharedMaterial,shared);
+        assert.equal(second.enabled,true);assert.equal(second.visible,visible);close(second.visibility,visibility);close(second.alpha,alpha);
+        assert.deepEqual(hidden.m.rows[0],original.m.rows[0]);assert.equal(hidden.m.materialRegistered,true);assert.equal(hidden.m.privateRegistered,true);
+        const restored=await record(action+'-restored','restoreVisibility');
+        assert.deepEqual(restored.m.rows,original.m.rows);assert.deepEqual(restored.m.totals,original.m.totals);assert.deepEqual(restored.m.counts,original.m.counts);
+        assert.deepEqual(await fs.readFile(path.join(output,restored.shot.file)),await fs.readFile(path.join(output,original.shot.file)));
+        experiments.push({action,hidden: hidden.m,foreground:hidden.shot.foreground});
+       }
+       const disabled=await record('disabled','disable'),enabled=await record('enabled','enable'),removed=await record('removed','remove');
+       for(const experiment of experiments)assert.ok(Math.abs(experiment.foreground-disabled.shot.foreground)<=4,'Only second mesh should be hidden: '+experiment.action);
+       row.visibilityTransfer=experiments;
        for(const entry of [original,disabled,enabled]){
         assert.deepEqual(entry.m.totals,[2,48,72]);assert.equal(entry.m.found,true);assert.equal(entry.m.sharedMaterial,true);assert.equal(entry.m.materialRegistered,true);
         assert.equal(entry.m.rows[0].enabled,true);assert.ok(entry.m.rows.every(mesh=>mesh.visible&&mesh.visibility===1&&mesh.vertices===24&&mesh.indices===36));assert.equal(entry.m.counts.cameras,1);assert.equal(entry.m.counts.loops,1);
@@ -674,8 +688,15 @@ async function main(){
         const wrong=await record('wrong-'+repeat,'wrong');close(wrong.m.angle,Math.PI/2);vector(wrong.m.localPivot,[0,0,0]);vector(wrong.m.worldPivot,[0,0,0]);vector(wrong.m.hinge,[0,0,1]);
         for(const [name,action,angle] of [['fixed','fix',0],['half','half',Math.PI/4],['full','full',Math.PI/2],['reset','zero',0]]){
          const fixed=await record(name+'-'+repeat,action);close(fixed.m.angle,angle);vector(fixed.m.localPivot,[-1,0,0]);vector(fixed.m.worldPivot,[-1,0,0]);vector(fixed.m.hinge,[-1,0,0]);vector(fixed.m.scale,[1,1,1]);vector(fixed.m.dimensions,[2,2,.15]);vector(fixed.m.view,original.m.view);assert.equal(fixed.m.parent,true);assert.equal(fixed.m.vertices,24);assert.equal(fixed.m.indices,36);assert.deepEqual(fixed.m.counts,original.m.counts);assert.ok(fixed.shot.foreground>50);
+         vector(fixed.m.freeEdge,[-1+2*Math.cos(angle),0,-2*Math.sin(angle)]);
          if(angle===0)vector(fixed.m.center,[0,0,0]);else assert.notDeepEqual(fixed.m.center,original.m.center);
         }
+        const wrongUnits=await record('wrong-units-'+repeat,'wrongUnits');close(wrongUnits.m.angle,90);
+        vector(wrongUnits.m.localPivot,[-1,0,0]);vector(wrongUnits.m.worldPivot,[-1,0,0]);vector(wrongUnits.m.hinge,[-1,0,0]);
+        vector(wrongUnits.m.freeEdge,[-1+2*Math.cos(90),0,-2*Math.sin(90)]);
+        assert.ok(Math.hypot(wrongUnits.m.freeEdge[0]+1,wrongUnits.m.freeEdge[2]+2)>.1);
+        assert.deepEqual(wrongUnits.m.counts,original.m.counts);
+        const corrected=await record('units-restored-'+repeat,'full');close(corrected.m.angle,Math.PI/2);vector(corrected.m.hinge,[-1,0,0]);vector(corrected.m.freeEdge,[-1,0,-2]);assert.deepEqual(corrected.m.counts,original.m.counts);
        }
       }
       const lifecycle=()=>page.evaluate(()=>window.__qaDebugLifecycle());
