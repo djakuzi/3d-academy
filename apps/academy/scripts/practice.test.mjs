@@ -83,3 +83,11 @@ test('practice: hundredth-unit sweep distinguishes composition and architecture 
   assert.equal(criteria('architecture',p).every(c=>c.pass),Math.abs(step)>=175&&Math.abs(step)<=270);
  }
 });
+
+test('reproduction geometry regression isolates roof clearance at the composition boundary',()=>{
+ const p={...reference,towerX:1.7};
+ const failing=criteria('architecture',p).filter(c=>!c.pass).map(c=>c.id);
+ assert.deepEqual(failing,['roof-clearance']);
+ assert.ok(criteria('composition',p).every(c=>c.pass));
+ assert.ok(criteria('architecture',{...p,towerX:1.75}).every(c=>c.pass));
+});

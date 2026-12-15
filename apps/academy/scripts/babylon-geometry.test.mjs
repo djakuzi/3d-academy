@@ -356,3 +356,23 @@ test('TRS maps a specific local endpoint rather than only the center and bounds'
  mesh.position.set(3,0,2);mesh.rotation.y=Math.PI/2;mesh.scaling.set(2,1,1);
  point(Vector3.TransformCoordinates(new Vector3(1,0,0),mesh.computeWorldMatrix(true)),[3,0,0]);
 }));
+
+test('relay practice: actual world bounds distinguish body, roof and platform clearance at both edges',()=>withScene(scene=>{
+ const deck=MeshBuilder.CreateBox('deck',{width:6,height:.4,depth:4},scene);deck.position.y=.2;
+ const hull=MeshBuilder.CreateBox('hull',{width:2.4,height:2,depth:2.4},scene);hull.position.y=1.4;
+ const roof=MeshBuilder.CreateBox('roof',{width:2.8,height:.3,depth:2.8},scene);roof.position.y=2.55;
+ const mast=MeshBuilder.CreateCylinder('mast',{height:2.5,diameter:.6,tessellation:16},scene);
+ const lamp=MeshBuilder.CreateSphere('lamp',{diameter:.4},scene);
+ const bounds=mesh=>{mesh.computeWorldMatrix(true);return mesh.getBoundingInfo().boundingBox;};
+ const d=bounds(deck),h=bounds(hull),r=bounds(roof);
+ for(const sign of [-1,1])for(const x of [1.69,1.7,1.75,2.7,2.71]){
+  mast.position.set(sign*x,1.65,0);lamp.position.set(sign*x,3.1,0);
+  const m=bounds(mast),l=bounds(lamp);
+  const gap=b=>sign>0?m.minimumWorld.x-b.maximumWorld.x:b.minimumWorld.x-m.maximumWorld.x;
+  const edge=sign>0?d.maximumWorld.x-m.maximumWorld.x:m.minimumWorld.x-d.minimumWorld.x;
+  near(gap(h),x-1.5);near(gap(r),x-1.7);near(edge,2.7-x);
+  assert.equal(gap(h)>=.2-1e-5&&edge>=-1e-5,x>=1.7&&x<=2.7);
+  assert.equal(gap(r)>=.05-1e-5&&edge>=-1e-5,x>=1.75&&x<=2.7);
+  near(m.minimumWorld.y,d.maximumWorld.y);near(l.minimumWorld.y,m.maximumWorld.y);
+ }
+}));
