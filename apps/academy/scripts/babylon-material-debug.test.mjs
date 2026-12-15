@@ -135,3 +135,49 @@ test('metrics lesson: registered geometry deltas return to baseline after extra 
   extras.forEach(m=>m.dispose());assert.deepEqual(totals(),base);
  }
 }));
+
+test('material ownership: disposing the unused clone does not unregister shared paint',()=>withScene(scene=>{
+ const first=MeshBuilder.CreateBox('first',{},scene),second=MeshBuilder.CreateBox('second',{},scene);
+ const paint=new StandardMaterial('paint',scene),copy=paint.clone('copy');assert.ok(copy);
+ first.material=paint;second.material=copy;
+ second.dispose();assert.ok(scene.materials.includes(copy));
+ assert.equal(scene.meshes.some(mesh=>mesh.material===copy),false);
+ copy.dispose();assert.ok(!scene.materials.includes(copy));assert.ok(scene.materials.includes(paint));assert.equal(first.material,paint);
+}));
+test('material presets edit existing objects without accumulating registered materials',()=>withScene(scene=>{
+ const a=new StandardMaterial('a',scene),b=new StandardMaterial('b',scene);
+ b.diffuseColor=new Color3(.25,.65,.6);
+ const count=scene.materials.length;
+ for(const color of ['#4080ff','#4080ff','#000000','#ffffff','#4080ff']){
+  a.diffuseColor=Color3.FromHexString(color);assert.equal(scene.materials.length,count);
+  assert.deepEqual(b.diffuseColor.asArray(),[.25,.65,.6]);
+ }
+ assert.deepEqual(a.diffuseColor.asArray(),[64/255,128/255,1]);
+ assert.deepEqual(Color3.FromHexString('#000000').asArray(),[0,0,0]);
+ assert.deepEqual(Color3.FromHexString('#ffffff').asArray(),[1,1,1]);
+}));
+test('diffuse channel model combines intensity independently of material and light color',()=>{
+ const material=new Color3(1,.2,.1),light=new Color3(.5,1,.25);
+ for(const [intensity,expected] of [[.8,[.4,.16,.02]],[.4,[.2,.08,.01]]]){
+  material.multiply(light).scale(intensity).asArray().forEach((value,i)=>assert.ok(Math.abs(value-expected[i])<1e-10));
+ }
+ assert.deepEqual(material.asArray(),[1,.2,.1]);assert.deepEqual(light.asArray(),[.5,1,.25]);
+});
+test('opaque orange and half-transparent blue yield different overlap by order',()=>{
+ const orange=[240,110,60],blue=[40,110,210],back=[30,30,30];
+ const over=(front,background,alpha)=>front.map((v,i)=>v*alpha+background[i]*(1-alpha));
+ assert.deepEqual(over(orange,over(blue,back,.5),1),orange);
+ assert.deepEqual(over(blue,over(orange,back,1),.5),[140,110,135]);
+});
+test('independent wireframe cycles preserve material and geometry identities',()=>withScene(scene=>{
+ const meshes=[0,1,2].map(i=>MeshBuilder.CreateBox('box-'+i,{},scene));
+ const shared=new StandardMaterial('shared',scene),copy=shared.clone('copy'),other=new StandardMaterial('other',scene);assert.ok(copy);
+ const materials=[shared,copy,other];meshes.forEach((m,i)=>m.material=materials[i]);
+ const geometries=meshes.map(m=>m.geometry),count=scene.materials.length;
+ for(const wireframe of [false,true,false,true,false,true,false]){
+  copy.wireframe=wireframe;
+  assert.deepEqual(meshes.map(m=>m.material.wireframe),[false,wireframe,false]);
+  assert.equal(scene.materials.length,count);
+  meshes.forEach((m,i)=>{assert.equal(m.material,materials[i]);assert.equal(m.geometry,geometries[i]);});
+ }
+}));
