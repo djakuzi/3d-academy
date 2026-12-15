@@ -1378,6 +1378,7 @@ async function main(){
        for(const [size,detail,action] of [[2,4,null],[2,16,'16'],[2,32,'32'],[1,16,'small'],[3,16,'large']]){
         if(action)await click(action);
         const actual=await geometry();assert.equal(actual.size,size);assert.equal(actual.detail,detail);
+        assert.equal(actual.sharedMaterial,true);assert.equal(actual.previousDisposed,true);
         assert.deepEqual(actual.meshes.map(m=>m.name),['sphere','cylinder']);
         for(const m of actual.meshes){assert.ok(m.vertices>0&&m.indices>0);assert.equal(m.indices%3,0);assert.equal(m.triangles,m.indices/3);}
         for(const m of (await read()).meshes){close(m.world[1],size);assert.equal(m.material,actual.material);}
@@ -1387,6 +1388,24 @@ async function main(){
         const values=row.detail.map(r=>r.meshes[i]);
         for(let j=1;j<3;j++){assert.ok(values[j].vertices>values[j-1].vertices);assert.ok(values[j].indices>values[j-1].indices);}
         assert.deepEqual(values[1],values[3]);assert.deepEqual(values[1],values[4]);
+       }
+       // Compare a rebuilt diameter-3 sphere against a scaled diameter-2 sphere.
+       const readSphere=async()=>{const s=await read();assert.equal(s.meshes.length,2);return s.meshes.find(m=>m.name==='sphere');};
+       const large=await readSphere();await click('16');
+       const original=await readSphere();const originalCounts=await geometry();close(original.local[1],2);
+       assert.equal(originalCounts.sharedMaterial,true);assert.equal(originalCounts.previousDisposed,true);
+       await capture('scaling-original');
+       row.scalingEvidence={large,original,steps:[]};
+       for(const action of ['scale','scale','unscale']){
+        await click(action);
+        const sphere=await readSphere(),actual=await geometry();
+        const scaled=action==='scale';
+        vector(sphere.local,original.local);vector(sphere.world,scaled?large.world:original.world);
+        vector(sphere.scale,scaled?[1.5,1.5,1.5]:[1,1,1]);vector(sphere.position,original.position);
+        assert.deepEqual(actual.meshes,originalCounts.meshes);
+        assert.equal(actual.scaleGeometryPreserved,true);assert.equal(actual.sharedMaterial,true);
+        const cylinder=(await read()).meshes.find(m=>m.name==='cylinder');vector(cylinder.scale,[1,1,1]);close(cylinder.world[1],2);
+        row.scalingEvidence.steps.push({action,sphere,cylinder,geometry:actual});await capture('scaling-'+row.scalingEvidence.steps.length);
        }
       }
      }else if(c.id==='engine-scene-exercise'){

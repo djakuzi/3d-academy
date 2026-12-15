@@ -261,18 +261,20 @@ function geometryVariants(data){
  const detail=exercise('geometry-detail','MeshBuilder, Mesh',[
   'world.mesh.dispose();',
   'let sphere:Mesh|undefined,cylinder:Mesh|undefined;',
-  'let size=2,detail=4;',
+  'let size=2,detail=4,previousDisposed=true;',
+  'let scaleSource:Mesh["geometry"]|undefined;',
   'function rebuild(nextSize:number,nextDetail:number){',
-  ' sphere?.dispose();cylinder?.dispose();size=nextSize;detail=nextDetail;',
+  ' const previous=[sphere,cylinder];sphere?.dispose();cylinder?.dispose();size=nextSize;detail=nextDetail;',
+  ' previousDisposed=previous.every(m=>!m||(m.isDisposed()&&!scene.meshes.includes(m)));scaleSource=undefined;',
   ' sphere=MeshBuilder.CreateSphere("sphere",{diameter:size,segments:detail},scene);',
   ' cylinder=MeshBuilder.CreateCylinder("cylinder",{height:size,diameter:size,tessellation:detail},scene);',
   ' sphere.position.x=-2;cylinder.position.x=2;sphere.material=world.material;cylinder.material=world.material;',
   '}',
   'world.camera.radius=10;world.camera.alpha=-Math.PI/2;world.camera.beta=Math.PI/3;',
   'rebuild(2,4);',
-  'const geometryActions:Record<string,()=>void>={"qa-16":()=>rebuild(2,16),"qa-32":()=>rebuild(2,32),"qa-small":()=>rebuild(1,16),"qa-large":()=>rebuild(3,16)};',
-  'Object.assign(window,{__qaGeometry:()=>({size,detail,meshes:scene.meshes.map(m=>({name:m.name,vertices:m.getTotalVertices(),indices:m.getTotalIndices(),triangles:m.getTotalIndices()/3})),material:world.material.name})});'
- ].join('\n'),[['16','Detail 16'],['32','Detail 32'],['small','Size 1, detail 16'],['large','Size 3, detail 16']]);
+  'const geometryActions:Record<string,()=>void>={"qa-16":()=>rebuild(2,16),"qa-32":()=>rebuild(2,32),"qa-small":()=>rebuild(1,16),"qa-large":()=>rebuild(3,16),"qa-scale":()=>{if(!sphere)throw new Error("Missing sphere");scaleSource=sphere.geometry;sphere.scaling.setAll(1.5);},"qa-unscale":()=>sphere?.scaling.setAll(1)};',
+  'Object.assign(window,{__qaGeometry:()=>({size,detail,meshes:scene.meshes.map(m=>({name:m.name,vertices:m.getTotalVertices(),indices:m.getTotalIndices(),triangles:m.getTotalIndices()/3})),material:world.material.name,sharedMaterial:scene.materials.includes(world.material)&&scene.meshes.every(m=>m.material===world.material),previousDisposed,scaleGeometryPreserved:scaleSource!==undefined&&sphere?.geometry===scaleSource})});'
+ ].join('\n'),[['16','Detail 16'],['32','Detail 32'],['small','Size 1, detail 16'],['large','Size 3, detail 16'],['scale','Scale sphere by 1.5'],['unscale','Restore sphere scale']]);
  const plane=exercise('geometry-plane','MeshBuilder, Color3',[
   'world.mesh.dispose();',
   'const plane=MeshBuilder.CreatePlane("plane",{size:2},scene);plane.material=world.material;',
