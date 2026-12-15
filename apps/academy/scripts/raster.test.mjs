@@ -12,3 +12,9 @@ test('lesson practice distinguishes unchanged coverage from an added cell',()=>{
  assert.deepEqual(samples[1],samples[2]);
  assert.equal(samples[2].filter((value,i)=>value!==samples[3][i]).length,1);
 });
+
+test('equal coverage counts can hide different raster patterns',()=>{
+ const a=coverage(triangleAt(0),6),b=coverage(triangleAt(.05),6);
+ assert.equal(a.filter(Boolean).length,6);assert.equal(b.filter(Boolean).length,6);
+ assert.equal(a.filter((value,i)=>value!==b[i]).length,2);
+});

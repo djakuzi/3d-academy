@@ -34,7 +34,7 @@ export default function FrameExplorer(){
     {world.map((p,i)=><g key={i}><circle cx={p[0]} cy={p[1]} r="3" fill="#ffc16b"/><text x={p[0]+7} y={p[1]-7} fill="#e7f2f7" fontSize="12">{'ABC'[i]}</text></g>)}
     <circle cx={camera[0]} cy={camera[1]} r="5" fill="#ffc16b"/>
     <text x="12" y="169" fill="#ffc16b" fontSize="12">Камера (0, 0, 0)</text>
-    <text x="12" y="18" fill="#d3e2ec" fontSize="11">Вид сбоку, условная проекция</text>
+    <text x="12" y="18" fill="#d3e2ec" fontSize="11">Условная пространственная схема</text>
    </g>:step===1?<g>
     <rect x={viewport.x} y={viewport.y} width={viewport.size} height={viewport.size} stroke="#8ba9bc" fill="none"/>
     <polygon points={polygon(image)} fill="#63cdb6" stroke="#dcfff6"/>
