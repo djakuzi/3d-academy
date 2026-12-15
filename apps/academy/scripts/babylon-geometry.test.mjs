@@ -249,3 +249,50 @@ test('handedness lesson: selecting RH does not rewrite a Vector3 or its mesh coo
  assert.deepEqual(mesh.position.asArray(),[2,1,-3]);
  assert.deepEqual(mesh.getAbsolutePosition().asArray(),[2,1,-3]);
 }));
+
+test('Geometry clone: separating buffers preserves world bounds and material',()=>withScene(scene=>{
+ const original=MeshBuilder.CreateBox('panel',{size:2},scene);
+ original.material=new StandardMaterial('paint',scene);
+ const copy=original.clone('panel-2');assert.ok(copy);copy.position.x=3;
+ const xRange=mesh=>{mesh.computeWorldMatrix(true);const b=mesh.getBoundingInfo().boundingBox;return [b.minimumWorld.x,b.maximumWorld.x];};
+ assert.deepEqual(xRange(original),[-1,1]);assert.deepEqual(xRange(copy),[2,4]);
+ copy.scaling.setAll(2);assert.deepEqual(xRange(copy),[1,5]);
+ copy.makeGeometryUnique();assert.notEqual(copy.geometry,original.geometry);
+ assert.equal(copy.material,original.material);assert.deepEqual(xRange(copy),[1,5]);assert.deepEqual(xRange(original),[-1,1]);
+}));
+test('Vertex records at one cube corner retain three independent normal directions',()=>withScene(scene=>{
+ const box=MeshBuilder.CreateBox('box',{size:2},scene);
+ const positions=box.getVerticesData(VertexBuffer.PositionKind),normals=box.getVerticesData(VertexBuffer.NormalKind);
+ const found=[];
+ for(let i=0;i<positions.length;i+=3)if([0,1,2].every(j=>Math.abs(positions[i+j]-1)<1e-5)){
+  found.push(Array.from(normals.slice(i,i+3),v=>Math.round(v)||0).join(','));
+ }
+ assert.deepEqual(found.sort(),['0,0,1','0,1,0','1,0,0']);
+}));
+test('An in-range index triple can have zero area',()=>{
+ const points=[new Vector3(-1,-1,0),new Vector3(1,-1,0),new Vector3(1,1,0),new Vector3(-1,1,0)];
+ const area=([a,b,c])=>Vector3.Cross(points[b].subtract(points[a]),points[c].subtract(points[a])).length()/2;
+ near(area([0,1,2]),2);near(area([0,2,1]),2);near(area([0,2,2]),0);
+});
+test('Primitive contacts adapt to a taller base',()=>withScene(scene=>{
+ const base=MeshBuilder.CreateBox('base',{width:4,height:.4,depth:4},scene);
+ const mast=MeshBuilder.CreateCylinder('mast',{height:2,diameter:.4},scene);
+ const beacon=MeshBuilder.CreateSphere('beacon',{diameter:.6},scene);
+ const range=mesh=>{mesh.computeWorldMatrix(true);const b=mesh.getBoundingInfo().boundingBox;return [b.minimumWorld.y,b.maximumWorld.y];};
+ for(const h of [.4,.6,.4]){
+  base.scaling.y=h/.4;base.position.y=h/2;mast.position.y=h+1;beacon.position.y=h+2+.3;
+  const a=range(base),b=range(mast),c=range(beacon);
+  near(a[0],0);near(a[1],h);near(b[0],a[1]);near(b[1],h+2);near(c[0],b[1]);near(c[1],h+2.6);
+ }
+}));
+test('Scaling a sphere preserves its local geometry while matching rebuilt world size',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateSphere('scaled',{diameter:2,segments:16},scene);
+ const other=MeshBuilder.CreateSphere('rebuilt',{diameter:3,segments:16},scene);
+ const geometry=mesh.geometry,positions=Array.from(mesh.getVerticesData(VertexBuffer.PositionKind));
+ mesh.scaling.setAll(1.5);mesh.computeWorldMatrix(true);other.computeWorldMatrix(true);
+ assert.equal(mesh.geometry,geometry);assert.deepEqual(Array.from(mesh.getVerticesData(VertexBuffer.PositionKind)),positions);
+ assert.equal(mesh.getTotalVertices(),other.getTotalVertices());assert.equal(mesh.getTotalIndices(),other.getTotalIndices());
+ const a=mesh.getBoundingInfo().boundingBox,b=other.getBoundingInfo().boundingBox;
+ point(a.maximumWorld.subtract(a.minimumWorld),b.maximumWorld.subtract(b.minimumWorld).asArray());
+ point(a.maximum.subtract(a.minimum).scale(1.5),b.maximum.subtract(b.minimum).asArray());
+}));
