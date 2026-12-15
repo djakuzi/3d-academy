@@ -239,13 +239,13 @@ function geometryVariants(data){
   'world.camera.alpha=-Math.PI/2;world.camera.beta=Math.PI/2;world.camera.radius=5;',
   'rebuild(full,false);',
   'const geometryActions:Record<string,()=>void>={',
-  ' "qa-single":()=>rebuild([0,1,2],false), "qa-full":()=>rebuild(full,false),',
+  ' "qa-single":()=>rebuild([0,1,2],false), "qa-degenerate":()=>rebuild([0,1,2,0,2,2],false), "qa-full":()=>rebuild(full,false),',
   ' "qa-mixed":()=>rebuild(mixed,true), "qa-back":()=>{world.camera.alpha=Math.PI/2;},',
   ' "qa-front":()=>{world.camera.alpha=-Math.PI/2;},',
   ' "qa-restore":()=>{rebuild(full,false);world.camera.alpha=-Math.PI/2;material.disableLighting=false;material.emissiveColor=Color3.Black();}',
   '};',
   'Object.assign(window,{__qaGeometry:()=>({vertices:quad.getTotalVertices(),indices:Array.from(quad.getIndices()||[]),culling:material.backFaceCulling,disableLighting:material.disableLighting,emissive:material.emissiveColor.asArray(),alpha:world.camera.alpha,meshes:scene.meshes.length})});'
- ].join('\n'),[['single','One triangle'],['full','Both triangles'],['mixed','Mixed winding'],['back','Opposite side'],['front','Initial side'],['restore','Restore']]);
+ ].join('\n'),[['single','One triangle'],['degenerate','Degenerate second triangle'],['full','Both triangles'],['mixed','Mixed winding'],['back','Opposite side'],['front','Initial side'],['restore','Restore']]);
  const station=exercise('geometry-station','MeshBuilder, Vector3',[
   'world.mesh.dispose();',
   'const base=MeshBuilder.CreateBox("base",{width:4,height:.4,depth:4},scene);base.position.y=.2;',
@@ -253,8 +253,11 @@ function geometryVariants(data){
   'const beacon=MeshBuilder.CreateSphere("beacon",{diameter:.6},scene);beacon.position.y=2.7;',
   'for(const object of [base,mast,beacon])object.material=world.material;',
   'world.camera.setTarget(new Vector3(0,1.5,0));world.camera.radius=10;world.camera.alpha=-Math.PI/2;world.camera.beta=Math.PI/2;',
-  'const geometryActions:Record<string,()=>void>={"qa-above":()=>{world.camera.alpha=-Math.PI/3;world.camera.beta=Math.PI/3;}};'
- ].join('\n'),[['above','Oblique view']]);
+  'const parts=[base,mast,beacon], geometries=parts.map(m=>m.geometry), materials=parts.map(m=>m.material);',
+  'function setHeight(h:number){base.scaling.y=h/.4;base.position.y=h/2;mast.position.y=h+1;beacon.position.y=h+2.3;}',
+  'const geometryActions:Record<string,()=>void>={"qa-above":()=>{world.camera.alpha=-Math.PI/3;world.camera.beta=Math.PI/3;},"qa-tall":()=>setHeight(.6),"qa-original":()=>setHeight(.4)};',
+  'Object.assign(window,{__qaGeometry:()=>({identities:scene.meshes.length===3&&parts.every((m,i)=>scene.meshes.includes(m)&&m.geometry===geometries[i]&&m.material===materials[i])})});'
+ ].join('\n'),[['above','Oblique view'],['tall','Base height .6'],['original','Base height .4']]);
  const detail=exercise('geometry-detail','MeshBuilder, Mesh',[
   'world.mesh.dispose();',
   'let sphere:Mesh|undefined,cylinder:Mesh|undefined;',

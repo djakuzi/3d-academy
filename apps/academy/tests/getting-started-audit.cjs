@@ -1323,7 +1323,15 @@ async function main(){
        await waitFrames();const initial=await capture('full');
        assert.ok(initial.foreground>100);row.winding=[await check(full,false)];
        const half=frame=>assert.ok(frame.foreground>initial.foreground*.35&&frame.foreground<initial.foreground*.65,'Expected about half of the full quad coverage');
-       await click('single');row.winding.push(await check([0,1,2],false));half(await capture('single'));
+       await click('single');row.winding.push(await check([0,1,2],false));const single=await capture('single');half(single);
+       await click('degenerate');row.winding.push(await check([0,1,2,0,2,2],false));const degenerate=await capture('degenerate');
+       assert.ok(Math.abs(degenerate.foreground-single.foreground)<=4,'Degenerate second triangle must not add filled coverage');
+       // Same camera, material and triangle: compare the actual rendered pixels,
+       // not just the equal count of non-background samples.
+       const singlePixels=await fs.readFile(path.join(output,single.file));
+       const degeneratePixels=await fs.readFile(path.join(output,degenerate.file));
+       assert.deepEqual(degeneratePixels,singlePixels);
+       row.degenerateEvidence={single,degenerate,indices:[0,1,2,0,2,2],equalImage:true};
        await click('full');row.winding.push(await check(full,false));
        const restoredFull=await capture('full-restored');assert.ok(Math.abs(restoredFull.foreground-initial.foreground)<=4);
        await click('mixed');row.winding.push(await check(mixed,true));half(await capture('mixed-front'));
@@ -1331,14 +1339,20 @@ async function main(){
        await click('front');const front=await check(mixed,true);close(front.alpha,-Math.PI/2);row.winding.push(front);half(await capture('mixed-front-again'));
        await click('restore');const restored=await check(full,false);assert.equal(restored.disableLighting,false);vector(restored.emissive,[0,0,0]);row.winding.push(restored);await capture('restored-material');
       }else if(c.id==='geometry-station'){
-       const check=async()=>{
+       const check=async(h=.4)=>{
         const meshes=(await read()).meshes;
         assert.deepEqual(meshes.map(m=>m.name),['base','mast','beacon']);
-        const expected=[[0,.4],[.4,2.4],[2.4,3]];
-        meshes.forEach((m,i)=>{close(m.position[0],0);close(m.position[2],0);close(m.min[1],expected[i][0]);close(m.max[1],expected[i][1]);});
+        const expected=[[0,h],[h,h+2],[h+2,h+2.6]];
+        const centers=[h/2,h+1,h+2.3];
+        meshes.forEach((m,i)=>{close(m.position[0],0);close(m.position[2],0);close(m.position[1],centers[i]);close(m.min[1],expected[i][0]);close(m.max[1],expected[i][1]);});
+        assert.equal((await geometry()).identities,true);
         return meshes;
        };
-       row.station={side:await check()};close(state.orbit[1],Math.PI/2);
+       row.station={side:await check(),heightChanges:[]};close(state.orbit[1],Math.PI/2);
+       for(const [button,h] of [['tall',.6],['tall',.6],['original',.4]]){
+        await click(button);const meshes=await check(h);
+        row.station.heightChanges.push({height:h,meshes,identities:true});await capture('base-height-'+row.station.heightChanges.length);
+       }
        await click('above');row.station.oblique=await check();
        close((await read()).orbit[1],Math.PI/3);await capture('oblique');
       }else if(c.id==='geometry-plane'){

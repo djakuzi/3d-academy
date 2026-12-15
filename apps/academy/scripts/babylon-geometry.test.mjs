@@ -75,10 +75,10 @@ test('first mesh lesson: source dimensions, world dimensions and separation',()=
   const bounds=mesh.getBoundingInfo().boundingBox;
   return {local:bounds.maximum.subtract(bounds.minimum),world:bounds.maximumWorld.subtract(bounds.minimumWorld),min:bounds.minimumWorld.x,max:bounds.maximumWorld.x};
  };
- large.scaling.setAll(2);small.position.x=-2;
+ large.scaling.setAll(2);small.position.x=-2.5;
  const a=dimensions(large),b=dimensions(small);
  point(a.local,[1.5,1.5,1.5]);point(a.world,[3,3,3]);point(b.world,[.75,.75,.75]);
- near(a.min-b.max,.125);
+ near(a.min-b.max,.625);
  assert.equal(large.getTotalVertices(),24);
  const one=MeshBuilder.CreateBox('practice-small',{size:1},scene),two=MeshBuilder.CreateBox('practice-large',{size:2},scene);
  one.position.x=-2;two.position.x=2;one.scaling.setAll(2);
