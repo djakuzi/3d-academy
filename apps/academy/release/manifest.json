@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "target": "Academy Evolution",
-  "publicationApproved": true,
+  "target": "Babylon.js Beginner",
+  "publicationApproved": false,
   "requiredCourses": [
     {
       "courseId": "babylon",
