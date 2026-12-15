@@ -883,8 +883,33 @@ async function auditVisuals(browser,address,output){
          assert.ok(shot.file.endsWith('-exponent-'+exponent+'-canvas.png'));
          exponentStates.push(shot);
         }
-        assert.deepEqual(exponentStates[0].bounds,exponentStates[1].bounds,'Changing exponent must not change geometric cone bounds');
-        assert.equal(exponentStates[0].count,exponentStates[1].count,'Changing exponent must not change geometric cone guide pixels');
+        const [low,high]=exponentStates;
+        // Antialiased guide pixels blend with the changing background; exact
+        // geometry is independently checked in the runtime vertex-buffer audit.
+        assert.ok(low.bounds.every((value,i)=>Math.abs(value-high.bounds[i])<=1),'Changing exponent must preserve projected cone bounds');
+        assert.ok(Math.abs(low.count-high.count)<=Math.max(4,low.count*.1),'Cone guide must remain visible with comparable coverage');
+        const pngs=await Promise.all([low,high].map(shot=>fs.readFile(path.join(output,shot.file))));
+        const lighting=await page.evaluate(async encoded=>{
+         async function decode(data){
+          const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+          const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+          const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
+          return {width:canvas.width,height:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data};
+         }
+         const [a,b]=await Promise.all(encoded.map(decode));
+         if(a.width!==b.width||a.height!==b.height)throw new Error('SpotLight comparison requires an unchanged viewport');
+         const gold=(r,g,b)=>r>180&&g>145&&g>r*.68&&b<g*.6;
+         let darkened=0,brightened=0;
+         for(let i=0;i<a.pixels.length;i+=4){
+          if(gold(a.pixels[i],a.pixels[i+1],a.pixels[i+2])||gold(b.pixels[i],b.pixels[i+1],b.pixels[i+2]))continue;
+          const delta=(a.pixels[i]+a.pixels[i+1]+a.pixels[i+2]-b.pixels[i]-b.pixels[i+1]-b.pixels[i+2])/3;
+          if(delta>5)darkened++;else if(delta< -5)brightened++;
+         }
+         return {width:a.width,height:a.height,darkened,brightened};
+        },pngs.map(png=>png.toString('base64')));
+        row.spotExponentLighting=lighting;
+        assert.ok(lighting.darkened>=Math.max(50,lighting.width*lighting.height*.003),'Increasing exponent must visibly reduce off-axis lighting');
+        assert.ok(lighting.brightened<=Math.max(10,lighting.darkened*.1),'Increasing exponent must not substantially brighten the scene');
        }
        if(['BEG-V046','BEG-V047','BEG-V048','BEG-V049','BEG-V051'].includes(item.id)){
         await lab.getByRole('button',{name:'Сброс',exact:true}).click();

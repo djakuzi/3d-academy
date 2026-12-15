@@ -174,7 +174,11 @@ async function auditResolution(lab,output,mode){
 async function auditLabs(browser,address,output){
  const report=[];
  await fs.mkdir(output,{recursive:true});
- for(const mode of [{name:'desktop-dark',theme:'dark',width:1440,height:1000},{name:'mobile-light',theme:'light',width:390,height:844}]){
+ const modes=[{name:'desktop-dark',theme:'dark',width:1440,height:1000},{name:'mobile-light',theme:'light',width:390,height:844}];
+ const activeModes=process.env.LAB_MODE?modes.filter(mode=>mode.name===process.env.LAB_MODE):modes;
+ assert.ok(activeModes.length,'Unknown LAB_MODE: '+process.env.LAB_MODE);
+ const modeCount=activeModes.length;
+ for(const mode of activeModes){
   const context=await browser.newContext({viewport:{width:mode.width,height:mode.height},colorScheme:mode.theme});
   await context.addInitScript(theme=>localStorage.setItem('theme',theme),mode.theme);
   const page=await context.newPage();
@@ -332,30 +336,34 @@ async function auditLabs(browser,address,output){
     }catch(error){row.failed=true;row.error=error.stack||String(error);row.errors=[...errors];row.errorStacks=[...errorStacks];if(webgl)row.resourceFailureEvents=await resourceAudit.events(page).catch(()=>[]);try{await page.screenshot({path:path.join(output,mode.name+'-'+id+'-error.png')});}catch{}}
     report.push(row);
     console.log(mode.name+' / '+id+': '+(row.failed?'FAIL':'OK'));
+    if(row.failed)console.error(row.error);
+    // Persist evidence as each scenario finishes, including partial runs.
+    await fs.writeFile(path.join(output,'labs.json'),JSON.stringify(report,null,2));
    }
   }finally{await context.close();await fs.writeFile(path.join(output,'labs.json'),JSON.stringify(report,null,2));}
  }
  // Keep the existing array format; a companion identity prevents ambiguity in future evidence reviews.
- await fs.writeFile(path.join(output,'labs-identity.json'),JSON.stringify({sha:process.env.GITHUB_SHA||null,browser:browser.version(),node:process.version,modes:['desktop-dark','mobile-light'],rows:report.length},null,2));
+ await fs.writeFile(path.join(output,'labs-identity.json'),JSON.stringify({sha:process.env.GITHUB_SHA||null,browser:browser.version(),node:process.version,modes:activeModes.map(mode=>mode.name),rows:report.length},null,2));
+ assert.equal(report.length,demos.length*modeCount,'Every selected lab scenario must execute');
  const failed=report.filter(r=>r.failed);
  console.log('Lab audit: '+report.length+' checks, '+failed.length+' failures');
  assert.deepEqual(failed,[],'Lab smoke checks failed');
- assert.equal(report.filter(r=>r.sceneBehavior).length,2,'Expected first-scene pixel and resize coverage in both modes');
- assert.equal(report.filter(r=>r.resetChecked).length,46,'Expected reset coverage: 23 scenarios × 2 modes');
- assert.equal(report.filter(r=>r.resolutionEvidence?.length===6).length,2,'Expected all six resolution model states in both modes');
- assert.equal(report.filter(r=>r.resourceEvidence?.firstRelease&&r.resourceEvidence?.secondRelease).length,30,'Expected actual cleanup evidence for 15 GPU labs × 2 modes');
- assert.equal(report.filter(r=>r.manualEvidence?.manualFrames===3).length,2,'Expected manual/continuous/resize frame audit in both modes');
- assert.equal(report.filter(r=>r.vectorModes?.length===4).length,2,'Expected all four vector modes in both viewports');
- assert.equal(report.filter(r=>r.geometryRuntime?.states.length===13).length,2,'Expected geometry ownership and buffer evidence in both modes');
- assert.equal(report.filter(r=>r.transformRuntime?.states.length===9).length,2,'Expected world transform and ownership evidence in both modes');
- assert.equal(report.filter(r=>r.spacePivotResize?.resize?.restoredFile).length,4,'Expected active Space/Pivot resize and reset evidence in both modes');
- assert.equal(report.filter(r=>r.cameraProjectionRuntime?.states.length===12).length,2,'Expected actual camera matrices, bounds and resize in both modes');
- assert.equal(report.filter(r=>r.cameraNavigationRuntime?.states.length===13).length,2,'Expected real pointer/wheel/keyboard, detached controls and reset in both modes');
- assert.equal(report.filter(r=>r.lightRuntime?.states.length===15).length,2,'Expected four light types, SpotLight angle/exponent, guide geometry, resize and reset');
- assert.equal(report.filter(r=>r.materialRuntime?.states.length===14).length,2,'Expected actual material references/properties and resize/reset');
- assert.equal(report.filter(r=>r.brokenRuntime?.states.length===6).length,2,'Expected all six fault/repair pairs, actual depth and resize');
- assert.equal(report.filter(r=>r.metricsRuntime?.states.length===5).length,2,'Expected actual load ownership, journal, resize and reset');
- assert.equal(report.filter(r=>r.relayRuntime?.states.length===7).length,2,'Expected actual relay geometry, reference roundtrip and resize');
- assert.equal(report.filter(r=>r.outpostRuntime?.states.length===9).length,2,'Expected actual reference outpost state, hinge ray, resize and reset');
+ assert.equal(report.filter(r=>r.sceneBehavior).length,modeCount,'Expected first-scene pixel and resize coverage in each selected mode');
+ assert.equal(report.filter(r=>r.resetChecked).length,23*modeCount,'Expected reset coverage: 23 scenarios per selected mode');
+ assert.equal(report.filter(r=>r.resolutionEvidence?.length===6).length,modeCount,'Expected all six resolution model states in each selected mode');
+ assert.equal(report.filter(r=>r.resourceEvidence?.firstRelease&&r.resourceEvidence?.secondRelease).length,15*modeCount,'Expected actual cleanup evidence for 15 GPU labs per selected mode');
+ assert.equal(report.filter(r=>r.manualEvidence?.manualFrames===3).length,modeCount,'Expected manual/continuous/resize frame audit in each selected mode');
+ assert.equal(report.filter(r=>r.vectorModes?.length===4).length,modeCount,'Expected all four vector modes in each selected mode');
+ assert.equal(report.filter(r=>r.geometryRuntime?.states.length===13).length,modeCount,'Expected geometry ownership and buffer evidence in each selected mode');
+ assert.equal(report.filter(r=>r.transformRuntime?.states.length===9).length,modeCount,'Expected world transform and ownership evidence in each selected mode');
+ assert.equal(report.filter(r=>r.spacePivotResize?.resize?.restoredFile).length,2*modeCount,'Expected active Space/Pivot resize and reset evidence in each selected mode');
+ assert.equal(report.filter(r=>r.cameraProjectionRuntime?.states.length===12).length,modeCount,'Expected actual camera matrices, bounds and resize in each selected mode');
+ assert.equal(report.filter(r=>r.cameraNavigationRuntime?.states.length===13).length,modeCount,'Expected real pointer/wheel/keyboard, detached controls and reset in each selected mode');
+ assert.equal(report.filter(r=>r.lightRuntime?.states.length===15).length,modeCount,'Expected four light types, SpotLight angle/exponent, guide geometry, resize and reset');
+ assert.equal(report.filter(r=>r.materialRuntime?.states.length===14).length,modeCount,'Expected actual material references/properties and resize/reset');
+ assert.equal(report.filter(r=>r.brokenRuntime?.states.length===6).length,modeCount,'Expected all six fault/repair pairs, actual depth and resize');
+ assert.equal(report.filter(r=>r.metricsRuntime?.states.length===5).length,modeCount,'Expected actual load ownership, journal, resize and reset');
+ assert.equal(report.filter(r=>r.relayRuntime?.states.length===7).length,modeCount,'Expected actual relay geometry, reference roundtrip and resize');
+ assert.equal(report.filter(r=>r.outpostRuntime?.states.length===9).length,modeCount,'Expected actual reference outpost state, hinge ray, resize and reset');
 }
 module.exports={auditLabs};

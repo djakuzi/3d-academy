@@ -303,6 +303,10 @@ jobs:
 
   laboratories:
     needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [desktop-dark, mobile-light]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -322,13 +326,14 @@ jobs:
       - name: Browser verification
         env:
           PREVIEW_DIR: ${{ runner.temp }}/academy-preview
+          LAB_MODE: ${{ matrix.mode }}
           QA_DIR: ${{ runner.temp }}/academy-qa
         run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/academy/tests/browser.cjs --labs-only
       - name: Save browser audit evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: documentation-lab-audit
+          name: documentation-lab-audit-${{ matrix.mode }}
           path: ${{ runner.temp }}/academy-qa
           if-no-files-found: warn
 

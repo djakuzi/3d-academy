@@ -68,7 +68,10 @@ async function auditLightRuntime(args){
  await slider('angle','Полный угол конуса',55);await slider('exponent','Показатель углового затухания',1);await record('spot-exponent-1');
  await slider('exponent','Показатель углового затухания',8);await record('spot-exponent-8');
  const code=await lab.locator('.lab-code code').textContent();assert.ok(code?.includes(', 8, scene'),'Generated SpotLight code must reflect exponent=8');
- const status=await lab.getByRole('status').textContent();assert.ok(status?.includes('0.38'),'SpotLight edge angular factor must reflect angle=55° and exponent=8');
+ const status=await lab.getByRole('status').filter({hasText:'Угловой множитель у края'}).textContent();assert.ok(status?.includes('0.38'),'SpotLight edge angular factor must reflect angle=55° and exponent=8');
+ const [low,high]=states.slice(-2).map(s=>s.frame.snapshot);
+ assert.deepEqual(low.cone.points,high.cone.points,'Exponent must not alter actual cone geometry');
+ assert.deepEqual(low.guide.points,high.guide.points,'Exponent must not alter actual direction guide');
  const resize=await resizeAndRestore(args,args.id,'light-runtime-spot-exponent-8');await record('spot-restored');
  await lab.getByRole('button',{name:'Сброс',exact:true}).click();Object.assign(expected,{kind:'directional',enabled:true,fill:true,intensity:1,azimuth:0,x:0,height:4,range:10,angle:55,exponent:2,color:'#ffffff',ground:'#303a50'});await record('reset');
  return {states,resize};
