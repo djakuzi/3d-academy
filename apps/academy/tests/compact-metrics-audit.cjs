@@ -110,6 +110,7 @@ async function auditCompactMetrics(browser,address,output){
        }else{
         assert.equal(card.display,'block','Desktop readout layout must remain unchanged');
         assert.ok(card.value.height<=card.value.font*1.6,'Desktop metric values must stay on one line: '+card.value.text);
+        assert.ok(card.value.font>=16,'Keep desktop numeric values readable');
        }
       }
       assert.ok(row.layout.controls.length>0);
