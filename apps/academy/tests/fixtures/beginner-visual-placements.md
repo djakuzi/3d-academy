@@ -54,7 +54,7 @@ Canonical test data for visual-audit.cjs and visual-inventory.test.mjs. The orig
 | BEG-V048 | lighting/light-combination | 35 | LightStudio: directional, combine=true | Вклад источников света |
 | BEG-V049 | lighting/light | 37 | LightStudio: directional | Роль света в сцене |
 | BEG-V050 | lighting/point | 33 | LightStudio: point | Положение и расстояние |
-| BEG-V051 | lighting/spot | 33 | LightStudio: spot | Конус и направление |
+| BEG-V051 | lighting/spot | 33 | LightStudio: spot | Конус, направление и угловое затухание |
 | BEG-V052 | materials/alpha | 23 | AlphaLab | Порядок смешивания, alpha=0/1 |
 | BEG-V053 | materials/alpha | 36 | MaterialStudio: alpha | Прозрачность, перекрытие |
 | BEG-V054 | materials/color | 38 | MaterialStudio: color | Компоненты цвета |

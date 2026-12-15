@@ -859,7 +859,7 @@ async function auditVisuals(browser,address,output){
         for(const angle of [20,55,100]){
          await setSlider('Полный угол конуса',angle);
          const radius=(3*Math.tan(angle*Math.PI/360)).toFixed(2);
-         await lab.getByRole('status').filter({hasText:'Радиус идеального конуса на расстоянии 3 вдоль оси: '+radius+' ед.'}).waitFor();
+         await lab.getByRole('status').filter({hasText:'Радиус идеального конуса на глубине 3: '+radius+' ед.'}).waitFor();
          await assertCode(angle+' * Math.PI / 180');
          await settle();await capture('cone-'+angle);
          const shot=row.spotGuidePixels.at(-1);
@@ -871,6 +871,20 @@ async function auditVisuals(browser,address,output){
          assert.ok(next.bounds[1]-next.bounds[0]>prior.bounds[1]-prior.bounds[0],'Larger angle should widen the fixed-view guide');
          assert.ok(next.count>prior.count,'Larger angle should have more guide pixels');
         }
+        await setSlider('Полный угол конуса',55);
+        const exponentStates=[];
+        for(const exponent of [1,8]){
+         await setSlider('Показатель углового затухания',exponent);
+         const edgeFactor=exponent===1?'0.89':'0.38';
+         await lab.getByRole('status').filter({hasText:'Угловой множитель у края (без учёта дальности): '+edgeFactor}).waitFor();
+         await assertCode('55 * Math.PI / 180, '+exponent+', scene');
+         await settle();await capture('exponent-'+exponent);
+         const shot=row.spotGuidePixels.at(-1);
+         assert.ok(shot.file.endsWith('-exponent-'+exponent+'-canvas.png'));
+         exponentStates.push(shot);
+        }
+        assert.deepEqual(exponentStates[0].bounds,exponentStates[1].bounds,'Changing exponent must not change geometric cone bounds');
+        assert.equal(exponentStates[0].count,exponentStates[1].count,'Changing exponent must not change geometric cone guide pixels');
        }
        if(['BEG-V046','BEG-V047','BEG-V048','BEG-V049','BEG-V051'].includes(item.id)){
         await lab.getByRole('button',{name:'Сброс',exact:true}).click();
@@ -879,7 +893,10 @@ async function auditVisuals(browser,address,output){
         assert.equal(await lab.getByRole('slider',{name:'Интенсивность',exact:true}).inputValue(),'1');
         assert.equal(await lab.getByLabel('Цвет света',{exact:true}).inputValue(),'#ffffff');
         if(item.id==='BEG-V046')assert.equal(await lab.getByLabel('Цвет земли',{exact:true}).inputValue(),'#303a50');
-        if(item.id==='BEG-V051')assert.equal(await lab.getByRole('slider',{name:'Полный угол конуса',exact:true}).inputValue(),'55');
+        if(item.id==='BEG-V051'){
+         assert.equal(await lab.getByRole('slider',{name:'Полный угол конуса',exact:true}).inputValue(),'55');
+         assert.equal(await lab.getByRole('slider',{name:'Показатель углового затухания',exact:true}).inputValue(),'2');
+        }
         await settle();await capture('reset');
         if(item.id==='BEG-V051'){
          const reset=row.spotGuidePixels.at(-1),initial=row.spotGuidePixels[0];
