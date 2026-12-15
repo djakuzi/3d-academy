@@ -15,7 +15,9 @@ const lightScene=(spotLesson:boolean):SceneFactory<LightParameters>=>(engine,can
     const surface=new StandardMaterial('neutral',scene);
     surface.diffuseColor=new Color3(.72,.72,.72);surface.specularColor=Color3.Black();surface.maxSimultaneousLights=4;
     const floorSurface=new StandardMaterial('floor-surface',scene);
-    floorSurface.diffuseColor=new Color3(.36,.36,.36);floorSurface.specularColor=Color3.Black();floorSurface.maxSimultaneousLights=4;
+    // Give the focused SpotLight lesson enough neutral albedo to reveal its floor footprint without adding ambient fill.
+    const floorAlbedo=spotLesson?.62:.36;
+    floorSurface.diffuseColor=new Color3(floorAlbedo,floorAlbedo,floorAlbedo);floorSurface.specularColor=Color3.Black();floorSurface.maxSimultaneousLights=4;
     const floor=MeshBuilder.CreateGround('floor',{width:10,height:10},scene);floor.material=floorSurface;
     const sphere=MeshBuilder.CreateSphere('sphere',{diameter:2,segments:24},scene);sphere.position.set(-1.6,1,0);sphere.material=surface;
     const box=MeshBuilder.CreateBox('box',{size:1.6},scene);box.position.set(1.6,.8,0);box.material=surface;
