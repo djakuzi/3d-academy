@@ -48,7 +48,7 @@ const lightScene=(spotLesson:boolean):SceneFactory<LightParameters>=>(engine,can
         key:Object.fromEntries(Object.entries(lights).map(([name,l])=>[name,{id:l.uniqueId,enabled:l.isEnabled(),intensity:l.intensity,diffuse:l.diffuse.asArray(),specular:l.specular.asArray()}])),
         hemi:{direction:hemi.direction.asArray(),ground:hemi.groundColor.asArray()},
         directional:directional.direction.asArray(),point:{position:point.position.asArray(),range:point.range},
-        spot:{position:spot.position.asArray(),direction:spot.direction.asArray(),angle:spot.angle,range:spot.range},
+        spot:{position:spot.position.asArray(),direction:spot.direction.asArray(),angle:spot.angle,exponent:spot.exponent,range:spot.range},
         fill:{id:fill.uniqueId,enabled:fill.isEnabled(),intensity:fill.intensity,diffuse:fill.diffuse.asArray()},
         marker:{enabled:marker.isEnabled(),position:marker.position.asArray()},
         guide:{enabled:guide.isEnabled(),points:Array.from(guide.getVerticesData('position')??[])},
@@ -60,7 +60,7 @@ const lightScene=(spotLesson:boolean):SceneFactory<LightParameters>=>(engine,can
       hemi.direction.copyFrom(direction.negate());hemi.groundColor=Color3.FromHexString(p.ground);
       directional.direction.copyFrom(direction);
       point.position.copyFrom(position);point.range=p.range;
-      spot.position.copyFrom(position);spot.direction.copyFrom(direction);spot.angle=p.angle*Math.PI/180;spot.range=p.range;
+      spot.position.copyFrom(position);spot.direction.copyFrom(direction);spot.angle=p.angle*Math.PI/180;spot.exponent=p.exponent;spot.range=p.range;
       for(const [kind,light] of Object.entries(lights)){
         light.setEnabled(kind===p.kind&&p.enabled);light.intensity=p.intensity;
         light.diffuse=Color3.FromHexString(p.color);light.specular=Color3.Black();

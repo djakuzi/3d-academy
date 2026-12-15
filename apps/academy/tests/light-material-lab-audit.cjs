@@ -19,7 +19,7 @@ async function sample(args,validate){
 }
 async function auditLightRuntime(args){
  const {lab}=args,states=[];
- const expected={kind:'directional',enabled:true,fill:true,intensity:1,azimuth:0,x:0,height:4,range:10,angle:55,color:'#ffffff',ground:'#303a50'};
+ const expected={kind:'directional',enabled:true,fill:true,intensity:1,azimuth:0,x:0,height:4,range:10,angle:55,exponent:2,color:'#ffffff',ground:'#303a50'};
  let baseline;
  function validate(s){
   const p=expected,a=p.azimuth*Math.PI/180,d=[Math.sin(a)/Math.SQRT2,-1/Math.SQRT2,Math.cos(a)/Math.SQRT2],position=[p.x,p.height,-2];
@@ -34,7 +34,7 @@ async function auditLightRuntime(args){
   if(baseline)assert.equal(s.fill.id,baseline.fill.id);
   vec(s.hemi.direction,d.map(v=>-v));vec(s.hemi.ground,rgb(p.ground));vec(s.directional,d);
   vec(s.point.position,position);near(s.point.range,p.range);
-  vec(s.spot.position,position);vec(s.spot.direction,d);near(s.spot.angle,p.angle*Math.PI/180);near(s.spot.range,p.range);
+  vec(s.spot.position,position);vec(s.spot.direction,d);near(s.spot.angle,p.angle*Math.PI/180);near(s.spot.exponent,p.exponent);near(s.spot.range,p.range);
   assert.equal(s.marker.enabled,p.enabled&&['point','spot'].includes(p.kind));vec(s.marker.position,position);
   assert.equal(s.guide.enabled,p.enabled&&p.kind!=='point');assert.equal(s.cone.enabled,p.enabled&&p.kind==='spot');
   if(p.kind==='spot'){
@@ -65,8 +65,12 @@ async function auditLightRuntime(args){
  await slider('x','Положение X',4);await slider('range','Дальность range',3);await record('point-right-range');
  await kind('spot','Spot');await slider('x','Положение X',0);await slider('range','Дальность range',10);await slider('azimuth','Азимут направления',0);await slider('angle','Полный угол конуса',20);await record('spot20');
  await slider('angle','Полный угол конуса',100);await record('spot100');
- const resize=await resizeAndRestore(args,args.id,'light-runtime-spot100');await record('spot-restored');
- await lab.getByRole('button',{name:'Сброс',exact:true}).click();Object.assign(expected,{kind:'directional',enabled:true,fill:true,intensity:1,azimuth:0,x:0,height:4,range:10,angle:55,color:'#ffffff',ground:'#303a50'});await record('reset');
+ await slider('angle','Полный угол конуса',55);await slider('exponent','Показатель углового затухания',1);await record('spot-exponent-1');
+ await slider('exponent','Показатель углового затухания',8);await record('spot-exponent-8');
+ const code=await lab.locator('.lab-code code').textContent();assert.ok(code?.includes(', 8, scene'),'Generated SpotLight code must reflect exponent=8');
+ const status=await lab.getByRole('status').textContent();assert.ok(status?.includes('0.38'),'SpotLight edge angular factor must reflect angle=55° and exponent=8');
+ const resize=await resizeAndRestore(args,args.id,'light-runtime-spot-exponent-8');await record('spot-restored');
+ await lab.getByRole('button',{name:'Сброс',exact:true}).click();Object.assign(expected,{kind:'directional',enabled:true,fill:true,intensity:1,azimuth:0,x:0,height:4,range:10,angle:55,exponent:2,color:'#ffffff',ground:'#303a50'});await record('reset');
  return {states,resize};
 }
 async function auditMaterialRuntime(args){

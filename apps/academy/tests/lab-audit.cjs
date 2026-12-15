@@ -351,7 +351,7 @@ async function auditLabs(browser,address,output){
  assert.equal(report.filter(r=>r.spacePivotResize?.resize?.restoredFile).length,4,'Expected active Space/Pivot resize and reset evidence in both modes');
  assert.equal(report.filter(r=>r.cameraProjectionRuntime?.states.length===12).length,2,'Expected actual camera matrices, bounds and resize in both modes');
  assert.equal(report.filter(r=>r.cameraNavigationRuntime?.states.length===13).length,2,'Expected real pointer/wheel/keyboard, detached controls and reset in both modes');
- assert.equal(report.filter(r=>r.lightRuntime?.states.length===13).length,2,'Expected actual four light types, guide geometry, resize and reset');
+ assert.equal(report.filter(r=>r.lightRuntime?.states.length===15).length,2,'Expected four light types, SpotLight angle/exponent, guide geometry, resize and reset');
  assert.equal(report.filter(r=>r.materialRuntime?.states.length===14).length,2,'Expected actual material references/properties and resize/reset');
  assert.equal(report.filter(r=>r.brokenRuntime?.states.length===6).length,2,'Expected all six fault/repair pairs, actual depth and resize');
  assert.equal(report.filter(r=>r.metricsRuntime?.states.length===5).length,2,'Expected actual load ownership, journal, resize and reset');

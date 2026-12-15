@@ -1,7 +1,7 @@
 export type Kind = 'hemispheric'|'directional'|'point'|'spot';
-export type LightParameters = {kind:Kind;enabled:boolean;fill:boolean;intensity:number;azimuth:number;x:number;height:number;angle:number;range:number;color:string;ground:string};
+export type LightParameters = {kind:Kind;enabled:boolean;fill:boolean;intensity:number;azimuth:number;x:number;height:number;angle:number;exponent:number;range:number;color:string;ground:string};
 export function defaults(kind:Kind='hemispheric',fill=false):LightParameters{
-  return {kind,enabled:true,fill,intensity:1,azimuth:0,x:0,height:4,angle:55,range:10,color:'#ffffff',ground:'#303a50'};
+  return {kind,enabled:true,fill,intensity:1,azimuth:0,x:0,height:4,angle:55,exponent:2,range:10,color:'#ffffff',ground:'#303a50'};
 }
 export function ray(azimuth:number):[number,number,number]{
   const a=azimuth*Math.PI/180;return [Math.sin(a),-1,Math.cos(a)];
@@ -18,7 +18,7 @@ export function lightCode(p:LightParameters){
     hemispheric:'new HemisphericLight("key", '+dir+'.negate(), scene)',
     directional:'new DirectionalLight("key", '+dir+', scene)',
     point:'new PointLight("key", '+position+', scene)',
-    spot:'new SpotLight("key", '+position+', '+dir+', '+p.angle+' * Math.PI / 180, 2, scene)',
+    spot:'new SpotLight("key", '+position+', '+dir+', '+p.angle+' * Math.PI / 180, '+p.exponent+', scene)',
   };
   return ['const key = '+constructors[p.kind]+';','key.intensity = '+p.intensity+';','key.diffuse = Color3.FromHexString("'+p.color+'");','key.specular = Color3.Black();','key.setEnabled('+p.enabled+');',...(p.kind==='hemispheric'?['key.groundColor = Color3.FromHexString("'+p.ground+'");']:[]),...(p.kind==='point'||p.kind==='spot'?['key.range = '+p.range+';']:[]),'fill.setEnabled('+p.fill+');'].join('\n');
 }
