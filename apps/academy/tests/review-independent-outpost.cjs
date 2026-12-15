@@ -5,6 +5,7 @@ const crypto=require('node:crypto');
 const criteria=[['geometry',20,true],['transforms',15,true],['camera',15,true],['light',10,false],['material',10,false],['lifecycle',20,true],['diagnostics',10,true]];
 const lifeOK=l=>l?.disposed===true&&l.sceneDisposals===1&&l.engineDisposals===1&&l.loops===0;
 const present=a=>Array.isArray(a)&&a.length>0;
+const directCleanupOK=e=>e?.directCalls===2&&e.postCleanupFrames>=2&&e.before?.disposeCalls===0&&e.before.cleanupRuns===0&&e.before.renderEntries>0&&e.before.resizeCalls>0&&e.before.ownEvents>0&&lifeOK(e.first)&&lifeOK(e.closed)&&e.first.disposeCalls===1&&e.first.cleanupRuns===1&&e.closed.disposeCalls===2&&e.closed.cleanupRuns===1&&['renderEntries','resizeCalls','ownEvents','completed','cleanupRuns','sceneDisposals','engineDisposals','loops','disposed'].every(k=>e.first[k]===e.closed[k])&&['renderEntries','resizeCalls','ownEvents','completed'].every(k=>Number.isFinite(e.closed[k]))&&JSON.stringify(e.closed)===JSON.stringify(e.after);
 // Match evidence to exact runtime states, not one generic overview.
 const visualFrames={
  overview:['overview'],facade:['facade'],above:['above'],
@@ -35,7 +36,7 @@ function evaluateReview({report,expectedSha,manifest,hasFile}){
   lighting:runtime&&allStates&&steps.some(v=>v.state?.ui?.night&&v.state.lights.spot>0)&&steps.some(v=>!v.state?.ui?.night&&v.state.lights.spot===0),
   materials:runtime&&allStates&&steps.some(v=>v.state?.ui?.wire)&&steps.some(v=>!v.state?.ui?.lit)&&views[0]?.state?.materials?.some(m=>m.alpha>0&&m.alpha<1)&&views[0]?.state?.materials?.some(m=>m.emissive?.some(x=>x>0)),
   cycles:runtime&&allStates,
-  lifecycle:runtime&&allStates&&present(o?.resize)&&o.resize.every(v=>proof(v.file)&&v.before?.buffer?.[0]!==v.after?.buffer?.[0])&&frame(o.reopen)&&lifeOK(o.reopen?.pagehide)&&lifeOK(row.disposeEvidence?.closed)&&JSON.stringify(row.disposeEvidence.closed)===JSON.stringify(row.disposeEvidence.after),
+  lifecycle:runtime&&allStates&&present(o?.resize)&&o.resize.every(v=>proof(v.file)&&v.before?.buffer?.[0]!==v.after?.buffer?.[0])&&frame(o.reopen)&&lifeOK(o.reopen?.pagehide)&&directCleanupOK(row.disposeEvidence),
   diagnostics:runtime&&o?.diagnosis?.files?.length===2&&o.diagnosis.files.every(proof)&&!!o.diagnosis.measurement&&!!o.diagnosis.recheck&&metrics.length>=3&&metrics.every(m=>Number.isFinite(m.fps)&&m.fps>0)
  };
  const requirements={geometry:['geometry'],transforms:['pivot'],camera:['camera'],light:['lighting'],material:['materials'],lifecycle:['production','dev','emptyBootstrap','cycles','lifecycle'],diagnostics:['diagnostics']};

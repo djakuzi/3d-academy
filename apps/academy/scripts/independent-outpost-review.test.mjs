@@ -43,7 +43,7 @@ function completeFixture(){
  const row={id,errors:[],files:names.map(name=>({file:file(name)})),buildFiles:['index.js'],cleanInstall:'synthetic install log',productionBuild:'synthetic build log',sourceArtifact:source,
   devEvidence:{success:true,errors:[],state:{meshCount:23,loops:1},cleanup,file:file('dev')},
   bootstrapEvidence:{success:true,errors:[],meshCount:0,initial:{loops:1},resized:{meshCount:0},cleanup,after:cleanup,file:file('empty-bootstrap'),resizeFile:file('empty-bootstrap-resized')},
-  disposeEvidence:{closed:cleanup,after:cleanup},
+  disposeEvidence:{before:{disposeCalls:0,cleanupRuns:0,renderEntries:12,resizeCalls:2,ownEvents:40},first:{...cleanup,disposeCalls:1,cleanupRuns:1,renderEntries:12,completed:12,resizeCalls:2,ownEvents:40},closed:{...cleanup,disposeCalls:2,cleanupRuns:1,renderEntries:12,completed:12,resizeCalls:2,ownEvents:40},after:{...cleanup,disposeCalls:2,cleanupRuns:1,renderEntries:12,completed:12,resizeCalls:2,ownEvents:40},directCalls:2,postCleanupFrames:2},
   outpost:{views,door,cycles:Array.from({length:5},()=>JSON.parse(JSON.stringify(cycle))),resize:[{file:file('resized'),before:{buffer:[1000,800]},after:{buffer:[820,650]}}],
    reopen:{file:file('reopened'),pagehide:cleanup},diagnosis:{files:[file('wrong-pivot'),file('correct-pivot')],measurement:{wrong:true},recheck:{wrong:false}},metrics:[{fps:59.9},{fps:60},{fps:60.1}]}
  };
@@ -71,5 +71,20 @@ test('missing beacon-off PNG prevents acceptance',()=>{
 test('dev and empty bootstrap cannot be inferred from production',()=>{
  for(const key of ['devEvidence','bootstrapEvidence']){
   const f=completeFixture();delete f.row[key];const r=evaluateReview(f);assert.equal(r.technicalGate,false);assert.equal(r.accepted,false);
+ }
+});
+
+test('cleanup gate requires actual repeated function calls and callback entry evidence',()=>{
+ for(const mutate of [
+  e=>{delete e.first;},
+  e=>{e.directCalls=1;},
+  e=>{e.closed.cleanupRuns=2;},
+  e=>{e.after.renderEntries++;},
+  e=>{e.after.resizeCalls++;},
+  e=>{e.after.ownEvents++;},
+  e=>{e.postCleanupFrames=0;}
+ ]){
+  const f=completeFixture();mutate(f.row.disposeEvidence);
+  const r=evaluateReview(f);assert.equal(r.gates.find(g=>g.id==='lifecycle').status,'unverified');assert.equal(r.accepted,false);
  }
 });
