@@ -912,6 +912,18 @@ async function main(){
        assert.ok(tilt.spot.count>100&&tilt.spot.centroid[0]>narrow.spot.centroid[0]+narrow.width/22*.5,'Tilt should move the illuminated area to the right');
        assert.deepEqual(restored.spot,narrow.spot);
        row.geometricRadii=[30,75].map(deg=>({degrees:deg,d3:3*Math.tan(deg*Math.PI/360),d4:4*Math.tan(deg*Math.PI/360)}));
+       const boundary=await record('range-boundary','boundary',1);
+       close(boundary.l.lights[0].range,4);vector(boundary.l.lights[0].direction,[0,-1,0]);assert.equal(boundary.spot.count,0);
+       assert.ok(boundary.samples.every(p=>p.rgb.every(v=>v<=3)));
+       const soft=await record('exponent-one','soft',1),sharp=await record('exponent-eight','sharp',1);
+       for(const [sample,exponent] of [[soft,1],[sharp,8]])for(const [i,light] of sample.l.lights.entries()){
+        close(light.angle,55*Math.PI/180);close(light.exponent,exponent);close(light.range,10);close(light.intensity,1);vector(light.position,[i===0?-4:4,4,0]);vector(light.direction,[0,-1,0]);
+       }
+       const patch=(sample,id)=>brightness(sample.samples.find(p=>p.id===id).rgb);
+       assert.ok(patch(soft,'axis')>10);assert.ok(Math.abs(patch(soft,'axis')-patch(sharp,'axis'))<=3);
+       assert.ok(patch(soft,'off-axis')>patch(sharp,'off-axis')+5,'Higher exponent reduces off-axis illumination');
+       const final=await record('original-restored','restore',1);assert.deepEqual(final.spot,narrow.spot);
+       row.exponentModel=[1,8].map(exponent=>({exponent,radius:4*Math.tan(55*Math.PI/360),edgeFactor:Math.pow(Math.cos(55*Math.PI/360),exponent)}));
       }else{
        const none=await record('none','none',0),key=await record('key','key',1),fill=await record('fill','fill',2),all=await record('all','all',3),restored=await record('key-restored','key',1);
        for(const s of [none,key,fill,all,restored]){
@@ -925,6 +937,12 @@ async function main(){
        assert.ok(patch(all,'entrance')>patch(fill,'entrance')+5,'Entrance spot adds local light');
        assert.ok(all.samples.every(p=>p.rgb.some(v=>v<250)),'Avoid full saturation at measured points');
        assert.deepEqual(restored.samples,key.samples);
+       row.modeTransfer=[];
+       for(const [i,[action,count,reference]] of [['all',3,all],['none',0,none],['fill',2,fill],['key',1,key],['all',3,all],['all',3,all]].entries()){
+        const next=await record('mode-'+i+'-'+count,action,count);
+        assert.deepEqual(next.l.lights.map(light=>light.enabled),[0,1,2].map(index=>index<count));
+        assert.deepEqual(next.samples,reference.samples);row.modeTransfer.push({count,lights:next.l.lights,samples:next.samples});
+       }
       }
      }else if(['lighting-light','lighting-hemispheric','lighting-directional'].includes(c.id)){
       const readLight=()=>page.evaluate(()=>window.__qaSurfaceLight());
@@ -952,7 +970,8 @@ async function main(){
        return {l,patches:Object.fromEntries(patches.map(p=>[p.id,p.rgb]))};
       };
       if(c.id==='lighting-light'){
-       const front=await record('front'),back=await record('back','back'),restore=await record('restore','front');
+       const front=await record('front'),down=await record('down','down'),back=await record('back','back'),restore=await record('restore','front');
+       vector(down.l.direction,[0,-1,0]);vector(down.l.view,front.l.view);assert.ok(brightness(down.patches['0-top'])>brightness(front.patches['0-top'])+5);assert.ok(brightness(down.patches['0-front'])<=3);
        vector(front.l.direction,[0,-Math.SQRT1_2,Math.SQRT1_2]);vector(back.l.direction,[0,-Math.SQRT1_2,-Math.SQRT1_2]);vector(front.l.view,back.l.view);vector(front.l.view,restore.l.view);
        assert.ok(brightness(front.patches['0-front'])>10);assert.ok(brightness(back.patches['0-front'])<=3);assert.ok(brightness(front.patches['0-top'])>10);
        equalRGB(front.patches['0-top'],back.patches['0-top']);for(const key of Object.keys(front.patches))equalRGB(front.patches[key],restore.patches[key]);
@@ -1008,20 +1027,23 @@ async function main(){
       if(!color){
        for(const surface of initial.surfaces)vector(surface.diffuse,[.7,.7,.7]);
        const results=[];
-       for(const [name,id,x,range] of [['initial',null,-2,10],['right','right',2,10],['short','short',2,3],['restore','restore',-2,10]]){
+       for(const [name,id,x,range] of [['initial',null,-2,10],['right','right',2,10],['short','short',2,3],['boundary','boundary',2,1],['restore','restore',-2,10]]){
         await click(id);const image=await verify(name,[x,2,0],range,[1,1,1],1,true);results.push(rgb(image).map(brightness));
        }
        assert.ok(results[0][0]>results[0][1]+10,'Nearer left top face should be brighter');
        assert.ok(results[1][1]>results[1][0]+10,'Moving the light must reverse brightness ordering');
        assert.ok(results[2][0]<=3,'All points on the distant cube are outside the range');assert.ok(results[2][1]>10);
        assert.ok(results[1][0]>results[2][0]+3,'Distant cube was lit at range 10');
-       results[3].forEach((value,i)=>assert.ok(Math.abs(value-results[0][i])<=2));
+       assert.ok(results[2][1]>results[3][1]+5,'At range 1 even the nearest point of the right cube is at the boundary');
+       assert.ok(results[3].every(value=>value<=3));
+       results[4].forEach((value,i)=>assert.ok(Math.abs(value-results[0][i])<=2));
        row.brightness=results;
+       row.distanceModel=[10,3,1].map(range=>({range,distance:1,factor:Math.max(0,1-1/range)}));
       }else{
        vector(initial.surfaces[0].diffuse,[1,1,1]);vector(initial.surfaces[1].diffuse,[1,0,0]);
        const white=[1,1,1],red=[1,0,0],blue=[0,0,1],position=[0,3,-2];
        const values={};
-       for(const [name,id,diffuse,intensity,enabled] of [['white',null,white,1,true],['red','red',red,1,true],['blue','blue',blue,1,true],['white-restored','white',white,1,true],['zero','zero',white,0,true],['half','half',white,.5,true],['one','one',white,1,true],['double','double',white,2,true],['off','off',white,2,false]]){
+       for(const [name,id,diffuse,intensity,enabled] of [['white',null,white,1,true],['red','red',red,1,true],['blue','blue',blue,1,true],['white-restored','white',white,1,true],['zero','zero',white,0,true],['half','half',white,.5,true],['one','one',white,1,true],['double','double',white,2,true],['off','off',white,2,false],['off-intensity-one','one',white,1,false],['enabled-again','enable',white,1,true]]){
         await click(id);values[name]=rgb(await verify(name,position,10,diffuse,intensity,enabled));
        }
        const pure=(rgb,channel)=>{assert.ok(rgb[channel]>10);for(let i=0;i<3;i++)if(i!==channel)assert.ok(rgb[i]<=3);};
@@ -1030,6 +1052,8 @@ async function main(){
        pure(values.blue[0],2);assert.ok(values.blue[1].every(v=>v<=3));
        assert.ok(values.zero.flat().every(v=>v<=3));assert.ok(values.off.flat().every(v=>v<=3));
        for(let i=0;i<2;i++){const channel=0;assert.ok(values.half[i][channel]>3&&values.one[i][channel]>values.half[i][channel]+3&&values.double[i][channel]>values.one[i][channel]+3);}
+       assert.ok(values['off-intensity-one'].flat().every(v=>v<=3));
+       assert.deepEqual(values.white,values['enabled-again']);
        assert.deepEqual(values.white,values['white-restored']);assert.deepEqual(values.white,values.one);
        row.diffusePixels=values;
       }
