@@ -647,7 +647,8 @@ function materialOwnershipVariants(data){
    ...(standard?[
     'function createPanelMaterial(scene:Scene,name:string){const material=new StandardMaterial(name,scene);material.diffuseColor=new Color3(.25,.65,.6);material.specularColor=new Color3(.4,.4,.4);material.specularPower=32;material.emissiveColor=Color3.Black();material.alpha=1;return material;}',
     'const first=createPanelMaterial(scene,"panel-a"),second=createPanelMaterial(scene,"panel-b");boxes[0].material=first;boxes[1].material=second;const materials=[first,second];',
-    'const materialActions:Record<string,()=>void>={change:()=>{first.diffuseColor=Color3.Red();},restore:()=>{first.diffuseColor=new Color3(.25,.65,.6);},close:()=>dispose()};'
+    'const applyPreset=(material:StandardMaterial,color:Color3)=>{material.diffuseColor.copyFrom(color);};',
+    'const materialActions:Record<string,()=>void>={change:()=>applyPreset(first,Color3.Red()),restore:()=>applyPreset(first,new Color3(.25,.65,.6)),close:()=>dispose()};'
    ]:[
     'const paint=new StandardMaterial("paint",scene);paint.diffuseColor='+(wire?'new Color3(.8,.85,.9)':'Color3.Blue()')+';paint.specularColor=Color3.Black();paint.emissiveColor=Color3.Black();',
     'const warning=new StandardMaterial("warning",scene);warning.diffuseColor=Color3.Red();warning.specularColor=Color3.Black();warning.emissiveColor=Color3.Black();',
@@ -707,7 +708,7 @@ function materialColorVariants(data){
     'const red=neutral("red",Color3.Red()),white=neutral("white",Color3.White());',
     'const left=MeshBuilder.CreateBox("red-cube",{size:1},scene);left.position.set(-1.5,.5,0);left.material=red;const right=MeshBuilder.CreateBox("white-cube",{size:1},scene);right.position.set(1.5,.5,0);right.material=white;',
     'const lamp=new DirectionalLight("lamp",new Vector3(0,-1,1).normalize(),scene);lamp.diffuse=Color3.Red();lamp.specular=Color3.Black();lamp.intensity=1;',
-    'const materialActions:Record<string,()=>void>={red:()=>{lamp.diffuse=Color3.Red();},green:()=>{lamp.diffuse=Color3.Green();},white:()=>{lamp.diffuse=Color3.White();},close:()=>dispose()};',
+    'const materialActions:Record<string,()=>void>={red:()=>{lamp.diffuse=Color3.Red();},green:()=>{lamp.diffuse=Color3.Green();},white:()=>{lamp.diffuse=Color3.White();},mixed:()=>{for(const m of [red,white])m.diffuseColor.set(1,.2,.1);lamp.diffuse.set(.5,1,.25);lamp.intensity=.8;},half:()=>{lamp.intensity=.4;},reset:()=>{red.diffuseColor=Color3.Red();white.diffuseColor=Color3.White();lamp.diffuse=Color3.Red();lamp.intensity=1;},close:()=>dispose()};',
     'const project=(v:Vector3)=>Vector3.Project(v,Matrix.Identity(),scene.getTransformMatrix(),camera.viewport.toGlobal(engine.getRenderWidth(),engine.getRenderHeight())).asArray();',
     'const describe=()=>({direction:lamp.direction.asArray(),lightColor:lamp.diffuse.asArray(),lightSpecular:lamp.specular.asArray(),intensity:lamp.intensity,sameLight:scene.lights.length===1&&scene.lights[0]===lamp,materials:[red,white].map(m=>({diffuse:m.diffuseColor.asArray(),specular:m.specularColor.asArray(),emissive:m.emissiveColor.asArray()})),patches:[{id:"red",point:project(new Vector3(-1.5,.5,-.5))},{id:"white",point:project(new Vector3(1.5,.5,-.5))}]});'
    ]:[
@@ -727,7 +728,7 @@ function materialColorVariants(data){
   main=substitute(main,'let disposed = false;','let disposed = false;\n'+body);
   main=substitute(main,"  window.removeEventListener('resize', resize);","  materialAbort.abort();\n  window.removeEventListener('resize', resize);");
   main=substitute(main,"  window.addEventListener('resize', resize);","  for(const [id,action] of Object.entries(materialActions)){const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing material control '+id);button.addEventListener('click',()=>{ownEvents++;action();},{signal:materialAbort.signal});}\n  window.addEventListener('resize', resize);");
-  const buttons=color?[['close','Dispose']]:diffuse?[['red','Red light'],['green','Green light'],['white','White light'],['close','Dispose']]:[['create','Create light'],['blackOff','Black / off'],['redOff','Red / off'],['blackOn','Black / on'],['redOn','Red / on'],['close','Dispose']];
+  const buttons=color?[['close','Dispose']]:diffuse?[['red','Red light'],['green','Green light'],['white','White light'],['mixed','Mixed RGB'],['half','Half intensity'],['reset','Restore original'],['close','Dispose']]:[['create','Create light'],['blackOff','Black / off'],['redOff','Red / off'],['blackOn','Black / on'],['redOn','Red / on'],['close','Dispose']];
   const inputs=color?'<label>Diffuse <input type="color" id="qa-diffuse" value="#408080"></label><label>Background <input type="color" id="qa-background" value="#0e1721"></label>':'';
   const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Material color exercise controls">'+inputs+buttons.map(([id,label])=>'<button id="qa-'+id+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:600px" id="renderCanvas"');
   return {...base,id:'materials-'+kind,main,html};
@@ -759,7 +760,7 @@ function materialOpticsVariants(data){
     'const matte=make("matte",Color3.Black()),shiny=make("shiny",Color3.White());',
     'const a=MeshBuilder.CreateSphere("matte",{diameter:2,segments:24},scene);a.position.set(-1.5,1,0);a.material=matte;const b=MeshBuilder.CreateSphere("shiny",{diameter:2,segments:24},scene);b.position.set(1.5,1,0);b.material=shiny;',
     'const lamp=new PointLight("key",new Vector3(0,4,-4),scene);lamp.diffuse=Color3.White();lamp.specular=Color3.White();lamp.range=15;lamp.intensity=1;',
-    'const actions:Record<string,()=>void>={wide:()=>{shiny.specularPower=8;},narrow:()=>{shiny.specularPower=64;},off:()=>{lamp.specular=Color3.Black();},on:()=>{lamp.specular=Color3.White();},rotate:()=>{camera.alpha=-Math.PI/2-.45;},restore:()=>{camera.alpha=-Math.PI/2;},close:()=>dispose()};',
+    'const actions:Record<string,()=>void>={wide:()=>{shiny.specularPower=8;},narrow:()=>{shiny.specularPower=64;},off:()=>{lamp.specular=Color3.Black();},on:()=>{lamp.specular=Color3.White();},materialOff:()=>{shiny.specularColor=Color3.Black();},materialOn:()=>{shiny.specularColor=Color3.White();},rotate:()=>{camera.alpha=-Math.PI/2-.45;},restore:()=>{camera.alpha=-Math.PI/2;},close:()=>dispose()};',
     'const describe=()=>({orbit:[camera.alpha,camera.beta,camera.radius],target:camera.target.asArray(),light:{position:lamp.position.asArray(),diffuse:lamp.diffuse.asArray(),specular:lamp.specular.asArray(),range:lamp.range,intensity:lamp.intensity,enabled:lamp.isEnabled()},materials:[matte,shiny].map(m=>({diffuse:m.diffuseColor.asArray(),specular:m.specularColor.asArray(),power:m.specularPower,emissive:m.emissiveColor.asArray()}))});'
    ]),
    'const opticsAbort=new AbortController();let ownEvents=0,sceneDisposals=0,engineDisposals=0;',
@@ -769,7 +770,7 @@ function materialOpticsVariants(data){
   main=substitute(main,'let disposed = false;','let disposed = false;\n'+body);
   main=substitute(main,"  window.removeEventListener('resize', resize);","  opticsAbort.abort();\n  window.removeEventListener('resize', resize);");
   main=substitute(main,"  window.addEventListener('resize', resize);","  for(const [id,action] of Object.entries(actions)){const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing optics control '+id);button.addEventListener('click',()=>{ownEvents++;action();},{signal:opticsAbort.signal});}\n  window.addEventListener('resize', resize);");
-  const buttons=alpha?[['swap','Swap depth'],['opaque','Opaque orange'],['half','Half transparent'],['zero','Transparent'],['close','Dispose']]:[['wide','Power 8'],['narrow','Power 64'],['off','Light specular off'],['on','Light specular on'],['rotate','Rotate view'],['restore','Original view'],['close','Dispose']];
+  const buttons=alpha?[['swap','Swap depth'],['opaque','Opaque orange'],['half','Half transparent'],['zero','Transparent'],['close','Dispose']]:[['wide','Power 8'],['narrow','Power 64'],['off','Light specular off'],['on','Light specular on'],['materialOff','Material specular off'],['materialOn','Material specular on'],['rotate','Rotate view'],['restore','Original view'],['close','Dispose']];
   const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Material optics controls">'+buttons.map(([id,label])=>'<button id="qa-'+id+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:600px" id="renderCanvas"');
   return {...base,id:alpha?'materials-alpha':'materials-specular',main,html};
  }

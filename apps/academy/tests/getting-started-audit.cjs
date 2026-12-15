@@ -721,14 +721,14 @@ async function main(){
        assert.deepEqual(opaqueFront.overlap,opaqueFront.orange);assert.ok(opaqueFront.orange[0]>opaqueFront.orange[2]);
        for(const value of Object.values(zero))assert.deepEqual(value,zero.background);
        assert.deepEqual(front,restored);
-       row.modelOverlap={orangeFront:[137.5,90,90],blueFront:[87.5,90,127.5]};
+       row.modelOverlap={orangeFront:[137.5,90,90],blueFront:[87.5,90,127.5],opaqueOrangeFront:[240,110,60],opaqueOrangeBehind:[140,110,135]};
       }else{
        const shots={};
-       for(const [name,action,power,specular,angle] of [['narrow',null,64,1,-Math.PI/2],['wide','wide',8,1,-Math.PI/2],['narrow-restored','narrow',64,1,-Math.PI/2],['off','off',64,0,-Math.PI/2],['on','on',64,1,-Math.PI/2],['rotated','rotate',64,1,-Math.PI/2-.45],['view-restored','restore',64,1,-Math.PI/2]]){
+       for(const [name,action,power,specular,angle,materialSpecular=1] of [['narrow',null,64,1,-Math.PI/2],['wide','wide',8,1,-Math.PI/2],['narrow-restored','narrow',64,1,-Math.PI/2],['off','off',64,0,-Math.PI/2],['off-wide','wide',8,0,-Math.PI/2],['off-narrow','narrow',64,0,-Math.PI/2],['on','on',64,1,-Math.PI/2],['material-off','materialOff',64,1,-Math.PI/2,0],['material-on','materialOn',64,1,-Math.PI/2],['rotated','rotate',64,1,-Math.PI/2-.45],['view-restored','restore',64,1,-Math.PI/2]]){
         const shot=await record(name,action),m=shot.m;vector(m.orbit,[angle,Math.PI/3,12]);vector(m.target,[0,1,0]);
         if(name!=='rotated')vector(m.view,initial.view);else assert.notDeepEqual(m.view,initial.view);
         vector(m.light.position,[0,4,-4]);vector(m.light.diffuse,[1,1,1]);vector(m.light.specular,[specular,specular,specular]);close(m.light.range,15);close(m.light.intensity,1);assert.equal(m.light.enabled,true);
-        for(const [i,mat] of m.materials.entries()){vector(mat.diffuse,[.25,.6,.55]);vector(mat.specular,i?[1,1,1]:[0,0,0]);vector(mat.emissive,[0,0,0]);close(mat.power,i?power:64);}
+        for(const [i,mat] of m.materials.entries()){vector(mat.diffuse,[.25,.6,.55]);vector(mat.specular,i?[materialSpecular,materialSpecular,materialSpecular]:[0,0,0]);vector(mat.emissive,[0,0,0]);close(mat.power,i?power:64);}
         shots[name]=shot;
        }
        const difference=async shot=>page.evaluate(async({data,reference})=>{
@@ -739,12 +739,13 @@ async function main(){
         for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++){const i=4*(y*a.w+x),delta=Math.max(...[0,1,2].map(k=>Math.abs(a.bytes[i+k]-b.bytes[i+k])));if(delta<=12)continue;const s=sides[Number(x>=a.w/2)];s.count++;s.sum+=delta;s.minX=Math.min(s.minX,x);s.maxX=Math.max(s.maxX,x);s.minY=Math.min(s.minY,y);s.maxY=Math.max(s.maxY,y);}
         return sides;
        },{data:shot.png.toString('base64'),reference:shots.off.png.toString('base64')});
-       for(const name of ['narrow','wide','narrow-restored','off','on','view-restored'])shots[name].result.difference=await difference(shots[name]);
+       for(const name of ['narrow','wide','narrow-restored','off','off-wide','off-narrow','on','material-off','material-on','view-restored'])shots[name].result.difference=await difference(shots[name]);
        const narrow=shots.narrow.result.difference,wide=shots.wide.result.difference;
        assert.equal(narrow[0].count,0);assert.equal(wide[0].count,0);
        assert.ok(narrow[1].count>20&&wide[1].count>narrow[1].count*1.5,'Power 8 produces broader visible specular contribution than power 64');
        assert.deepEqual(shots['narrow-restored'].result.difference,narrow);assert.deepEqual(shots.on.result.difference,narrow);assert.deepEqual(shots['view-restored'].result.difference,narrow);
-       assert.equal(shots.off.result.difference[1].count,0);
+       for(const name of ['off','off-wide','off-narrow','material-off'])assert.ok(shots[name].result.difference.every(side=>side.count===0),'No visible specular contribution: '+name);
+       assert.deepEqual(shots['material-on'].result.difference,narrow);
       }
       const lifecycle=()=>page.evaluate(()=>window.__qaOpticsLifecycle());
       await page.locator('#qa-close').click();const closed=await lifecycle();assert.equal(closed.disposed,true);assert.equal(closed.sceneDisposals,1);assert.equal(closed.engineDisposals,1);assert.equal(closed.loops,0);
@@ -777,6 +778,18 @@ async function main(){
        vector(diffuse.m.diffuse,[64/255,128/255,1]);vector(diffuse.m.background,original.m.background);close(diffuse.m.alpha,.65);assert.equal(diffuse.m.ownEvents,1);assert.equal(diffuse.m.sameMaterial,true);rgbEqual(diffuse.pixels.background,original.pixels.background);assert.notDeepEqual(diffuse.pixels.center,original.pixels.center);
        const background=await record('background',()=>page.locator('#qa-background').fill('#102030'));
        vector(background.m.background,[16/255,32/255,48/255,1]);vector(background.m.diffuse,diffuse.m.diffuse);close(background.m.alpha,.65);assert.equal(background.m.ownEvents,2);assert.equal(background.m.sameMaterial,true);rgbEqual(background.pixels.background,[16,32,48]);assert.equal(background.m.lights,original.m.lights);
+       const input=(id,value)=>async()=>{const el=page.locator('#qa-'+id);await el.evaluate((element,value)=>{element.value=value;element.dispatchEvent(new Event('input',{bubbles:true}));},value);};
+       await record('reset-diffuse',input('diffuse','#408080'));await record('reset-background',input('background','#0e1721'));
+       let events=4;
+       for(const [i,[id,value]] of [['background','#102030'],['background','#102030'],['diffuse','#4080ff'],['diffuse','#4080ff']].entries()){
+        const next=await record('reverse-'+i,input(id,value));assert.equal(next.m.ownEvents,++events);close(next.m.alpha,.65);assert.equal(next.m.sameMaterial,true);vector(next.m.background,background.m.background);
+        if(id==='diffuse'){vector(next.m.diffuse,background.m.diffuse);assert.deepEqual(next.pixels,background.pixels);}else vector(next.m.diffuse,original.m.diffuse);
+       }
+       for(const [i,[hex,n]] of [['#000000',0],['#ffffff',1]].entries()){
+        const d=await record('extreme-diffuse-'+i,input('diffuse',hex));vector(d.m.diffuse,[n,n,n]);vector(d.m.background,background.m.background);close(d.m.alpha,.65);
+        const b=await record('extreme-background-'+i,input('background',hex));vector(b.m.background,[n,n,n,1]);vector(b.m.diffuse,[n,n,n]);rgbEqual(b.pixels.background,[255*n,255*n,255*n]);close(b.m.alpha,.65);
+        await record('restore-background-'+i,input('background','#102030'));
+       }
       }else if(c.id==='materials-diffuse'){
        const red=await record('red'),green=await record('green',click('green')),white=await record('white',click('white')),restored=await record('red-restored',click('red'));
        for(const s of [red,green,white,restored]){
@@ -788,6 +801,15 @@ async function main(){
        dark(green.pixels.patches.red);pure(green.pixels.patches.white,1);
        pure(white.pixels.patches.red,0);assert.ok(white.pixels.patches.white.every(v=>v>10));rgbEqual(white.pixels.patches.white,[white.pixels.patches.red[0],white.pixels.patches.red[0],white.pixels.patches.red[0]]);
        assert.deepEqual(restored.pixels,red.pixels);
+       const mixed=await record('mixed',click('mixed')),half=await record('half-intensity',click('half'));
+       for(const [s,intensity] of [[mixed,.8],[half,.4]]){
+        vector(s.m.lightColor,[.5,1,.25]);close(s.m.intensity,intensity);vector(s.m.direction,red.m.direction);assert.equal(s.m.sameLight,true);assert.equal(s.m.lights,1);
+        for(const m of s.m.materials){vector(m.diffuse,[1,.2,.1]);vector(m.specular,[0,0,0]);vector(m.emissive,[0,0,0]);}
+        rgbEqual(s.pixels.background,red.pixels.background);rgbEqual(s.pixels.patches.red,s.pixels.patches.white);
+       }
+       assert.ok(mixed.pixels.patches.red[0]>half.pixels.patches.red[0]+5&&mixed.pixels.patches.red[1]>half.pixels.patches.red[1]+3);
+       row.diffuseModel=[.8,.4].map(intensity=>({intensity,product:[1,.2,.1].map((v,i)=>v*[.5,1,.25][i]*intensity)}));
+       const reset=await record('mixed-restored',click('reset'));assert.deepEqual(reset.pixels,red.pixels);
       }else{
        const noLight=await record('no-light');assert.equal(noLight.m.lights,0);assert.equal(noLight.m.lamp,null);pure(noLight.pixels.patches.beacon,0);dark(noLight.pixels.patches.body);
        const created=await record('created-disabled',click('create'));assert.deepEqual(created.pixels,noLight.pixels);
@@ -847,7 +869,8 @@ async function main(){
         const m=mat(original.m,name);assert.equal(m.registered,true);vector(m.diffuse,[.25,.65,.6]);vector(m.specular,[.4,.4,.4]);vector(m.emissive,[0,0,0]);close(m.power,32);close(m.alpha,1);
        }
        assert.equal(original.m.sameFirstTwo,false);
-       const changed=await record('changed','change'),restored=await record('restored','restore');
+       const changed=await record('changed','change'),repeated=await record('changed-again','change'),restored=await record('restored','restore');
+       assert.deepEqual(repeated.pixels,changed.pixels);assert.deepEqual(repeated.m.materials,changed.m.materials);assert.deepEqual(repeated.m.counts,changed.m.counts);assert.ok(repeated.m.boxes.every(b=>b.sameMaterial));
        vector(mat(changed.m,'panel-a').diffuse,[1,0,0]);vector(mat(changed.m,'panel-b').diffuse,[.25,.65,.6]);assert.deepEqual(changed.pixels[1],original.pixels[1]);pure(changed.pixels[0].rgb,0);
        assert.deepEqual(restored.pixels,original.pixels);assert.ok(restored.m.boxes.every(b=>b.sameMaterial));assert.equal(restored.m.counts.materials,original.m.counts.materials);
       }else if(wire){
@@ -859,6 +882,12 @@ async function main(){
        assert.deepEqual(separate.pixels,original.pixels);
        const single=await record('single','single');assert.equal(mat(single.m,'paint-2').wireframe,true);assert.equal(mat(single.m,'paint').wireframe,false);assert.ok(single.pixels[1].count<original.pixels[1].count*.35);assert.deepEqual(single.pixels[0],original.pixels[0]);assert.deepEqual(single.pixels[2],original.pixels[2]);
        const restored=await record('restored','single');assert.deepEqual(restored.pixels,original.pixels);assert.equal(restored.m.counts.materials,separate.m.counts.materials);
+       for(let cycle=2;cycle<=3;cycle++){
+        const on=await record('cycle-'+cycle+'-on','single'),off=await record('cycle-'+cycle+'-off','single');
+        assert.deepEqual(on.pixels,single.pixels);assert.deepEqual(off.pixels,original.pixels);
+        assert.equal(mat(on.m,'paint-2').wireframe,true);assert.ok(off.m.materials.every(m=>!m.wireframe));
+        for(const s of [on,off]){assert.deepEqual(s.m.counts,separate.m.counts);assert.deepEqual(s.m.boxes.map(b=>b.material),separate.m.boxes.map(b=>b.material));assert.equal(s.m.sameFirstTwo,false);}
+       }
       }else{
        assert.equal(original.m.sameFirstTwo,true);assert.equal(original.m.boxes[2].material,'warning');pure(original.pixels[0].rgb,2);pure(original.pixels[1].rgb,2);pure(original.pixels[2].rgb,0);
        const green=await record('green','green');vector(mat(green.m,'paint').diffuse,[0,1,0]);assert.equal(green.m.sameFirstTwo,true);pure(green.pixels[0].rgb,1);pure(green.pixels[1].rgb,1);
