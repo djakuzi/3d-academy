@@ -878,7 +878,8 @@
           "title": "Babylon.js Inspector",
           "prerequisites": [
             "beginner-engine-scene-scene",
-            "beginner-materials-standard"
+            "beginner-materials-standard",
+            "beginner-engine-scene-dispose"
           ],
           "outcomes": [
             "Открывать инспектор и находить основные разделы"
