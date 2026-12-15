@@ -177,3 +177,51 @@ test('clipping lesson: far plane crossing is not complete rejection',()=>{
  const p={...defaults(),distance:8,far:8};
  assert.equal(depthInterval(p,0,0,1).state,'intersects');
 });
+
+test('lighting: vertical rays produce maximal top and zero side or bottom diffuse factor',()=>{
+ const towardLight=new Vector3(0,1,0);
+ for(const [normal,expected] of [[Vector3.Up(),1],[new Vector3(1,0,0),0],[new Vector3(0,-1,0),0]]){
+  near(Math.max(0,Vector3.Dot(normal,towardLight)),expected);
+ }
+});
+test('hemisphere lesson: interpolation of sky and ground colors before material response',()=>withScene(scene=>{
+ const sky=new HemisphericLight('sky',Vector3.Up(),scene);
+ sky.diffuse=new Color3(.8,.9,1);sky.groundColor=new Color3(.4,.2,.1);sky.intensity=.8;
+ const contribution=n=>Color3.Lerp(sky.groundColor,sky.diffuse,(1+Vector3.Dot(n,sky.direction))/2).scale(sky.intensity);
+ for(const [n,expected] of [[Vector3.Up(),[.64,.72,.8]],[new Vector3(1,0,0),[.48,.44,.44]],[new Vector3(0,-1,0),[.32,.16,.08]]]){
+  contribution(n).asArray().forEach((value,i)=>near(value,expected[i]));
+ }
+ sky.groundColor=sky.diffuse.clone();
+ for(const n of [Vector3.Up(),new Vector3(1,0,0),new Vector3(0,-1,0)]){
+  contribution(n).asArray().forEach((value,i)=>near(value,[.64,.72,.8][i]));
+ }
+}));
+test('point lesson: distance attenuation at a specified surface point',()=>withScene(scene=>{
+ const lamp=new PointLight('lamp',new Vector3(2,2,0),scene),p=new Vector3(2,1,0);
+ const d=Vector3.Distance(lamp.position,p);near(d,1);
+ for(const [range,expected] of [[10,.9],[3,2/3],[1,0]]){
+  lamp.range=range;near(Math.max(0,1-d/lamp.range),expected);
+ }
+}));
+test('spot lesson: geometric cone intersection does not guarantee positive distance factor',()=>withScene(scene=>{
+ const position=new Vector3(-4,4,0),spot=new SpotLight('spot',position,new Vector3(0,-1,0),Math.PI/6,2,scene);
+ spot.range=4;const radius=4*Math.tan(spot.angle/2);
+ assert.ok(radius>1);
+ for(const x of [0,radius/2,radius]){
+  const d=Vector3.Distance(position,new Vector3(-4+x,0,0));
+  assert.ok(d>=spot.range);near(Math.max(0,1-d/spot.range),0);
+ }
+}));
+test('lighting presets keep registered identities and disabled lights remain disabled at nonzero intensity',()=>withScene(scene=>{
+ const key=new DirectionalLight('key',new Vector3(0,-1,1),scene);
+ const fill=new HemisphericLight('fill',Vector3.Up(),scene);
+ const spot=new SpotLight('spot',new Vector3(0,4,-3),new Vector3(0,-4,3).normalize(),Math.PI/4,2,scene);
+ const lights=[key,fill,spot];
+ for(const count of [3,0,2,1,3,3]){
+  lights.forEach((light,i)=>light.setEnabled(i<count));
+  assert.equal(scene.lights.length,3);lights.forEach(light=>assert.ok(scene.lights.includes(light)));
+  assert.equal(scene.lights.filter(light=>light.isEnabled()).length,count);
+ }
+ key.setEnabled(false);key.intensity=1;assert.equal(key.isEnabled(),false);
+ key.setEnabled(true);assert.equal(key.isEnabled(),true);
+}));
