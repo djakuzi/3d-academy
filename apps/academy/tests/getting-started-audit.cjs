@@ -346,6 +346,7 @@ async function main(){
       if(c.id==='math-space'){
        const positions=await readPositions();
        assert.deepEqual(positions,{O:[0,0,0],depth:[0,0,2],height:[0,2,0]});
+       vector(state.orbit,[-Math.PI/4,Math.PI/3,10]);
        row.projections={XY:Object.values(positions).map(([x,y])=>[x,y]),XZ:Object.values(positions).map(([x,y,z])=>[x,z])};
        assert.deepEqual(row.projections,{XY:[[0,0],[0,0],[0,2]],XZ:[[0,0],[0,2],[0,0]]});
        await orbit();
@@ -366,9 +367,20 @@ async function main(){
        for(const [i,expected] of [[2,0,0],[2,1,-1],[0,1,2]].entries()){
         await click('next');assert.deepEqual((await readPositions()).subject,expected);assert.deepEqual((await math()).original,[0,0,0]);row.moves.push(expected);await capture('move-'+(i+1));
        }
+       await click('undo');
+       const undone=await math();
+       assert.deepEqual(undone.undoEvidence,{before:[0,1,2],total:[0,1,2],calculated:[0,0,0],unchanged:[0,1,2],restored:[0,0,0]});
+       assert.deepEqual((await readPositions()).subject,[0,0,0]);
+       assert.deepEqual(undone.original,[0,0,0]);
+       row.undoEvidence=undone.undoEvidence;await capture('undo');
        row.angles=[];
-       for(const [button,expected] of [['minus90',-Math.PI/2],['zero',0],['45',Math.PI/4],['45',Math.PI/4],['180',Math.PI]]){
-        await click(button);const actual=(await math()).rotation;close(actual,expected);row.angles.push({button,actual});await capture('angle-'+row.angles.length);
+       const x=.55*2/3,y=.93*2/3,diagonal=x/Math.sqrt(2);
+       for(const [button,expected,offset] of [['minus90',-Math.PI/2,[0,y,x]],['zero',0,[x,y,0]],['45',Math.PI/4,[diagonal,y,-diagonal]],['45',Math.PI/4,[diagonal,y,-diagonal]],['180',Math.PI,[-x,y,0]]]){
+        await click(button);const measured=await math();close(measured.rotation,expected);
+        assert.equal(measured.markerEnabled,true);vector(measured.markerOffset,offset);
+        assert.deepEqual((await readPositions()).subject,[0,0,0]);
+        row.angles.push({button,actual:measured.rotation,markerOffset:measured.markerOffset});
+        await capture('angle-'+row.angles.length);assert.ok(row.files.at(-1).orange>0,'Orientation marker must be visible');
        }
       }
 

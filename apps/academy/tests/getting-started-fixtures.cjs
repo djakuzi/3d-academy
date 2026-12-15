@@ -167,7 +167,7 @@ function mathematicsVariants(data){
  const space={...base,id:'math-space',world:worldWith([
   '    mesh.name = "O"; mesh.scaling.setAll(2/3);',
   box('depth',0,0,2,[1,.35,.08]),box('height',0,2,0,[.45,.5,1]),
-  '    camera.radius = 10; camera.setTarget(new Vector3(0,1,1));'
+  '    camera.setTarget(new Vector3(0,1,1)); camera.alpha = -Math.PI/4; camera.beta = Math.PI/3; camera.radius = 10;'
  ].join('\n'))};
  const axesWorld=worldWith([
   '    mesh.name = "NE"; mesh.position.set(2,0,2); mesh.scaling.setAll(2/3);',
@@ -180,6 +180,11 @@ function mathematicsVariants(data){
  const motionWorld=worldWith([
   '    mesh.name = "subject"; mesh.scaling.setAll(2/3);',
   box('second',1,0,2,[1,.35,.08]),
+  '    // QA orientation reference: visible only during the angle exercise.',
+  '    const marker = MeshBuilder.CreateSphere("angle-marker", {diameter:.36,segments:16},scene);',
+  '    marker.parent=mesh; marker.position.set(.55,.93,0);',
+  '    const markerMaterial=new StandardMaterial("angle-marker-surface",scene);',
+  '    markerMaterial.disableLighting=true; markerMaterial.emissiveColor=new Color3(1,.35,.08); marker.material=markerMaterial; marker.setEnabled(false);',
   '    camera.radius = 11;'
  ].join('\n'));
  const motion={...controls(motionWorld,[
@@ -187,16 +192,22 @@ function mathematicsVariants(data){
   'const spawn = new Vector3(1,0,2), copy = spawn.clone();',
   'const positionReference = second.position;',
   'let original = world.mesh.position.clone(); let step = 0;',
+  'let undoEvidence: Record<string,number[]> | null = null;',
   'const offsets = [new Vector3(2,0,0),new Vector3(0,1,-1),new Vector3(-2,0,3)];',
-  'const setAngle = (value:number) => { world.mesh.rotation.y = value*Math.PI/180; };',
+  'const marker=scene.getMeshByName("angle-marker"); if(!marker)throw Error("Missing orientation marker");',
+  'const setAngle = (value:number) => {',
+  ' if(!marker.isEnabled()){marker.setEnabled(true);world.camera.setTarget(world.mesh.position.clone());world.camera.alpha=-Math.PI/3;world.camera.beta=Math.PI/3;world.camera.radius=5;}',
+  ' world.mesh.rotation.y = value*Math.PI/180;',
+  '};',
   'const exerciseActions: Record<string,()=>void> = {',
   ' "qa-copy": () => { copy.z=-3; second.position.copyFrom(copy); copy.z=0; },',
   ' "qa-start": () => { second.setEnabled(false); world.mesh.position.setAll(0); original=world.mesh.position.clone(); step=0; },',
   ' "qa-next": () => { const offset=offsets[step]; if(offset){world.mesh.position.addInPlace(offset); step++;} },',
+  ' "qa-undo": () => {const position=world.mesh.position;const before=position.asArray();const total=position.subtract(original);const calculated=position.subtract(total);const unchanged=position.asArray();position.copyFrom(calculated);undoEvidence={before,total:total.asArray(),calculated:calculated.asArray(),unchanged,restored:position.asArray()};},',
   ' "qa-minus90":()=>setAngle(-90), "qa-zero":()=>setAngle(0), "qa-45":()=>setAngle(45), "qa-180":()=>setAngle(180)',
   '};',
-  'Object.assign(window, {__qaMath:()=>({spawn:spawn.asArray(),copy:copy.asArray(),identity:second.position===positionReference,original:original.asArray(),step,rotation:world.mesh.rotation.y})});'
- ].join('\n'),[['qa-copy','Copy position'],['qa-start','Start moves'],['qa-next','Next move'],['qa-minus90','−90°'],['qa-zero','0°'],['qa-45','45°'],['qa-180','180°']]),id:'math-motion'};
+  'Object.assign(window, {__qaMath:()=>{world.mesh.computeWorldMatrix(true);marker.computeWorldMatrix(true);return {spawn:spawn.asArray(),copy:copy.asArray(),identity:second.position===positionReference,original:original.asArray(),step,rotation:world.mesh.rotation.y,undoEvidence,markerEnabled:marker.isEnabled(),markerOffset:marker.getAbsolutePosition().subtract(world.mesh.getAbsolutePosition()).asArray()};}});'
+ ].join('\n'),[['qa-copy','Copy position'],['qa-start','Start moves'],['qa-next','Next move'],['qa-undo','Undo moves'],['qa-minus90','−90°'],['qa-zero','0°'],['qa-45','45°'],['qa-180','180°']]),id:'math-motion'};
  return [space,axes,motion];
 }
 
