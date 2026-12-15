@@ -84,6 +84,15 @@
 .academy-experiment[data-lab-kind=assessment] .lab-challenge > label > select { display:block; width:100%; min-height:var(--academy-touch-target); }
 .academy-experiment[data-lab-kind=assessment] .lab-challenge > p { margin:var(--academy-space-2) 0 0; }
 
+/* Keep long RGB values on one line at medium and wide desktop widths. */
+@media (min-width:761px) {
+  .academy-lab[data-lab-layout="compact-metrics"] .academy-stat-grid > div > strong {
+    font-size:clamp(1.125rem,2.4vw,1.75rem);
+    line-height:1.35;
+    white-space:nowrap;
+  }
+}
+
 /* Dense numeric readouts are opt-in. Keep all values and descriptions visible,
    without shrinking touch controls or changing the desktop experiment layout. */
 @media (max-width:760px) {

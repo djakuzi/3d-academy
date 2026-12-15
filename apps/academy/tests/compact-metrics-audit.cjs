@@ -14,6 +14,8 @@ const modes=[
  {width:320,height:720,theme:'dark',mobile:true},
  {width:390,height:844,theme:'light',mobile:true},
  {width:390,height:844,theme:'dark',mobile:true},
+ {width:823,height:1000,theme:'light',mobile:false},
+ {width:823,height:1000,theme:'dark',mobile:false},
  {width:1440,height:1000,theme:'light',mobile:false},
  {width:1440,height:1000,theme:'dark',mobile:false}
 ];
@@ -107,6 +109,7 @@ async function auditCompactMetrics(browser,address,output){
         assert.ok(card.value.font>=16&&card.label.font>=14,'Keep readable numeric values and labels');
        }else{
         assert.equal(card.display,'block','Desktop readout layout must remain unchanged');
+        assert.ok(card.value.height<=card.value.font*1.6,'Desktop metric values must stay on one line: '+card.value.text);
        }
       }
       assert.ok(row.layout.controls.length>0);
