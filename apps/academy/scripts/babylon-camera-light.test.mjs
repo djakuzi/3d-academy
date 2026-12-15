@@ -143,3 +143,37 @@ test('light combination lesson: enabled count independent of registered lights a
  key.intensity=0;assert.equal(key.isEnabled(),true);
  const color=Color3.Red().multiply(Color3.Blue());assert.deepEqual(color.asArray(),[0,0,0]);
 }));
+
+test('target lesson: moving observer requires renewed aim at a fixed point',()=>withScene(scene=>{
+ const c=new UniversalCamera('observer',new Vector3(0,2,-8),scene),target=new Vector3(2,0,0);
+ c.setTarget(target);c.getViewMatrix(true);c.position.set(1,2,-8);
+ const before=Vector3.TransformCoordinates(target,c.getViewMatrix(true));
+ assert.ok(Math.abs(before.x)>.1);
+ c.setTarget(target);
+ const after=Vector3.TransformCoordinates(target,c.getViewMatrix(true));near(after.x,0);near(after.y,0);near(after.z,Math.sqrt(69));
+}));
+test('orbit reset around a translated target retains radius and angles',()=>withScene(scene=>{
+ const c=new ArcRotateCamera('orbit',-Math.PI/2,Math.PI/3,6,Vector3.Zero(),scene);
+ const target=new Vector3(2,1,-3);c.setTarget(target);
+ c.alpha=-Math.PI/2;c.beta=Math.PI/3;c.radius=6;c.getViewMatrix(true);
+ near(c.position.x,2);near(c.position.y,4);near(c.position.z,-3-3*Math.sqrt(3));
+ near(Vector3.Distance(c.position,target),6);
+}));
+test('planar perspective: third depth makes height ratio three',()=>withScene(scene=>{
+ const c=new UniversalCamera('observer',new Vector3(0,1,0),scene);
+ c.setTarget(new Vector3(0,1,1));c.fov=Math.PI/3;c.fovMode=Camera.FOVMODE_VERTICAL_FIXED;c.minZ=.1;c.maxZ=30;
+ const v=c.getViewMatrix(true),p=c.getProjectionMatrix(true);
+ const height=z=>Math.abs(Vector3.TransformCoordinates(Vector3.TransformCoordinates(new Vector3(0,1.5,z),v),p).y-Vector3.TransformCoordinates(Vector3.TransformCoordinates(new Vector3(0,.5,z),v),p).y);
+ near(height(4)/height(12),3);
+}));
+test('portrait orthographic bounds distinguish cropped and fully fitting platform layout',()=>{
+ const narrow=orthoBounds(5,3/4),wide=orthoBounds(6,3/4);
+ near(narrow.right-narrow.left,3.75);near(wide.right-wide.left,4.5);
+ assert.ok(narrow.left> -2&&narrow.right<2);assert.ok(wide.left< -2&&wide.right>2);
+});
+test('clipping lesson: far plane crossing is not complete rejection',()=>{
+ const nearPlane=.1,far=8,min=7.5,max=8.5;
+ assert.ok(min>=nearPlane&&min<far&&max>far);
+ const p={...defaults(),distance:8,far:8};
+ assert.equal(depthInterval(p,0,0,1).state,'intersects');
+});
