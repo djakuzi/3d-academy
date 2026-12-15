@@ -65,3 +65,43 @@ test('Mathematics examples: reference assignment, arithmetic and distance throug
  for(const [position,expected] of [[[2,0,0],true],[[2.01,0,0],false],[[0,0,0],true]])assert.equal(Vector3.Distance(new Vector3(...position),Vector3.Zero())<=2,expected);
  p.addInPlace(q);assert.deepEqual(p.asArray(),[3,2,0]);
 });
+
+test('handedness lesson: Z reflection is reversible and preserves squared distance',()=>{
+ const points=[[0,2,4],[-2,0,-1],[3,0,0]];
+ const reflect=([x,y,z])=>[x,y,z===0?0:-z];
+ const reflected=points.map(reflect);
+ assert.deepEqual(reflected,[[0,2,-4],[-2,0,1],[3,0,0]]);
+ assert.deepEqual(reflected.map(reflect),points);
+ assert.equal(Vector3.DistanceSquared(new Vector3(...points[0]),new Vector3(...points[1])),33);
+ assert.equal(Vector3.DistanceSquared(new Vector3(...reflected[0]),new Vector3(...reflected[1])),33);
+});
+test('displacement reconstructs destination and cancels the reverse vector',()=>{
+ const a=new Vector3(-2,1,3),b=new Vector3(1,1,-1);
+ const d=b.subtract(a),back=a.subtract(b);
+ assert.deepEqual(a.add(d).asArray(),b.asArray());
+ assert.deepEqual(d.add(back).asArray(),[0,0,0]);
+});
+test('sum lesson: undo calculation does not mutate live position until copied',()=>{
+ const position=new Vector3(0,1,2),start=Vector3.Zero();
+ const total=position.subtract(start),next=position.subtract(total);
+ assert.deepEqual(next.asArray(),[0,0,0]);
+ assert.deepEqual(position.asArray(),[0,1,2]);
+ position.copyFrom(next);
+ assert.deepEqual(position.asArray(),start.asArray());
+});
+test('distance lesson: translated station and just outside boundary',()=>{
+ const station=new Vector3(2,1,-3);
+ const edge=Vector3.Distance(station,new Vector3(5,1,1));
+ const outside=Vector3.Distance(station,new Vector3(5,1,1.1));
+ assert.equal(edge,5);
+ assert.ok(Math.abs(outside-Math.sqrt(25.81))<1e-5);
+ assert.equal(outside<=5,false);
+ assert.equal(Math.round(outside),5);
+});
+test('angle lesson: round trip and equivalent orientations retain numeric angle',()=>{
+ for(const a of [-90,0,45,180,405])assert.ok(Math.abs(degrees(radians(a))-a)<1e-5);
+ const a=radians(45),b=radians(405);
+ assert.ok(Math.abs(b-a-2*Math.PI)<1e-10);
+ assert.ok(Math.abs(Math.cos(a)-Math.cos(b))<1e-10);
+ assert.ok(Math.abs(Math.sin(a)-Math.sin(b))<1e-10);
+});
