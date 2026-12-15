@@ -296,3 +296,63 @@ test('Scaling a sphere preserves its local geometry while matching rebuilt world
  point(a.maximumWorld.subtract(a.minimumWorld),b.maximumWorld.subtract(b.minimumWorld).asArray());
  point(a.maximum.subtract(a.minimum).scale(1.5),b.maximum.subtract(b.minimum).asArray());
 }));
+
+test('position lesson: changed width preserves spacing and absolute layout is repeatable',()=>withScene(scene=>{
+ const boxes=Array.from({length:3},(_,i)=>MeshBuilder.CreateBox('container-'+i,{width:1.6,height:1.2,depth:.9},scene));
+ for(const width of [1.6,2.2,2.2,1.6]){
+  const bounds=boxes.map((mesh,i)=>{
+   mesh.scaling.x=width/1.6;mesh.position.set(-2+i*(width+.4),.6,0);
+   mesh.computeWorldMatrix(true);return mesh.getBoundingInfo().boundingBox;
+  });
+  for(const b of bounds){near(b.minimumWorld.y,0);near(b.maximumWorld.x-b.minimumWorld.x,width);}
+  for(let i=1;i<bounds.length;i++)near(bounds[i].minimumWorld.x-bounds[i-1].maximumWorld.x,.4);
+  near(boxes[2].position.x,-2+2*(width+.4));
+ }
+}));
+test('rotation lesson: symmetric quarter turns move marker in opposite directions',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('container',{width:2,height:1,depth:.5},scene);
+ mesh.position.set(2,.5,0);
+ const marker=MeshBuilder.CreateSphere('marker',{diameter:.1},scene);marker.parent=mesh;marker.position.set(1,0,0);
+ for(const [angle,z] of [[90,-1],[-90,1],[90,-1],[90,-1]]){
+  mesh.rotation.y=angle*Math.PI/180;mesh.computeWorldMatrix(true);marker.computeWorldMatrix(true);
+  point(marker.getAbsolutePosition().subtract(mesh.getAbsolutePosition()),[0,0,z]);
+  point(mesh.getAbsolutePosition(),[2,.5,0]);
+ }
+}));
+test('scaling lesson: absolute desired side maintains floor contact without accumulation',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('crate',{size:1.5},scene),geometry=mesh.geometry;
+ for(const side of [3,.75,.75,1.5]){
+  mesh.scaling.setAll(side/1.5);mesh.position.y=side/2;mesh.computeWorldMatrix(true);
+  const b=mesh.getBoundingInfo().boundingBox;near(b.minimumWorld.y,0);near(b.maximumWorld.y,side);
+  point(b.maximumWorld.subtract(b.minimumWorld),[side,side,side]);assert.equal(mesh.geometry,geometry);
+ }
+}));
+test('nonuniform platform at 45 degrees has larger world AABB without changing local dimensions',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('platform',{size:1},scene);
+ mesh.scaling.set(4,.25,2.5);mesh.position.y=.125;mesh.rotation.y=Math.PI/4;mesh.computeWorldMatrix(true);
+ const b=mesh.getBoundingInfo().boundingBox,span=6.5/Math.sqrt(2);
+ point(b.maximumWorld.subtract(b.minimumWorld),[span,.25,span]);near(b.minimumWorld.y,0);
+ point(b.maximum.subtract(b.minimum),[1,1,1]);
+}));
+test('local and world translation from a nonzero starting point',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('transport',{},scene);
+ for(const [space,distance,expected] of [[Space.WORLD,2,[5,0,1]],[Space.LOCAL,2,[3,0,-1]],[Space.LOCAL,-2,[3,0,3]]]){
+  mesh.position.set(3,0,1);mesh.rotation.set(0,Math.PI/2,0);mesh.computeWorldMatrix(true);
+  mesh.translate(Axis.X,distance,space);point(mesh.position,expected);
+ }
+}));
+test('translated door retains local hinge and fixed world hinge for all angles',()=>withScene(scene=>{
+ const door=MeshBuilder.CreateBox('door',{width:2,height:2,depth:.15},scene);
+ door.setPivotPoint(new Vector3(-1,0,0),Space.LOCAL);door.position.set(3,1,2);
+ for(const angle of [0,Math.PI/4,Math.PI/2]){
+  door.rotation.y=angle;const world=door.computeWorldMatrix(true);
+  point(door.getPivotPoint(),[-1,0,0]);point(door.getAbsolutePivotPoint(),[2,1,2]);
+  point(Vector3.TransformCoordinates(new Vector3(-1,0,0),world),[2,1,2]);
+  point(Vector3.TransformCoordinates(Vector3.Zero(),world),[2+Math.cos(angle),1,2-Math.sin(angle)]);
+ }
+}));
+test('TRS maps a specific local endpoint rather than only the center and bounds',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('crate',{width:2,height:1,depth:1},scene);
+ mesh.position.set(3,0,2);mesh.rotation.y=Math.PI/2;mesh.scaling.set(2,1,1);
+ point(Vector3.TransformCoordinates(new Vector3(1,0,0),mesh.computeWorldMatrix(true)),[3,0,0]);
+}));
