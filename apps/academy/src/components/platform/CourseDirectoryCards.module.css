@@ -10,10 +10,6 @@
   grid-template-rows:1fr auto;
   gap:var(--academy-space-4);
   min-width:0;
-  padding:clamp(1rem,2.4vw,1.5rem);
-  border:1px solid var(--academy-border);
-  border-radius:var(--academy-radius-panel);
-  background:var(--academy-surface);
   overflow-wrap:anywhere;
 }
 .intro {
@@ -41,18 +37,14 @@
   white-space:normal;
 }
 .overviewLink { width:100%; margin-top:auto; margin-bottom:0; }
-.directory > article:focus-within { border-color:var(--academy-accent); }
 /* Keep an explicit focus ring on both card actions, independent of the
    shared filled-button inset indicator. It must not change card geometry. */
 .directory > article a:global(.button):focus-visible {
   outline:var(--academy-focus-width) solid var(--academy-focus-color);
   outline-offset:2px;
 }
-@media (hover:hover) {
-  .directory > article:has(:global(.button):hover) { border-color:var(--academy-accent); }
-}
 @media (forced-colors:active) {
-  .directory > article:focus-within,.directory > article a:global(.button):focus-visible { outline:2px solid Highlight; }
+  .directory > article a:global(.button):focus-visible { outline:2px solid Highlight; }
 }
 /* A single available course uses a balanced two-column feature, not a wide
    reading line. Multiple cards retain the same vertical order and controls. */
@@ -64,6 +56,5 @@
   }
 }
 @media (max-width:560px) {
-  .directory > article { padding:var(--academy-space-3); }
   .intro { padding:var(--academy-space-3); }
 }

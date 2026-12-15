@@ -88,8 +88,12 @@ test('directory cards own layout and local interactions without importing course
  assert.ok(component.includes("import styles from './CourseDirectoryCards.module.css';"));
  for(const [marker,local] of [['academy-course-directory','directory'],['academy-course-card-intro','intro'],['academy-course-meta','meta'],['academy-course-overview-link','overviewLink']])
   assert.ok(component.includes(marker+' ${styles.'+local+'}'));
- for(const marker of ['article:only-child','article:focus-within',':global(.button):focus-visible','forced-colors:active','max-width:560px','min-width:761px'])assert.ok(css.includes(marker),marker);
- assert.doesNotMatch(css,/@font-face\s*\{|--academy-[a-z0-9-]+\s*:/);
+ const wrapper=css.match(/\.directory > article\s*\{([^}]*)\}/)?.[1];
+ assert.ok(wrapper,'directory article layout must exist');
+ for(const property of ['padding','border','border-radius','background'])assert.doesNotMatch(wrapper,new RegExp('(?:^|\\n)\\s*'+property+'\\s*:'),'outer directory wrapper must not draw a card: '+property);
+ assert.match(css,/\.intro\s*\{[^}]*padding:[^;]+;[^}]*border:1px solid var\(--academy-border\)/s,'course overview remains an independent card');
+ for(const marker of ['article:only-child',':global(.button):focus-visible','forced-colors:active','max-width:560px','min-width:761px'])assert.ok(css.includes(marker),marker);
+ assert.doesNotMatch(css,/@font-face\\s*\\{|--academy-[a-z0-9-]+\\s*:/);
  assert.ok([...css.matchAll(/:global\(([^)]+)\)/g)].every(m=>m[1]==='.button'));
  for(const name of order)assert.doesNotMatch(read(name),/\.academy-course-(?:directory|card-intro|meta|overview-link)\b/,name+' duplicates directory styles');
 });
