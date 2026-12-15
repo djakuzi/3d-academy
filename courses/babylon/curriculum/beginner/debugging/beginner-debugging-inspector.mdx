@@ -59,13 +59,15 @@ import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 npm install --save-exact @babylonjs/inspector@9.39.0
 ```
 
-Добавьте импорт в начало main.ts, а вызов ShowInspector — после получения scene из world:
+Добавьте импорт в начало main.ts и объявите переменную токена после получения scene из world:
 
 ```ts
-import { ShowInspector } from '@babylonjs/inspector';
+import { ShowInspector, type InspectorToken } from '@babylonjs/inspector';
 
-const inspector = ShowInspector(scene, { layoutMode: 'overlay' });
+let inspector: InspectorToken | undefined;
 ```
+
+В существующем блоке try запуска, перед регистрацией подписок и render loop, добавьте `inspector = ShowInspector(scene, { layoutMode: 'overlay' });`. Не создавайте второй try или цикл кадров. Если подключение Inspector завершится исключением до возврата токена, общий catch всё равно должен инициировать освобождение принадлежащих приложению Scene и Engine.
 
 В версии 9.39.0 `InspectorToken.dispose()` возвращает Promise. Недостаточно просто вызвать его перед `scene.dispose()`: освобождение React-интерфейса и контейнеров сервисов продолжается асинхронно. При явном завершении приложения дождитесь освобождения Inspector.
 
@@ -79,20 +81,25 @@ function dispose(): Promise<void> {
   disposed = true;
   window.removeEventListener('pagehide', onPageHide);
   window.removeEventListener('resize', resize);
-  engine.stopRenderLoop(render);
   shutdown = (async () => {
     try {
-      if (!inspector.isDisposed) await inspector.dispose();
+      engine.stopRenderLoop(render);
     } finally {
-      try { scene.dispose(); }
-      finally { engine.dispose(); }
+      try {
+        if (inspector && !inspector.isDisposed) {
+          await inspector.dispose();
+        }
+      } finally {
+        try { scene.dispose(); }
+        finally { engine.dispose(); }
+      }
     }
   })();
   return shutdown;
 }
 ```
 
-Для кнопки закрытия только Inspector вызовите `await inspector.dispose()`, не освобождая Scene. При явном завершении приложения вызовите `await dispose()` и обработайте отклонение Promise. Если добавили собственные обработчики интерфейса, снимите их до ожидания.
+Для кнопки закрытия только Inspector при наличии живого токена вызовите `await inspector.dispose()`, не освобождая Scene. Если завершение приложения может начаться во время закрытия Inspector (например, при HMR), храните Promise закрытия токена и ожидайте его в общем dispose вместо повторного вызова inspector.dispose(). При явном завершении приложения вызовите `await dispose()` и обработайте отклонение Promise. Если добавили собственные обработчики интерфейса, снимите их до ожидания.
 
 Обновите места вызова в main.ts: в pagehide и HMR запускайте dispose с обработкой ошибок; обработчик pagehide не может гарантировать, что браузер дождётся завершения асинхронной очистки. В синхронном catch запуска приложения сохраните исходное исключение, а ошибку асинхронной очистки залогируйте отдельно. Для гарантированного завершения Inspector используйте явное действие до ухода со страницы. Не считайте `isDisposed` true сразу после вызова без await.
 

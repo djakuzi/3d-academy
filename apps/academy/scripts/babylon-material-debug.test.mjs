@@ -181,3 +181,34 @@ test('independent wireframe cycles preserve material and geometry identities',()
   meshes.forEach((m,i)=>{assert.equal(m.material,materials[i]);assert.equal(m.geometry,geometries[i]);});
  }
 }));
+
+test('diagnostic inventory distinguishes disabled, invisible and alpha-zero states',()=>withScene(scene=>{
+ const first=MeshBuilder.CreateBox('box',{},scene),second=MeshBuilder.CreateBox('box-2',{},scene);
+ const material=new StandardMaterial('independent',scene);second.material=material;
+ const snapshot=()=>[second.isEnabled(),second.isVisible,second.visibility,material.alpha];
+ second.isVisible=false;assert.deepEqual(snapshot(),[true,false,1,1]);second.isVisible=true;
+ second.visibility=0;assert.deepEqual(snapshot(),[true,true,0,1]);second.visibility=1;
+ material.alpha=0;assert.deepEqual(snapshot(),[true,true,1,0]);material.alpha=1;
+ second.setEnabled(false);assert.deepEqual(snapshot(),[false,true,1,1]);
+ assert.equal(scene.getMeshByName('box-2'),second);assert.equal(scene.meshes.length,2);
+ assert.equal(first.isEnabled(),true);
+}));
+test('debug transform: a fixed hinge does not prove the door angle uses correct units',()=>withScene(scene=>{
+ const door=MeshBuilder.CreateBox('door',{width:2,height:2,depth:.15},scene);
+ door.setPivotPoint(new Vector3(-1,0,0),Space.LOCAL);
+ const free=new Vector3(1,0,0);
+ door.rotation.y=90;
+ const wrong=Vector3.TransformCoordinates(free,door.computeWorldMatrix(true));
+ assert.ok(Vector3.Distance(door.getAbsolutePivotPoint(),new Vector3(-1,0,0))<1e-5);
+ door.rotation.y=Math.PI/2;
+ const right=Vector3.TransformCoordinates(free,door.computeWorldMatrix(true));
+ assert.ok(Vector3.Distance(right,new Vector3(-1,0,-2))<1e-5);
+ assert.ok(Vector3.Distance(wrong,right)>.1);
+ assert.ok(Vector3.Distance(door.getAbsolutePivotPoint(),new Vector3(-1,0,0))<1e-5);
+}));
+test('metrics: per-mesh geometry totals count shared records repeatedly',()=>withScene(scene=>{
+ const original=MeshBuilder.CreateBox('box',{},scene),a=original.clone('a'),b=original.clone('b');assert.ok(a&&b);
+ const totals=()=>[scene.meshes.length,scene.meshes.reduce((n,m)=>n+m.getTotalVertices(),0),scene.meshes.reduce((n,m)=>n+m.getTotalIndices(),0),new Set(scene.meshes.map(m=>m.geometry)).size];
+ assert.deepEqual(totals(),[3,72,108,1]);a.setEnabled(false);assert.deepEqual(totals(),[3,72,108,1]);
+ a.dispose();assert.deepEqual(totals(),[2,48,72,1]);
+}));
