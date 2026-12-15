@@ -103,12 +103,12 @@ HTML содержит canvas и модульный вход. main.ts подкл�
 mkdir first-scene
 cd first-scene
 npm init -y
+npm pkg set type=module scripts.dev=vite "scripts.build=tsc --noEmit && vite build" "scripts.preview=vite preview" "engines.node=>=22.12.0 <23"
 npm install --save-exact @babylonjs/core@9.39.0
 npm install -D --save-exact typescript@5.9.3 vite@7.3.8
-npm pkg set type=module scripts.dev=vite "scripts.build=tsc --noEmit && vite build" "scripts.preview=vite preview" "engines.node=>=22.12.0 <23"
 ```
 
-Скопируйте `index.html`, `tsconfig.json` и каталог `src` из примера. Не копируйте `node_modules` или чужой lock-файл поверх только что созданного. Проверьте `npm ls @babylonjs/core typescript vite --depth=0`: ожидаются версии 9.39.0, 5.9.3 и 7.3.8. Сохраните собственные package.json и package-lock.json. Запустите dev, затем build и preview по той же инструкции, что для клонированного проекта. Не открывайте index.html через file://: сервер разработки обеспечивает корректную загрузку модулей.
+Скопируйте `index.html`, `tsconfig.json` и каталог `src` из примера. Не копируйте `node_modules` или чужой lock-файл поверх только что созданного. Проверьте `npm ls @babylonjs/core typescript vite --depth=0`: ожидаются версии 9.39.0, 5.9.3 и 7.3.8. Сохраните собственные package.json и package-lock.json. Настройка engines до установки позволяет записать требования к Node в корневую запись lock-файла. Проверьте воспроизводимость повторной установкой `npm ci` перед запуском dev. Запустите dev, затем build и preview по той же инструкции, что для клонированного проекта. Не открывайте index.html через file://: сервер разработки обеспечивает корректную загрузку модулей.
 
 ## Диагностика
 

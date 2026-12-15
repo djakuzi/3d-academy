@@ -46,7 +46,15 @@ async function variants(){
   {id:'dev-title',...base,html:substitute(html,'<title>'+firstSceneTitle+'</title>','<title>QA — Geometry Lab</title>')},
   {id:'empty-dark',...base,main:carcass},
   {id:'empty-light',...base,main:substitute(carcass,'new Color4(0.055, 0.09, 0.13, 1)','new Color4(0.72, 0.78, 0.85, 1)')+'\nconsole.log("QA empty", scene.meshes.length, scene.activeCamera?.name);'},
-  {id:'mesh-example',...base,main:exactMesh},
+  {id:'mesh-example',...base,main:exactMesh+'\n'+[
+   'Object.assign(window,{__qaMeshProjection:()=>{',
+   '  const matrix=scene.getTransformMatrix();',
+   '  return [box,smaller].map(mesh=>{mesh.computeWorldMatrix(true);',
+   '    const xs=mesh.getBoundingInfo().boundingBox.vectorsWorld.map(p=>Vector3.TransformCoordinates(p,matrix).x);',
+   '    return [Math.min(...xs),Math.max(...xs)];',
+   '  });',
+   '}});'
+  ].join('\n')},
   {id:'mesh-independent',...base,main:twoCubes},
   {id:'missing-canvas',...base,html:substitute(html,'<canvas id="renderCanvas" tabindex="0" aria-label="Первая сцена Babylon.js"></canvas>','')},
   {id:'disabled-mesh',...base,world:insertBeforeReturn('    mesh.setEnabled(false);')},

@@ -151,6 +151,63 @@ async function relayGeometryVariant(data){
  return {...base,id:'practice-relay-geometry',main,world,html};
 }
 
+// Reproduce the setup lesson's scratch-project instructions rather than
+// silently relying on the canonical example's existing package-lock.json.
+async function auditScratchSetup({root,browser,preview,report}){
+ const dir=path.join(root,'scratch','first-scene');
+ await fs.mkdir(dir,{recursive:true});
+ const lesson=await fs.readFile(path.resolve(__dirname,'../../../courses/babylon/curriculum/beginner/getting-started/beginner-getting-started-setup.mdx'),'utf8');
+ const block=lesson.split('## Если создаёте проект с нуля\n')[1]?.match(/\x60\x60\x60bash\n([\s\S]*?)\n\x60\x60\x60/);
+ assert.ok(block,'Scratch setup block');
+ const commands=block[1].split('\n');
+ const manifest=JSON.parse(await fs.readFile(path.join(source,'package.json'),'utf8'));
+ const core=manifest.dependencies['@babylonjs/core'],ts=manifest.devDependencies.typescript,vite=manifest.devDependencies.vite;
+ const pkgArgs=['type=module','scripts.dev=vite','scripts.build=tsc --noEmit && vite build','scripts.preview=vite preview','engines.node='+manifest.engines.node];
+ const steps=[['init','-y'],['pkg','set',...pkgArgs],['install','--save-exact','@babylonjs/core@'+core],['install','-D','--save-exact','typescript@'+ts,'vite@'+vite]];
+ assert.deepEqual(commands,['mkdir first-scene','cd first-scene','npm init -y','npm pkg set type=module scripts.dev=vite "'+pkgArgs[2]+'" "'+pkgArgs[3]+'" "'+pkgArgs[4]+'"','npm install --save-exact @babylonjs/core@'+core,'npm install -D --save-exact typescript@'+ts+' vite@'+vite]);
+ const evidence=report.setupFromScratch={commands,success:false,logs:[],errors:[]};
+ const npm=args=>execFileSync('npm',args,{cwd:dir,encoding:'utf8',timeout:300000,maxBuffer:16*1024*1024});
+ for(const step of steps)evidence.logs.push({args:step,stdout:npm(step)});
+ for(const name of ['index.html','tsconfig.json','src'])await fs.cp(path.join(source,name),path.join(dir,name),{recursive:true});
+ const created=JSON.parse(await fs.readFile(path.join(dir,'package.json'),'utf8'));
+ const lock=JSON.parse(await fs.readFile(path.join(dir,'package-lock.json'),'utf8'));
+ for(const key of ['type','engines','dependencies','devDependencies'])assert.deepEqual(created[key],manifest[key]);
+ for(const key of ['dev','build','preview'])assert.equal(created.scripts[key],manifest.scripts[key]);
+ assert.deepEqual(lock.packages[''].engines,manifest.engines);
+ evidence.versions=Object.fromEntries(['@babylonjs/core','typescript','vite'].map(name=>[name,lock.packages['node_modules/'+name].version]));
+ assert.deepEqual(evidence.versions,{'@babylonjs/core':core,typescript:ts,vite});
+ evidence.cleanInstall=npm(['ci']);
+ evidence.initialBuild=npm(['run','build']);
+ const entry=path.join(dir,'src/main.ts'),original=await fs.readFile(entry,'utf8');
+ try{
+  await fs.writeFile(entry,original+"\nconst typeProbe: number = 'text';\n");
+  let failure;
+  try{npm(['run','build']);}catch(error){failure=error;}
+  assert.ok(failure&&Number.isInteger(failure.status)&&failure.status!==0,'Expected a failed build');
+  const output=String(failure.stdout||'')+String(failure.stderr||'');
+  assert.match(output,/TS2322/);evidence.expectedTypeFailure={status:failure.status,output};
+ }finally{await fs.writeFile(entry,original);}
+ evidence.restoredBuild=npm(['run','build']);
+ evidence.buildFiles=(await fs.readdir(path.join(dir,'dist','assets'))).filter(name=>name.endsWith('.js'));
+ assert.ok(evidence.buildFiles.length>0);
+ let server,page;
+ try{
+  server=await preview({root:dir,configFile:false,preview:{host:'127.0.0.1',port:0,strictPort:true}});
+  page=await browser.newPage({viewport:{width:1000,height:800}});
+  page.on('pageerror',error=>evidence.errors.push(error.message));
+  page.on('console',message=>{if(message.type()==='error')evidence.errors.push(message.text());});
+  await page.route('**/favicon.ico',route=>route.fulfill({status:204,body:''}));
+  evidence.address=address(server);
+  assert.equal((await page.goto(evidence.address,{waitUntil:'load'})).status(),200);
+  const canvas=page.locator('#renderCanvas');await canvas.waitFor();
+  let shot;
+  for(let i=0;i<30;i++){await page.waitForTimeout(200);shot=await sample(page,canvas,'setup-scratch-preview.png',[14,23,33]);if(shot.foreground>50&&shot.colors>5)break;}
+  assert.ok(shot.foreground>50&&shot.colors>5);evidence.file=shot;
+  assert.equal(await page.title(),firstSceneTitle);assert.deepEqual(evidence.errors,[]);
+  evidence.success=true;
+ }finally{await page?.close();if(server)await new Promise(resolve=>server.httpServer.close(resolve));}
+}
+
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
@@ -244,7 +301,10 @@ async function main(){
       assert.deepEqual(await fs.readFile(path.join(output,shot.file)),baselineImage,'Changing only HTML title must not change rendered scene');
      }else if(c.id==='mesh-example'){
       assert.equal(state.meshes.length,2);
-      const [a,b]=state.meshes;vector(a.local,[1.5,1.5,1.5]);vector(a.world,[3,3,3]);vector(b.world,[.75,.75,.75]);close(a.min[0]-b.max[0],.125);
+      const [a,b]=state.meshes;vector(a.local,[1.5,1.5,1.5]);vector(a.world,[3,3,3]);vector(b.world,[.75,.75,.75]);close(a.min[0]-b.max[0],.625);
+      row.projectedX=await page.evaluate(()=>window.__qaMeshProjection());
+      assert.ok(row.projectedX.flat().every(Number.isFinite));
+      assert.ok(row.projectedX[1][1]<row.projectedX[0][0],'Example cubes must have nonoverlapping projected bounds');
       assert.notEqual(a.material,b.material);
       assert.ok(shot.orange>10&&shot.teal>20,'Both example cubes must be distinguishable in the rendered frame');
      }else if(c.id==='mesh-independent'){
@@ -1372,6 +1432,7 @@ async function main(){
   }catch(error){row.failed=true;row.error=String(error);}
   finally{await page.close();}
   assert.deepEqual(report.cases.filter(c=>c.failed).map(c=>({id:c.id,error:c.error})),[]);
+  await auditScratchSetup({root,browser,preview,report});
  }finally{
   await browser?.close();
   if(previewServer)await new Promise(resolve=>previewServer.httpServer.close(resolve));
