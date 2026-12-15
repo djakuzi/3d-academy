@@ -428,6 +428,24 @@ async function main(){
       assert.notDeepEqual(final.materials,viewed.materials);
       row.reproduction.iterations.push({...await capture('appearance',final),changed:['key','fill','azimuth','body','beacon'],reason:'Restore cool body, directional contrast and emissive beacon'});
       row.reproduction.overview=await capture('overview',final);
+      row.reproduction.heightTransfer=[];
+      for(const [index,[action,height]] of [['tall',3],['tall',3],['short',2.5]].entries()){
+       await click(action);await waitFrames();const m=await reproduce();invariant(m);const b=byName(m),g=margins(m);
+       close(m.config.geometry.mastHeight,height);vector(b.mast.position,[2,.4+height/2,0]);vector(b.mast.min,[1.7,.4,-.3]);vector(b.mast.max,[2.3,.4+height,.3]);vector(b.beacon.position,[2,.6+height,0]);vector(b.beacon.min,[1.8,.4+height,-.2]);vector(b.beacon.max,[2.2,.8+height,.2]);
+       close(g.mastSupport,0);close(g.beaconContact,0);close(g.body,.5);close(g.roof,.3);close(g.edge,.7);
+       for(const name of Object.keys(b).filter(n=>n!=='mast'&&n!=='beacon'))assert.deepEqual(b[name],byName(final)[name]);
+       assert.deepEqual(m.camera,final.camera);assert.deepEqual(m.lights,final.lights);assert.deepEqual(m.materials,final.materials);
+       row.reproduction.heightTransfer.push(await capture('height-'+index,m));
+      }
+      assert.deepEqual(row.reproduction.heightTransfer[0].state.meshes,row.reproduction.heightTransfer[1].state.meshes);
+      assert.deepEqual(row.reproduction.heightTransfer[2].state.meshes,final.meshes);
+      await click('badGap');await waitFrames();const badGap=await reproduce();invariant(badGap);
+      const bad=margins(badGap);close(bad.body,.2);close(bad.roof,0);assert.ok(bad.roof<.05);close(bad.mastSupport,0);close(bad.beaconContact,0);
+      assert.deepEqual(badGap.camera,final.camera);assert.deepEqual(badGap.lights,final.lights);assert.deepEqual(badGap.materials,final.materials);
+      const faultShot=await capture('roof-clearance-fault',badGap);
+      await click('goodGap');await waitFrames();const goodGap=await reproduce();invariant(goodGap);geometry(goodGap);assert.deepEqual(goodGap.config,final.config);assert.deepEqual(goodGap.meshes,final.meshes);
+      const fixedShot=await capture('roof-clearance-restored',goodGap);assert.deepEqual(await fs.readFile(path.join(output,fixedShot.file)),await fs.readFile(path.join(output,row.reproduction.overview.file)));
+      row.reproduction.clearanceDiagnosis={symptom:'Insufficient clearance between mast and roof despite valid body gap',hypothesis:'Mast X was reduced to 1.7',measurement:bad,correction:{mastX:2},recheck:margins(goodGap),files:[faultShot.file,fixedShot.file]};
       await click('alternate');await waitFrames();const alternate=await reproduce();invariant(alternate);geometry(alternate);assert.deepEqual(alternate.meshes,final.meshes);assert.deepEqual(alternate.materials,final.materials);assert.deepEqual(alternate.lights,final.lights);assert.notDeepEqual(alternate.camera.view,final.camera.view);row.reproduction.alternate=await capture('alternate',alternate);
       await click('overview');await waitFrames();const restored=await reproduce();assert.deepEqual(restored.camera,final.camera);const restoredShot=await capture('restored',restored);assert.deepEqual(await fs.readFile(path.join(output,restoredShot.file)),await fs.readFile(path.join(output,row.reproduction.overview.file)));
       await drag(page,canvas);await page.waitForFunction(v=>{const c=window.__qaReproduce().camera.orbit;return Math.abs(c[0]-v[0])+Math.abs(c[1]-v[1])>.01;},final.camera.orbit);await waitFrames();const dragged=await reproduce();invariant(dragged);geometry(dragged);assert.deepEqual(dragged.materials,final.materials);assert.deepEqual(dragged.lights,final.lights);row.reproduction.drag=await capture('dragged',dragged);
@@ -442,10 +460,10 @@ async function main(){
       const initial=await presentation();
       const degrees=n=>n*Math.PI/180;
       const expectedDirection=[.4,-1,.6].map(v=>v/Math.hypot(.4,1,.6));
-      const invariant=m=>{
+      const invariant=(m,sameSize=true)=>{
        assert.deepEqual(m.architecture.meshes,initial.architecture.meshes);assert.deepEqual(m.materials,initial.materials);
        assert.equal(m.architecture.identities,true);assert.equal(m.architecture.sceneCount,1);assert.equal(m.architecture.meshCount,8);assert.equal(m.architecture.materialCount,initial.architecture.materialCount);assert.equal(m.architecture.loops,1);assert.equal(m.lights.sameReferences,true);assert.equal(m.architecture.lightCount,2);
-       assert.deepEqual(m.architecture.buffer,initial.architecture.buffer);assert.deepEqual(m.architecture.css,initial.architecture.css);
+       if(sameSize){assert.deepEqual(m.architecture.buffer,initial.architecture.buffer);assert.deepEqual(m.architecture.css,initial.architecture.css);}
        assert.equal(m.camera.vertical,true);assert.equal(m.camera.perspective,true);close(m.camera.fov,.8);
        const [width,height]=m.architecture.buffer;
        for(const mesh of m.projected){assert.equal(mesh.corners.length,8);for(const [x,y,z] of mesh.corners){assert.ok(x>=12&&x<=width-12&&y>=12&&y<=height-12&&z>=0&&z<=1,'Projected AABB outside safe frame: '+JSON.stringify({mesh:mesh.name,x,y,z,width,height}));}}
@@ -490,6 +508,22 @@ async function main(){
       assert.ok(metrics.both.facade>metrics.key.facade+5,'Fill also contributes to lit face');
       assert.ok(metrics.both.facade>metrics.both.side+5,'Key/fill retains face contrast');
       assert.deepEqual(await fs.readFile(path.join(output,row.presentation.views[0].file)),await fs.readFile(path.join(output,row.presentation.lighting[3].file)));
+      // Adapt the camera to a narrow viewport without stretching or changing the station.
+      const originalViewport=page.viewportSize();
+      await page.setViewportSize({width:600,height:850});
+      await page.waitForFunction(old=>{const s=window.__qaPresentation().architecture;return s.buffer[0]!==old[0]&&s.buffer[0]/s.buffer[1]<.85;},initial.architecture.buffer);
+      await waitFrames();const narrow=await presentation();checkView(narrow,-67,58,12.5);
+      assert.deepEqual(narrow.architecture.meshes,initial.architecture.meshes);assert.deepEqual(narrow.materials,initial.materials);
+      const narrowShot=await capture('portrait-original-radius',narrow);
+      await click('portrait');await waitFrames();const fitted=await presentation();invariant(fitted,false);checkView(fitted,-67,58,20);checkLight(fitted,.85,.5);
+      assert.deepEqual(fitted.architecture.buffer,narrow.architecture.buffer);assert.equal(fitted.camera.fov,narrow.camera.fov);
+      row.presentation.portrait={original:{state:narrow,...narrowShot},fitted:{state:fitted,...await capture('portrait-fitted',fitted)}};
+      await page.setViewportSize(originalViewport);
+      await page.waitForFunction(old=>{const s=window.__qaPresentation().architecture;return s.buffer[0]===old[0]&&s.buffer[1]===old[1];},initial.architecture.buffer);
+      await click('overview');await waitFrames();const wideRestored=await presentation();invariant(wideRestored);checkView(wideRestored,-67,58,12.5);checkLight(wideRestored,.85,.5);
+      const wideShot=await capture('wide-restored',wideRestored);
+      assert.deepEqual(await fs.readFile(path.join(output,wideShot.file)),viewFiles[0]);
+      row.presentation.portrait.restored={state:wideRestored,...wideShot};
       // Execute the exact MDX example separately from the independent chosen setup.
       await click('lesson');await waitFrames();const lesson=await presentation();invariant(lesson);checkView(lesson,-60,55,12,[0,1.2,0]);
       checkLight(lesson,1,.35,[-.5,-Math.SQRT1_2,.5]);row.presentation.lesson={state:lesson,...await capture('lesson',lesson)};
@@ -531,7 +565,7 @@ async function main(){
       };
       row.architecture={states:[],resize:[],example:initial.example};
       const capture=async name=>{const shot=await sample(page,canvas,c.id+'-'+name+'.png',bg);assert.ok(shot.foreground>50&&shot.colors>5);row.files.push(shot);return shot.file;};
-      for(const [height,action] of [[2,'reset'],[2.5,'tall'],[2,'reset']]){
+      for(const [height,action] of [[2,'reset'],[2.5,'tall'],[2.5,'tall'],[2,'reset']]){
        await click(action);await click('overview');await waitFrames();const overview=await check(height);
        const overviewFile=await capture('overview-'+row.architecture.states.length);
        await click('facade');await waitFrames();const facade=await check(height);close(facade.state.orbit[0],-Math.PI/2);close(facade.state.orbit[1],Math.PI/2);
@@ -539,7 +573,11 @@ async function main(){
        const facadeFile=await capture('facade-'+row.architecture.states.length);
        row.architecture.states.push({height,overview,facade,overviewFile,facadeFile});
       }
-      const first=row.architecture.states[0],last=row.architecture.states[2];
+      const first=row.architecture.states[0],last=row.architecture.states.at(-1);
+      for(const mode of ['overview','facade']){
+       const firstTall=row.architecture.states[1][mode].state,repeatedTall=row.architecture.states[2][mode].state;
+       assert.deepEqual(firstTall.meshes,repeatedTall.meshes);assert.equal(firstTall.materialCount,repeatedTall.materialCount);assert.equal(firstTall.meshCount,repeatedTall.meshCount);
+      }
       for(const mode of ['overview','facade']){assert.deepEqual(first[mode].state.meshes,last[mode].state.meshes);assert.deepEqual(await fs.readFile(path.join(output,first[mode+'File'])),await fs.readFile(path.join(output,last[mode+'File'])));}
       await click('overview');await waitFrames();const before=await readArchitecture();
       await page.setViewportSize({width:820,height:650});
