@@ -88,3 +88,35 @@ test('cleanup gate requires actual repeated function calls and callback entry ev
   const r=evaluateReview(f);assert.equal(r.gates.find(g=>g.id==='lifecycle').status,'unverified');assert.equal(r.accepted,false);
  }
 });
+
+// A report must describe the real sequence, not merely contain forty rows.
+test('cycle evidence rejects duplicate states, wrong actions and failed independent transitions',()=>{
+ for(const mutate of [
+  f=>{const c=f.row.outpost.cycles[0];c[1]=JSON.parse(JSON.stringify(c[0]));},
+  f=>{f.row.outpost.cycles[2][4].button='wrong';},
+  f=>{f.row.outpost.cycles[2][1].state.ui.open=false;},
+  f=>{f.row.outpost.cycles[1][2].state.ui.lit=true;},
+  f=>{f.row.outpost.cycles[4][3].state.ui.wire=false;},
+  f=>{f.row.outpost.cycles[4][4].state.lights.spot=2;}
+ ]){
+  const f=completeFixture();mutate(f);const r=evaluateReview(f);
+  assert.equal(r.gates.find(g=>g.id==='cycles').status,'unverified');assert.equal(r.technicalGate,false);assert.equal(r.accepted,false);
+ }
+});
+test('production evidence rejects empty or whitespace-only build logs',()=>{
+ for(const key of ['cleanInstall','productionBuild'])for(const value of ['', ' \n ']){
+  const f=completeFixture();f.row[key]=value;const r=evaluateReview(f);
+  assert.equal(r.gates.find(g=>g.id==='production').status,'unverified');assert.equal(r.accepted,false);
+ }
+});
+test('named camera and door records cannot reuse unrelated frames',()=>{
+ for(const [mutate,key] of [
+  [f=>{f.row.outpost.views[1].file=f.row.outpost.views[0].file;},'camera'],
+  [f=>{f.row.outpost.door[2].file=f.row.outpost.door[0].file;},'pivot'],
+  [f=>{f.row.outpost.door[3].state.pivot.angle=0;},'pivot'],
+  [f=>{f.row.outpost.door[3].state.pivot.apertureHit='door';},'pivot']
+ ]){
+  const f=completeFixture();mutate(f);const r=evaluateReview(f);
+  assert.equal(r.gates.find(g=>g.id===key).status,'unverified');assert.equal(r.accepted,false);
+ }
+});

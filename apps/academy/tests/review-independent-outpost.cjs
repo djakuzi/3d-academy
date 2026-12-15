@@ -5,6 +5,13 @@ const crypto=require('node:crypto');
 const criteria=[['geometry',20,true],['transforms',15,true],['camera',15,true],['light',10,false],['material',10,false],['lifecycle',20,true],['diagnostics',10,true]];
 const lifeOK=l=>l?.disposed===true&&l.sceneDisposals===1&&l.engineDisposals===1&&l.loops===0;
 const present=a=>Array.isArray(a)&&a.length>0;
+const nonblank=value=>typeof value==='string'&&value.trim().length>0;
+const transitions=[
+ ['night',true,false,true,false],['door',true,true,true,false],
+ ['beacon',true,true,false,false],['wire',true,true,false,true],
+ ['night',false,true,false,true],['door',false,false,false,true],
+ ['beacon',false,false,true,true],['wire',false,false,true,false]
+];
 const directCleanupOK=e=>e?.directCalls===2&&e.postCleanupFrames>=2&&e.before?.disposeCalls===0&&e.before.cleanupRuns===0&&e.before.renderEntries>0&&e.before.resizeCalls>0&&e.before.ownEvents>0&&lifeOK(e.first)&&lifeOK(e.closed)&&e.first.disposeCalls===1&&e.first.cleanupRuns===1&&e.closed.disposeCalls===2&&e.closed.cleanupRuns===1&&['renderEntries','resizeCalls','ownEvents','completed','cleanupRuns','sceneDisposals','engineDisposals','loops','disposed'].every(k=>e.first[k]===e.closed[k])&&['renderEntries','resizeCalls','ownEvents','completed'].every(k=>Number.isFinite(e.closed[k]))&&JSON.stringify(e.closed)===JSON.stringify(e.after);
 // Match evidence to exact runtime states, not one generic overview.
 const visualFrames={
@@ -21,18 +28,25 @@ function evaluateReview({report,expectedSha,manifest,hasFile}){
  const o=row?.outpost,files=new Set(row?.files?.map(f=>f.file)||[]);
  const proof=f=>typeof f==='string'&&files.has(f)&&hasFile(f),frame=r=>proof(r?.file);
  const cycles=o?.cycles||[],steps=cycles.flat(),views=o?.views||[],door=o?.door||[],metrics=o?.metrics||[];
- const allStates=steps.length===40&&cycles.length===5&&cycles.every(c=>c.length===8)&&steps.every(x=>x.state?.identities===true&&x.state?.sceneCount===1&&x.state?.meshCount===23&&x.state?.loops===1&&x.state?.lights?.same===true);
+ const allStates=Array.isArray(cycles)&&cycles.length===5&&cycles.every(c=>Array.isArray(c)&&c.length===transitions.length&&c.every((x,i)=>{
+  const [button,night,open,lit,wire]=transitions[i],s=x?.state;
+  return x?.button===button&&s?.identities===true&&s.sceneCount===1&&s.meshCount===23&&s.loops===1&&s.lights?.same===true&&
+   s.ui?.night===night&&s.ui.open===open&&s.ui.lit===lit&&s.ui.wire===wire&&
+   Number.isFinite(s.lights.spot)&&(night?s.lights.spot>0:s.lights.spot===0);
+ }));
+ const namedFrame=(record,name)=>record?.file===row?.id+'-'+name+'.png'&&frame(record);
+ const viewFrames=views.length===3&&['overview','facade','above'].every(name=>views.filter(v=>v?.name===name&&namedFrame(v,name)).length===1);
  const runtime=!!row&&row.failed!==true&&Array.isArray(row.errors)&&row.errors.length===0&&report.typechecked?.includes(row.id)===true&&present(row.buildFiles);
  const source=row?.sourceArtifact;
  const sourceOK=typeof source==='string'&&['package.json','package-lock.json','tsconfig.json','index.html','README.md','src/plan.ts','src/main.ts','src/world.ts','src/geometry.ts','src/materials.ts','src/view.ts','bootstrap.html','src/bootstrap.ts','src/bootstrap-world.ts','outpost-build-report.json'].every(f=>hasFile(source+'/'+f));
  const checks={
   identity,
-  production:runtime&&typeof row.cleanInstall==='string'&&typeof row.productionBuild==='string'&&sourceOK,
+  production:runtime&&nonblank(row.cleanInstall)&&nonblank(row.productionBuild)&&sourceOK,
   dev:runtime&&row.devEvidence?.success===true&&row.devEvidence?.errors?.length===0&&row.devEvidence?.state?.meshCount===23&&row.devEvidence?.state?.loops===1&&lifeOK(row.devEvidence?.cleanup)&&proof(row.devEvidence?.file),
   emptyBootstrap:runtime&&row.bootstrapEvidence?.success===true&&row.bootstrapEvidence?.errors?.length===0&&row.bootstrapEvidence?.meshCount===0&&row.bootstrapEvidence?.initial?.loops===1&&row.bootstrapEvidence?.resized?.meshCount===0&&proof(row.bootstrapEvidence?.file)&&proof(row.bootstrapEvidence?.resizeFile)&&lifeOK(row.bootstrapEvidence?.cleanup)&&JSON.stringify(row.bootstrapEvidence.cleanup)===JSON.stringify(row.bootstrapEvidence.after),
-  geometry:runtime&&allStates&&views.length===3&&views.every(frame),
-  pivot:runtime&&door.length===4&&door.every(frame)&&door[0].state?.pivot?.apertureHit==='door'&&door[2].state?.pivot?.apertureHit==='habitat-back'&&door.slice(0,3).every((v,i)=>Math.abs(v.state?.pivot?.angle-[0,Math.PI/4,Math.PI/2][i])<1e-5),
-  camera:runtime&&views.map(v=>v.name).sort().join(',')==='above,facade,overview'&&['above','facade','overview'].every(n=>proof(row.id+'-'+n+'-restored.png')),
+  geometry:runtime&&allStates&&viewFrames,
+  pivot:runtime&&door.length===4&&['door-closed','door-half','door-open','door-open-above'].every((name,i)=>namedFrame(door[i],name))&&door[0].state?.pivot?.apertureHit==='door'&&door[2].state?.pivot?.apertureHit==='habitat-back'&&door[3].state?.pivot?.apertureHit==='habitat-back'&&door.every((v,i)=>Math.abs(v.state?.pivot?.angle-[0,Math.PI/4,Math.PI/2,Math.PI/2][i])<1e-5),
+  camera:runtime&&viewFrames&&['above','facade','overview'].every(n=>proof(row.id+'-'+n+'-restored.png')),
   lighting:runtime&&allStates&&steps.some(v=>v.state?.ui?.night&&v.state.lights.spot>0)&&steps.some(v=>!v.state?.ui?.night&&v.state.lights.spot===0),
   materials:runtime&&allStates&&steps.some(v=>v.state?.ui?.wire)&&steps.some(v=>!v.state?.ui?.lit)&&views[0]?.state?.materials?.some(m=>m.alpha>0&&m.alpha<1)&&views[0]?.state?.materials?.some(m=>m.emissive?.some(x=>x>0)),
   cycles:runtime&&allStates,
