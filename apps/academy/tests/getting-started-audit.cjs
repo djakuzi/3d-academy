@@ -1121,7 +1121,7 @@ async function main(){
       row.views=[];
       if(c.id==='camera-fixed-views'){
        let first,second,firstFile,secondFile;
-       for(const [i,id] of ['first','second','first','second','first','second'].entries()){
+       for(const [i,id] of ['first','second','first','second','first','second','second'].entries()){
         await click(id);const v=await view();
         assert.equal(v.active,id==='first'?'camera':'second-camera');assert.equal(v.originalActive,id==='first');assert.equal(v.secondActive,id==='second');assert.equal(v.cameras,2);assert.equal(v.scenes,1);assert.equal(v.loops,1);assert.equal(v.originalPresent,true);assert.equal(v.secondPresent,true);
         await verifyWorld();
@@ -1145,6 +1145,11 @@ async function main(){
         row.views.push({id,...v});await capture(i+'-'+id);await unchangedByDrag(v);
        }
        assert.notDeepEqual(row.views[0].view,row.views[1].view);vector(row.views[0].view,row.views[2].view);
+       await click('right');const aimed=await view();await capture('before-observer-move');
+       await click('move');const moved=await view();vector(moved.position,[1,2,-8]);vector(moved.forward,aimed.forward);vector(moved.target,[2,0,0]);assert.notDeepEqual(moved.view,aimed.view);await verifyWorld();await capture('observer-moved');
+       await click('right');const reaimed=await view();vector(reaimed.position,[1,2,-8]);vector(reaimed.forward,[1/Math.sqrt(69),-2/Math.sqrt(69),8/Math.sqrt(69)]);assert.notDeepEqual(reaimed.forward,moved.forward);
+       assert.ok(row.console.includes('QA target '+JSON.stringify({direction:[1,-2,8],position:[1,2,-8]})));await verifyWorld();await capture('observer-reaimed');
+       row.targetTransfer={aimed,moved,reaimed};
       }
       const lifecycle=()=>page.evaluate(()=>window.__qaViewLifecycle());
       await page.locator('#qa-close').click();const closed=await lifecycle();
@@ -1189,13 +1194,24 @@ async function main(){
         shot.objects.forEach(b=>{fullyVisible(b,shot);assert.ok(Math.abs(b.height-expected)<=3);assert.ok(Math.abs(b.width-expected)<=3);});
         row.orthographic.push({name,parameters:p,measured:shot.objects.map(b=>[b.width,b.height]),expected});
        }
+       // A 450x600 portrait buffer has the same 3:4 aspect as 600x800.
+       await page.setViewportSize({width:450,height:800});
+       await page.waitForFunction(()=>window.__qaReadScene().css[0]===450&&window.__qaReadScene().css[1]===600);
+       await click('span5');const narrow=await bounds();vector(narrow.buffer,[450,600]);vector(narrow.edges,[-1.875,1.875,-2.5,2.5]);
+       const clipped=await measure('portrait-span5');fullyVisible(clipped.objects[1],clipped);
+       assert.ok(clipped.objects[0].count>100&&clipped.objects[2].count>100);assert.ok(clipped.objects[0].width<clipped.objects[1].width-5&&clipped.objects[2].width<clipped.objects[1].width-5);
+       await click('span6');const fit=await bounds();vector(fit.edges,[-2.25,2.25,-3,3]);
+       const fitted=await measure('portrait-span6');fitted.objects.forEach(b=>{fullyVisible(b,fitted);assert.ok(Math.abs(b.width-100)<=3&&Math.abs(b.height-100)<=3);});
+       assert.deepEqual((await read()).meshes,initialMeshes);vector(fit.position,initialPosition);vector(fit.orbit,initialOrbit);
+       row.portrait={clipped:{parameters:narrow,objects:clipped.objects},fitted:{parameters:fit,objects:fitted.objects}};
+       await page.setViewportSize({width:800,height:800});await page.waitForFunction(()=>window.__qaReadScene().css[0]===800);await click('span10');
        await click('perspective');const p=await bounds();assert.equal(p.ortho,false);vector(p.position,initialPosition);assert.deepEqual((await read()).meshes,initialMeshes);
        const shot=await measure('perspective');shot.objects.forEach(b=>fullyVisible(b,shot));row.perspectiveComparison={parameters:p,measured:shot.objects.map(b=>[b.width,b.height])};
        await click('orthographic');const restored=await bounds();assert.equal(restored.ortho,true);vector(restored.position,initialPosition);
        const last=await measure('orthographic-restored');last.objects.forEach(b=>{fullyVisible(b,last);assert.ok(Math.abs(b.height-last.height/10)<=3);});
       }else{
        row.clipping=[];
-       for(const [name,action,near,far,visibility] of [['all',null,.1,30,[true,true,true]],['two','two',3,20,[false,true,true]],['one','one',3,10,[false,true,false]],['restored','restore',.1,30,[true,true,true]]]){
+       for(const [name,action,near,far,visibility] of [['all',null,.1,30,[true,true,true]],['two','two',3,20,[false,true,true]],['one','one',3,10,[false,true,false]],['partial','partial',.1,8,[true,true,false]],['restored','restore',.1,30,[true,true,true]]]){
         if(action)await click(action);else await waitFrames();
         const p=await bounds(),s=await read();close(p.near,near);close(p.far,far);close(p.fov,Math.PI/3);vector(p.position,[0,1,0]);vector(p.target,[0,1,1]);assert.equal(p.inputs,0);assert.equal(s.meshes.length,3);
         const depths=[[1.5,2.5],[7.5,8.5],[14.5,15.5]];
@@ -1204,7 +1220,10 @@ async function main(){
         shot.objects.forEach((b,i)=>{if(visibility[i])fullyVisible(b,shot);else assert.equal(b.count,0,'Clipped mesh must not contribute colored pixels');});
         row.clipping.push({name,parameters:p,depths,visible:shot.objects.map(b=>b.count>0),pixels:shot.objects.map(b=>b.count)});
        }
-       assert.deepEqual(row.clipping[0].pixels,row.clipping[3].pixels);
+       const partial=row.clipping[3];assert.ok(partial.depths[1][0]<partial.parameters.far&&partial.parameters.far<partial.depths[1][1]);
+       // The front face can occlude the cut, so unchanged coverage is not evidence against clipping.
+       partial.intersectedDepthRange=partial.depths[1];
+       assert.deepEqual(row.clipping[0].pixels,row.clipping[4].pixels);
       }
      }else if(c.id==='camera-perspective'){
       const waitFrames=async()=>{const f=(await read()).frames;await page.waitForFunction(f=>window.__qaReadScene().frames>=f+3,f);};
@@ -1228,11 +1247,11 @@ async function main(){
        const record={file,...measured};row.files.push(record);return record;
       };
       row.projection=[];
-      for(const [name,action,angle,z,farX] of [['initial',null,60,0,2],['fov35','fov35',35,0,2],['fov55','fov55',55,0,2],['fov80','fov80',80,0,2],['back','back',55,-4,2],['side','side',60,0,1.5],['restore','restore',60,0,2]]){
+      for(const [name,action,angle,z,farX,farZ=8] of [['initial',null,60,0,2],['fov35','fov35',35,0,2],['fov55','fov55',55,0,2],['fov80','fov80',80,0,2],['back','back',55,-4,2],['side','side',60,0,1.5],['deep','deep',60,0,2,12],['restore','restore',60,0,2]]){
        if(action)await click(action);else await waitFrames();
        const p=await page.evaluate(()=>window.__qaProjection());vector(p.position,[0,1,z]);vector(p.target,[0,1,z+1]);close(p.fov,angle*Math.PI/180);close(p.near,.1);close(p.far,30);assert.equal(p.vertical,true);assert.equal(p.perspective,true);assert.equal(p.attachedInputs,0);
-       vector(p.depths,[4-z,8-z]);
-       const s=await read();assert.equal(s.meshes.length,2);vector(s.meshes[0].position,[-1,1,4]);vector(s.meshes[1].position,[farX,1,8]);for(const m of s.meshes){vector(m.world,[1,1,0]);assert.equal(m.enabled,true);}
+       vector(p.depths,[4-z,farZ-z]);
+       const s=await read();assert.equal(s.meshes.length,2);vector(s.meshes[0].position,[-1,1,4]);vector(s.meshes[1].position,[farX,1,farZ]);for(const m of s.meshes){vector(m.world,[1,1,0]);assert.equal(m.enabled,true);}
        const shot=await capture(name);assert.ok(shot.width/shot.height>=4/3);
        const expected=p.depths.map(d=>shot.height/(2*d*Math.tan(p.fov/2)));
        shot.plates.forEach((b,i)=>{assert.ok(b.count>100);assert.ok(b.minX>0&&b.minY>0&&b.maxX<shot.width-1&&b.maxY<shot.height-1,'Plate must be fully visible');assert.ok(Math.abs(b.height-expected[i])<=3,'Projected height '+b.height+' expected '+expected[i]);assert.ok(Math.abs(b.width-b.height)<=3,'Square plate must preserve aspect');});
@@ -1243,7 +1262,19 @@ async function main(){
        row.projection.push({name,parameters:p,expectedPixels:expected,measuredPixels:shot.plates.map(b=>b.height),ratio,expectedRatio,ratioTolerance});
       }
       assert.ok(row.projection[1].measuredPixels.every((h,i)=>h>row.projection[2].measuredPixels[i]&&row.projection[2].measuredPixels[i]>row.projection[3].measuredPixels[i]));
-      for(const i of [5,6])row.projection[i].measuredPixels.forEach((h,j)=>assert.ok(Math.abs(h-row.projection[0].measuredPixels[j])<=2));
+      for(const i of [5,7])row.projection[i].measuredPixels.forEach((h,j)=>assert.ok(Math.abs(h-row.projection[0].measuredPixels[j])<=2));
+      close(row.projection[6].expectedRatio,3);
+      const originalViewport=page.viewportSize();row.aspectEvidence=[];
+      for(const width of [1209,680,510]){
+       await page.setViewportSize({width,height:900});await page.waitForFunction(width=>window.__qaReadScene().css[0]===width,width);await waitFrames();
+       const p=await page.evaluate(()=>window.__qaProjection());
+       const aspect=p.buffer[0]/p.buffer[1],horizontal=2*Math.atan(1/p.projection[0]),vertical=2*Math.atan(1/p.projection[5]);
+       close(p.fov,Math.PI/3);close(vertical,Math.PI/3);close(horizontal,2*Math.atan(aspect*Math.tan(Math.PI/6)));
+       vector(p.position,[0,1,0]);vector(p.depths,[4,8]);row.aspectEvidence.push({buffer:p.buffer,aspect,horizontalDegrees:horizontal*180/Math.PI,verticalDegrees:vertical*180/Math.PI});
+       await capture('aspect-'+width);
+      }
+      assert.ok(row.aspectEvidence[0].horizontalDegrees>row.aspectEvidence[1].horizontalDegrees&&row.aspectEvidence[1].horizontalDegrees>row.aspectEvidence[2].horizontalDegrees);
+      await page.setViewportSize(originalViewport);await waitFrames();
       await drag(page,canvas);await waitFrames();
       const p=await page.evaluate(()=>window.__qaProjection());vector(p.position,[0,1,0]);vector(p.target,[0,1,1]);
      }else if(c.id.startsWith('transform-')){

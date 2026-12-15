@@ -385,13 +385,13 @@ function cameraProjectionVariants(data){
   'const near=plate("near",-1,4,new Color3(1,.35,.08));const far=plate("far",2,8,new Color3(.08,.85,.7));',
   'aim(0);setFov(60);',
   'const projectionAbort=new AbortController();',
-  'const projectionActions:Record<string,()=>void>={fov35:()=>setFov(35),fov55:()=>setFov(55),fov80:()=>setFov(80),back:()=>{aim(-4);setFov(55);},side:()=>{aim(0);setFov(60);far.position.x=1.5;},restore:()=>{aim(0);setFov(60);far.position.x=2;}};',
-  'Object.assign(window,{__qaProjection:()=>({position:camera.position.asArray(),target:camera.getTarget().asArray(),fov:camera.fov,near:camera.minZ,far:camera.maxZ,vertical:camera.fovMode===Camera.FOVMODE_VERTICAL_FIXED,perspective:camera.mode===Camera.PERSPECTIVE_CAMERA,depths:[near.position.z-camera.position.z,far.position.z-camera.position.z],attachedInputs:Object.keys(camera.inputs.attached).length})});'
+  'const projectionActions:Record<string,()=>void>={fov35:()=>setFov(35),fov55:()=>setFov(55),fov80:()=>setFov(80),back:()=>{aim(-4);setFov(55);},side:()=>{aim(0);setFov(60);far.position.x=1.5;},deep:()=>{aim(0);setFov(60);far.position.set(2,1,12);},restore:()=>{aim(0);setFov(60);far.position.set(2,1,8);}};',
+  'Object.assign(window,{__qaProjection:()=>({position:camera.position.asArray(),target:camera.getTarget().asArray(),fov:camera.fov,near:camera.minZ,far:camera.maxZ,vertical:camera.fovMode===Camera.FOVMODE_VERTICAL_FIXED,perspective:camera.mode===Camera.PERSPECTIVE_CAMERA,depths:[near.position.z-camera.position.z,far.position.z-camera.position.z],projection:Array.from(camera.getProjectionMatrix(true).asArray()),buffer:[engine.getRenderWidth(),engine.getRenderHeight()],attachedInputs:Object.keys(camera.inputs.attached).length})});'
  ].join('\n');
  main=substitute(main,'let disposed = false;','let disposed = false;\n'+body);
  main=substitute(main,"  window.removeEventListener('resize', resize);","  projectionAbort.abort();\n  window.removeEventListener('resize', resize);");
  main=substitute(main,"  window.addEventListener('resize', resize);","  for (const [id,action] of Object.entries(projectionActions)) {\n    const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing projection control '+id);\n    button.addEventListener('click',action,{signal:projectionAbort.signal});\n  }\n  window.addEventListener('resize', resize);");
- const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Perspective exercise controls">'+[['fov35','FOV 35°'],['fov55','FOV 55°'],['fov80','FOV 80°'],['back','Move camera back 4'],['side','Move far plate sideways'],['restore','Restore']].map(([key,label])=>'<button id="qa-'+key+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:680px" id="renderCanvas"');
+ const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Perspective exercise controls">'+[['fov35','FOV 35°'],['fov55','FOV 55°'],['fov80','FOV 80°'],['back','Move camera back 4'],['side','Move far plate sideways'],['deep','Far depth 12'],['restore','Restore']].map(([key,label])=>'<button id="qa-'+key+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:680px" id="renderCanvas"');
  return [{...base,id:'camera-perspective',main,html}];
 }
 
@@ -419,18 +419,18 @@ function cameraBoundsVariants(data){
   'let span=10;',
   'const fit=()=>{const aspect=engine.getRenderWidth()/engine.getRenderHeight();camera.orthoTop=span/2;camera.orthoBottom=-span/2;camera.orthoLeft=-span*aspect/2;camera.orthoRight=span*aspect/2;};',
   'fit();scene.onBeforeRenderObservable.add(fit);',
-  'const boundsActions:Record<string,()=>void>={span5:()=>{span=5;fit();},span10:()=>{span=10;fit();},perspective:()=>{camera.mode=Camera.PERSPECTIVE_CAMERA;},orthographic:()=>{camera.mode=Camera.ORTHOGRAPHIC_CAMERA;fit();}};',
+  'const boundsActions:Record<string,()=>void>={span5:()=>{span=5;fit();},span6:()=>{span=6;fit();},span10:()=>{span=10;fit();},perspective:()=>{camera.mode=Camera.PERSPECTIVE_CAMERA;},orthographic:()=>{camera.mode=Camera.ORTHOGRAPHIC_CAMERA;fit();}};',
   'Object.assign(window,{__qaBounds:()=>({span,mode:camera.mode,ortho:camera.mode===Camera.ORTHOGRAPHIC_CAMERA,edges:[camera.orthoLeft,camera.orthoRight,camera.orthoBottom,camera.orthoTop],position:camera.position.asArray(),target:camera.target.asArray(),orbit:[camera.alpha,camera.beta,camera.radius],buffer:[engine.getRenderWidth(),engine.getRenderHeight()]})});'
- ].join('\n'),[['span5','Height 5'],['span10','Height 10'],['perspective','Perspective'],['orthographic','Orthographic']],600);
+ ].join('\n'),[['span5','Height 5'],['span6','Height 6'],['span10','Height 10'],['perspective','Perspective'],['orthographic','Orthographic']],600);
  const clipping=exercise('camera-clipping',[
   'world.mesh.dispose();world.camera.dispose();',
   'const camera=new UniversalCamera("camera",new Vector3(0,1,0),scene);scene.activeCamera=camera;camera.setTarget(new Vector3(0,1,1));camera.inputs.clear();',
   'camera.mode=Camera.PERSPECTIVE_CAMERA;camera.fovMode=Camera.FOVMODE_VERTICAL_FIXED;camera.fov=Math.PI/3;camera.minZ=.1;camera.maxZ=30;',
   ...palette,
   '[[-1,1,2],[0,1,8],[6,1,15]].forEach(([x,y,z],i)=>{const box=MeshBuilder.CreateBox("cube-"+i,{size:1},scene);box.position.set(x,y,z);box.material=materialFor(i);});',
-  'const boundsActions:Record<string,()=>void>={two:()=>{camera.minZ=3;camera.maxZ=20;},one:()=>{camera.minZ=3;camera.maxZ=10;},restore:()=>{camera.minZ=.1;camera.maxZ=30;}};',
+  'const boundsActions:Record<string,()=>void>={two:()=>{camera.minZ=3;camera.maxZ=20;},one:()=>{camera.minZ=3;camera.maxZ=10;},partial:()=>{camera.minZ=.1;camera.maxZ=8;},restore:()=>{camera.minZ=.1;camera.maxZ=30;}};',
   'Object.assign(window,{__qaBounds:()=>({near:camera.minZ,far:camera.maxZ,fov:camera.fov,position:camera.position.asArray(),target:camera.getTarget().asArray(),inputs:Object.keys(camera.inputs.attached).length})});'
- ].join('\n'),[['two','Near 3 / far 20'],['one','Near 3 / far 10'],['restore','Restore']],540);
+ ].join('\n'),[['two','Near 3 / far 20'],['one','Near 3 / far 10'],['partial','Far intersects middle cube'],['restore','Restore']],540);
  return [ortho,clipping];
 }
 
@@ -463,9 +463,9 @@ function cameraViewVariants(data){
   'let selected=0;',
   'const aim=(index:number)=>{selected=index;camera.setTarget(stations[index]);camera.getViewMatrix(true);console.log("QA target "+JSON.stringify({direction:stations[index].subtract(camera.position).asArray(),position:camera.position.asArray()}));};',
   'aim(0);',
-  'const viewActions:Record<string,()=>void>={left:()=>aim(0),right:()=>aim(1),close:()=>dispose()};',
+  'const viewActions:Record<string,()=>void>={left:()=>aim(0),right:()=>aim(1),move:()=>{camera.position.set(1,2,-8);camera.getViewMatrix(true);},close:()=>dispose()};',
   'Object.assign(window,{__qaCameraView:()=>({selected,position:camera.position.asArray(),target:stations[selected].asArray(),forward:camera.getForwardRay().direction.asArray(),view:camera.getViewMatrix(true).asArray(),cameras:scene.cameras.length,scenes:engine.scenes.length,loops:engine.activeRenderLoops.length,originalActive:scene.activeCamera===camera})});'
- ].join('\n'),[['left','Left station'],['right','Right station'],['close','Dispose']]);
+ ].join('\n'),[['left','Left station'],['right','Right station'],['move','Move observer without aiming'],['close','Dispose']]);
  return [fixed,target];
 }
 
