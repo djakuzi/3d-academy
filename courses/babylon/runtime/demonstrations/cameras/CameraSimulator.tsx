@@ -44,7 +44,7 @@ export default function CameraSimulator({focus='perspective'}:{focus?:CameraFocu
       <p className="academy-note">Расчёт для отрезков длиной 1,5, перпендикулярных взгляду на глубине центров кубов, без отсечения. Это не измерение силуэта объёмного Mesh.</p>
     </>}
     <p className="academy-note">Расчёт диапазона глубины по восьми углам куба (проекция на направление взгляда). Не проверяет боковые границы кадра, перекрытие объектами или другие причины невидимости.</p>
-    <div className="lab-code"><strong>TypeScript · параметры камеры</strong><pre><code>{projectionCode(p)}</code></pre><p>Фрагмент предполагает существующие camera и engine; ортографические границы нужно обновлять при resize. Сечение рассчитывается перпендикулярно направлению взгляда.</p></div>
+    <div className="lab-code"><strong>TypeScript · параметры камеры</strong><pre tabIndex={0} role="region" aria-label="Код настройки проекции"><code>{projectionCode(p)}</code></pre><p>Фрагмент предполагает существующие camera и engine; ортографические границы нужно обновлять при resize. Сечение рассчитывается перпендикулярно направлению взгляда.</p></div>
     <div className="lab-challenge"><h3>Эксперимент</h3><p>{lesson.task}</p></div>
   </section>;
 }

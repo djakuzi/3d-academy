@@ -23,7 +23,7 @@ export default function AngleLab(){
     <div className="intro-controls"><label>Угол: {angle}°<input aria-label="Угол в градусах" type="range" min="-360" max="360" step="15" value={angle} onChange={e=>setAngle(e.target.valueAsNumber)}/></label>
     <div className="lab-actions">{[-360,-180,-90,0,90,180,360].map(v=><button key={v} type="button" className="button button--secondary button--outline academy-angle-preset" aria-pressed={angle===v} onClick={()=>setAngle(v)}>{v}°</button>)}</div></div>
     <div className="lab-actions"><button type="button" className="button button--secondary" onClick={()=>{setAngle(90);}}>Сброс</button></div>
-    <p role="status">{angle}° = {r.toFixed(5)} рад = {(angle/180).toFixed(3)}π. Длина дуги единичной окружности: {Math.abs(r).toFixed(5)}. {angle===0?'Без вращения':angle>0?'Против часовой стрелки':'По часовой стрелке'}{Math.abs(angle)===360?' — полный оборот':''}.</p><pre><code>{'const angle = '+angle+' * Math.PI / 180;'}</code></pre>
+    <p role="status">{angle}° = {r.toFixed(5)} рад = {(angle/180).toFixed(3)}π. Длина дуги единичной окружности: {Math.abs(r).toFixed(5)}. {angle===0?'Без вращения':angle>0?'Против часовой стрелки':'По часовой стрелке'}{Math.abs(angle)===360?' — полный оборот':''}.</p><pre tabIndex={0} role="region" aria-label="Код преобразования угла"><code>{'const angle = '+angle+' * Math.PI / 180;'}</code></pre>
     <p>Положительное направление на этой математической 2D-схеме — против часовой стрелки. Вращение 3D-объекта зависит от выбранной оси и соглашений движка.</p>
   </section>;
 }

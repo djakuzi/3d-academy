@@ -18,6 +18,6 @@ export default function SpacePivotLab({mode}:{mode:Mode}){
         <p>Оранжевый маркер закреплён на +X объекта. Объект не имеет родителя; масштаб равен 1.</p>
       </div></div>
     <div className="academy-stat-grid"><div><strong data-testid="space-center">{format(active?snapshot?.center:undefined)}</strong><span>Геометрический центр · world</span></div>{mode==='pivot'&&<div><strong data-testid="space-pivot">{format(active?snapshot?.pivot:undefined)}</strong><span>Pivot · world</span></div>}</div><p className="academy-note">Координаты считываются из мировой матрицы и getAbsolutePivotPoint() реального Mesh после применения параметров; до запуска данных нет. Округление только для вывода.</p>
-    <div className="lab-code"><strong>TypeScript · {mode==='space'?'translate':'setPivotPoint'}</strong><pre><code>{spaceCode(p)}</code></pre><p>Параметры применяются от исходного состояния, а не накапливаются при движении слайдера. Фрагмент предполагает существующий mesh и импорт Vector3, Axis, Space.</p></div>
+    <div className="lab-code"><strong>TypeScript · {mode==='space'?'translate':'setPivotPoint'}</strong><pre tabIndex={0} role="region" aria-label="Код пространственных преобразований"><code>{spaceCode(p)}</code></pre><p>Параметры применяются от исходного состояния, а не накапливаются при движении слайдера. Фрагмент предполагает существующий mesh и импорт Vector3, Axis, Space.</p></div>
   </section>;
 }

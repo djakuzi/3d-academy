@@ -23,7 +23,7 @@ export default function FirstSceneLab() {
         <p role="status">Scene: {active?'запрошена':'остановлена'} · Mesh: {parameters.mesh?'включён':'отключён'} · Light: {parameters.light?'включён':'отключён'}</p>
       </div>
     </div>
-    <div className="lab-code"><strong>Изменения уже созданной сцены</strong><pre><code>{firstSceneCode(parameters)}</code></pre>
+    <div className="lab-code"><strong>Изменения уже созданной сцены</strong><pre tabIndex={0} role="region" aria-label="Код изменения сцены"><code>{firstSceneCode(parameters)}</code></pre>
       <p>Размер здесь изменяется через scaling относительно исходной геометрии 1,5. Сама геометрия не пересоздаётся. Камеру можно вращать указателем. Для сравнения размеров сохраняйте один ракурс; «Сброс» возвращает исходную камеру.</p></div>
     <div className="lab-challenge"><h3>Диагностика: объект пропал</h3><p>Сделайте фон светлым, выключите Mesh, верните его и включите Light. Установите размер 2.0. Объясните, почему одно лишь изменение фона не возвращает отключённый объект.</p>
       <p role="status">{parameters.mesh&&parameters.light&&Math.abs(parameters.size-2)<1e-8&&parameters.background==='day'?'Настройки совпали. Проверьте изображение и объясните результат.':'Ожидаются Mesh и Light, размер 2.0, светлый фон.'}</p></div>

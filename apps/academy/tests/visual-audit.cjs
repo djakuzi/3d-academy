@@ -69,6 +69,49 @@ async function auditModelKeyboardAccess(lab,item,mode){
  }
  return evidence;
 }
+// Exercise the real sequential keyboard path, not implicit Chromium focusability.
+async function auditScrollableRegion(region){
+ const page=region.page();
+ await region.waitFor({state:'visible'});
+ await region.focus();
+ await page.keyboard.press('Shift+Tab');
+ assert.equal(await region.evaluate(el=>document.activeElement===el),false,'Shift+Tab must leave the region');
+ await page.keyboard.press('Tab');
+ const layout=await region.evaluate(el=>({name:el.getAttribute('aria-label'),role:el.getAttribute('role'),focused:document.activeElement===el,focusVisible:el.matches(':focus-visible'),outline:getComputedStyle(el).outlineStyle,outlineWidth:parseFloat(getComputedStyle(el).outlineWidth),tabIndex:el.tabIndex,width:el.clientWidth,scrollWidth:el.scrollWidth,overflowX:getComputedStyle(el).overflowX}));
+ assert.ok(layout.name&&layout.name.trim(),'Scroll region needs an accessible name');
+ assert.equal(layout.role,'region');assert.equal(layout.tabIndex,0);
+ assert.equal(layout.focused,true,'Tab must reach '+layout.name);
+ assert.equal(layout.focusVisible,true);assert.notEqual(layout.outline,'none');assert.ok(layout.outlineWidth>0);
+ assert.equal(layout.overflowX,'auto');
+ const evidence={...layout,rightScroll:0,leftScroll:0,remaining:0};
+ if(layout.scrollWidth>layout.width+1){
+  const scrollTo=left=>region.evaluate((el,left)=>el.scrollTo({left,behavior:'instant'}),left);
+  const position=()=>region.evaluate(el=>el.scrollLeft);
+  const waitForMove=(start,direction)=>region.evaluate((el,{start,direction})=>new Promise((resolve,reject)=>{
+   const deadline=performance.now()+2000;
+   const poll=()=>{if(direction*(el.scrollLeft-start)>0)resolve(el.scrollLeft);else if(performance.now()>deadline)reject(new Error('Native arrow key did not scroll '+el.getAttribute('aria-label')));else requestAnimationFrame(poll);};poll();
+  }),{start,direction});
+  await scrollTo(0);await page.keyboard.press('ArrowRight');
+  evidence.rightScroll=await waitForMove(0,1);
+  // Stop any outstanding smooth keyboard animation before measuring the far end.
+  await scrollTo(layout.scrollWidth);const end=await position();
+  evidence.remaining=await region.evaluate(el=>el.scrollWidth-el.clientWidth-el.scrollLeft);
+  assert.ok(evidence.remaining<=1,'Last part of region must be reachable');
+  await page.keyboard.press('ArrowLeft');
+  evidence.leftScroll=end-await waitForMove(end,-1);
+  await scrollTo(0);
+ }
+ await page.keyboard.press('Tab');
+ assert.equal(await region.evaluate(el=>document.activeElement===el),false,'Tab must leave the region');
+ evidence.exit=true;
+ return evidence;
+}
+async function auditCodeRegions(lab){
+ const regions=await lab.locator('pre:visible').all();
+ const evidence=[];
+ for(const region of regions)evidence.push(await auditScrollableRegion(region));
+ return evidence;
+}
 async function captureVariants(lab,item,capture){
  if(item.id==='BEG-V001'){
   const resolution=lab.getByRole('slider',{name:'Разрешение сетки'});
@@ -1198,6 +1241,7 @@ async function auditVisuals(browser,address,output){
          assert.ok(layout.cells.every(cell=>cell.whiteSpace==='nowrap'&&cell.wordBreak==='normal'&&cell.overflowWrap==='normal'&&cell.scrollWidth<=cell.width+1),'Metric cells must not wrap');
          if(mode.name.startsWith('mobile'))assert.ok(layout.scrollWidth>layout.width,'Narrow journal must scroll inside its own region');
          row.metricsLayoutEvidence=layout;
+         row.metricsKeyboardAccess=await auditScrollableRegion(region);
          if(layout.scrollWidth>layout.width){
           await region.focus();await region.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
           const scroll=await region.evaluate(el=>({left:el.scrollLeft,remaining:el.scrollWidth-el.clientWidth-el.scrollLeft,lastCellRight:el.querySelector('tbody tr:last-child td:last-child').getBoundingClientRect().right,regionRight:el.getBoundingClientRect().right}));
@@ -1331,6 +1375,8 @@ async function auditVisuals(browser,address,output){
        row.outpostToggleCycles=5;
        await settle();await capture('restored');
       }
+      row.codeKeyboardAccess=await auditCodeRegions(lab);
+      if(item.id!=='BEG-V061')assert.ok(row.codeKeyboardAccess.length>0,'Expected a generated code region');
       await lab.getByRole('button',{name:isManual?'Освободить сцену':'Остановить 3D',exact:true}).click();
       assert.equal(await canvas.count(),0);
      }else{
@@ -1350,6 +1396,17 @@ async function auditVisuals(browser,address,output){
       await capture('initial');
       await captureVariants(lab,item,capture);
       if(item.id==='BEG-V026'||item.id==='BEG-V052')row.modelKeyboardAccess=await auditModelKeyboardAccess(lab,item,mode);
+      else if(item.id==='BEG-V074'){
+       const summary=lab.locator('details > summary');
+       await summary.focus();await page.keyboard.press('Enter');
+       const region=lab.getByRole('region',{name:'Текст отчёта',exact:true});
+       row.reportKeyboardAccess=await auditScrollableRegion(region);
+       await summary.focus();await page.keyboard.press('Enter');
+       assert.equal(await region.isVisible(),false);
+      }else if(item.id==='BEG-V016'){
+       row.codeKeyboardAccess=await auditCodeRegions(lab);
+       assert.equal(row.codeKeyboardAccess.length,1);
+      }
      }
      assert.ok(row.viewportEvidence?.length,'Missing viewport evidence for '+item.id);
      for(const state of row.viewportEvidence){

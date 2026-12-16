@@ -91,7 +91,7 @@ export default function TransformLab({focus='combined'}:{focus?:TransformFocus})
       <div className="lab-code">
         <div className="lab-heading"><strong>TypeScript · изменения параметров</strong><button type="button" className="button button--secondary" onClick={() => { void copy(); }}>Копировать</button></div>
         <p role="status" className="lab-feedback">{copyFeedback}</p>
-        <pre><code>{code}</code></pre>
+        <pre tabIndex={0} role="region" aria-label="Код трансформации объекта"><code>{code}</code></pre>
         <p>Фрагмент использует уже созданные mesh, material и axes; это не полный файл приложения.</p>
       </div>
       <div className="lab-challenge">

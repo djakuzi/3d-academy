@@ -61,7 +61,7 @@ export default function MaterialStudio({mode='material'}:{mode?:Mode}){
         <g fill="currentColor" fontSize="11"><text x="11" y="22">1</text><text x="18" y="121">0</text><text x="32" y="136">0°</text><text x="150" y="136">45°</text><text x="265" y="136">90°</text></g>
       </svg><p className="academy-note">Пунктир: степень 4. Сплошная линия: {p.power}. {p.power===4?'Кривые совпадают. ':''}Это max(0, cos θ) в выбранной степени, математическая аналогия, не полный шейдер Babylon.js.</p>
     </div>}
-    <div className="lab-code"><strong>TypeScript · настройки материала</strong><pre><code>{code(p)}</code></pre><p>Фрагмент предполагает импорты и созданные scene, sphere, box, light и referenceMaterial. В лаборатории материал не пересоздаётся при изменении свойств.</p></div>
+    <div className="lab-code"><strong>TypeScript · настройки материала</strong><pre tabIndex={0} role="region" aria-label="Код настройки материала"><code>{code(p)}</code></pre><p>Фрагмент предполагает импорты и созданные scene, sphere, box, light и referenceMaterial. В лаборатории материал не пересоздаётся при изменении свойств.</p></div>
     <div className="lab-challenge"><h3>Контрольный эксперимент</h3><p>{experiments[mode].task}</p></div>
     <p className="academy-note">Emissive не освещает соседний объект и не создаёт ореол автоматически. Alpha — не симуляция стекла. Порядок прозрачных поверхностей может влиять на результат.</p>
   </section>;

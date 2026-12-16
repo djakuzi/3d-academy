@@ -58,7 +58,7 @@
 .lab-tabs button[aria-pressed=true] { background:var(--academy-accent-subtle); }
 .lab-tabs button:disabled { cursor:not-allowed; }
 .lab-code pre { border:1px solid var(--academy-border); border-radius:var(--academy-radius-control); }
-.academy-experiment[data-lab-kind=model] pre[tabindex="0"] { min-width:0; max-width:100%; overflow-x:auto; }
+:is(.academy-lab,.academy-experiment[data-lab-kind]) pre[tabindex="0"] { min-width:0; max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; }
 .lab-challenge { border-radius:var(--academy-radius-control); }
 .academy-experiment[data-lab-kind] .intro-controls { padding:var(--academy-space-3); background:var(--academy-canvas); border:1px solid var(--academy-border); border-radius:var(--academy-radius-panel); }
 .academy-experiment[data-lab-kind] .intro-controls > label { min-width:0; overflow-wrap:anywhere; }

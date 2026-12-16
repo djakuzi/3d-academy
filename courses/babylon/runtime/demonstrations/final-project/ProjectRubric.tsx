@@ -33,7 +33,7 @@ export default function ProjectRubric(){
  </div></div>
  <label>Ссылки на код, скриншоты, журнал проверки<textarea rows={4} disabled={!loaded} value={evidence} onChange={e=>{const value=e.target.value;setDirty(true);setDraft(d=>({...d,evidence:value}));}}/></label>
  {!evidence.trim()&&<p className="academy-note">Доказательства пока не записаны. Числовой результат отражает только выбранные оценки и не подтверждает завершение проекта.</p>}
- <details ref={reportDetails}><summary>Отчёт для сохранения</summary><pre ref={reportText} tabIndex={0} aria-label="Текст отчёта"><code>{report}</code></pre></details>
+ <details ref={reportDetails}><summary>Отчёт для сохранения</summary><pre ref={reportText} tabIndex={0} role="region" aria-label="Текст отчёта"><code>{report}</code></pre></details>
  <div className="lab-actions"><button className="button button--primary" disabled={!loaded} onClick={()=>void copy()}>Копировать отчёт</button></div>
  {copyStatus&&<p role="status">{copyStatus}</p>}
  <p>{storageAvailable?'Черновик сохраняется локально в этом браузере.':'Локальное хранилище недоступно: скопируйте отчёт до перезагрузки.'} Сохраните отчёт в README своего проекта. Форма не присваивает уровень освоения автоматически.</p></section>;

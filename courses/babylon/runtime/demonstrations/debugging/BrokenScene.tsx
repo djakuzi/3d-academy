@@ -30,7 +30,7 @@ export default function BrokenScene({inspect=false,initialFault='disabled'}:{ins
   <div><strong>{snapshot.near} … {snapshot.far}</strong><span>Near / Far</span></div>
   <div><strong data-testid="depth-state">{depthLabels[snapshot.depthState]}</strong><span>Только проверка глубины</span></div>
  </div>}
- <div className="lab-code"><strong>Фактическое состояние · Babylon.js</strong><pre><code>{active&&snapshot?JSON.stringify(snapshot,null,2):'Нет данных от запущенной сцены.'}</code></pre></div>
+ <div className="lab-code"><strong>Фактическое состояние · Babylon.js</strong><pre tabIndex={0} role="region" aria-label="Снимок состояния Babylon.js"><code>{active&&snapshot?JSON.stringify(snapshot,null,2):'Нет данных от запущенной сцены.'}</code></pre></div>
  {checked&&snapshot&&<p role="status">{matches(snapshot)?'Исправление принято: параметры совпадают с эталоном.':'Проверка не пройдена: сравните свойства с ожидаемым состоянием.'}</p>}
  <p>Проверка сравнивает прочитанные значения с контрактом задачи, а не распознаёт изображение. Маяк служит независимым контрольным объектом; ввод камеры отключён. Диапазон глубины рассчитан по восьми углам ограничивающего параллелепипеда после мирового и видового преобразований. Попадание в диапазон Near/Far не гарантирует видимость: есть боковые границы кадра, материал, enabled и перекрытие.</p>
  </section>;
