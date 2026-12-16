@@ -5,7 +5,7 @@ import fixtures from '../tests/getting-started-fixtures.cjs';
 
 test('Getting Started fixture generator follows current MDX and canonical sources',async()=>{
  const data=await fixtures.variants();
- assert.deepEqual(data.cases.map(c=>c.id),['dev-baseline','dev-title','empty-dark','empty-light','mesh-example','mesh-independent','missing-canvas','disabled-mesh','disabled-light','no-loop','no-input','second-mesh']);
+ assert.deepEqual(data.cases.map(c=>c.id),['dev-baseline','dev-title','empty-dark','empty-light','mesh-example','mesh-independent','missing-canvas','disabled-mesh','disabled-light','no-loop','no-input','no-resize','second-mesh']);
  const byId=Object.fromEntries(data.cases.map(c=>[c.id,c]));
  const base=byId['dev-baseline'];
  assert.equal(byId['dev-title'].main,base.main);
@@ -17,6 +17,8 @@ test('Getting Started fixture generator follows current MDX and canonical source
  assert.ok(!byId['missing-canvas'].html.includes('<canvas'));
  assert.ok(!byId['no-loop'].main.includes('engine.runRenderLoop(render);'));
  assert.ok(!byId['no-input'].world.includes('camera.attachControl(canvas, true);'));
+ assert.match(byId['no-resize'].main,/Intentional exercise: omit the application resize subscription/);
+ assert.equal(byId['no-resize'].world,base.world);
  assert.ok(byId['disabled-mesh'].world.includes('mesh.setEnabled(false);'));
  assert.ok(byId['disabled-light'].world.includes('light.setEnabled(false);'));
  assert.equal(byId['second-mesh'].main,base.main);
@@ -31,7 +33,7 @@ test('Getting Started fixture generator follows current MDX and canonical source
 test('Getting Started generated sources and read-only probe transpile without syntax diagnostics',async()=>{
  const data=await fixtures.variants();
  const cases=[...data.cases,...fixtures.engineSceneVariants(data),...fixtures.mathematicsVariants(data),...fixtures.geometryVariants(data),...fixtures.transformationVariants(data),...fixtures.cameraProjectionVariants(data),...fixtures.cameraBoundsVariants(data),...fixtures.cameraViewVariants(data),...fixtures.cameraInputVariants(data),...fixtures.pointLightVariants(data),...fixtures.surfaceLightVariants(data),...fixtures.spotLightVariants(data),...fixtures.materialOwnershipVariants(data),...fixtures.materialColorVariants(data),...fixtures.materialOpticsVariants(data),...fixtures.debuggingVariants(data)];
- assert.equal(cases.length,53);
+ assert.equal(cases.length,54);
  assert.equal(new Set(cases.map(c=>c.id)).size,cases.length);
  assert.deepEqual(cases.slice(-32).map(c=>c.id),['transform-layout','transform-rotation','transform-scale','transform-motion','transform-pivot','transform-composition','camera-perspective','camera-orthographic','camera-clipping','camera-fixed-views','camera-target','camera-input-orbit','camera-input-free','camera-input-combined','lighting-point','lighting-color','lighting-light','lighting-hemispheric','lighting-directional','lighting-spot','lighting-combination','materials-material','materials-standard','materials-wireframe','materials-color','materials-diffuse','materials-emissive','materials-specular','materials-alpha','debugging-inspect-objects','debugging-invisible-scene','debugging-debug-transforms']);
  for(const c of cases)for(const [name,source] of [['main.ts',c.main+'\n'+data.probe],['world.ts',c.world]]){

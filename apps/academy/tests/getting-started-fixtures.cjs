@@ -61,6 +61,7 @@ async function variants(){
   {id:'disabled-light',...base,world:insertBeforeReturn('    light.setEnabled(false);')},
   {id:'no-loop',...base,main:substitute(main,'  engine.runRenderLoop(render);','  // Intentional exercise: no render loop.')},
   {id:'no-input',...base,world:substitute(world,'    camera.attachControl(canvas, true);','    // Intentional exercise: camera input disconnected.')},
+  {id:'no-resize',...base,main:substitute(substitute(main,'const resize = () => { if (!disposed) engine.resize(); };','let resizeEntries = 0;\nconst resize = () => { resizeEntries++; if (!disposed) engine.resize(); };'),"  window.addEventListener('resize', resize);","  // Intentional exercise: omit the application resize subscription.\n  Object.assign(window,{__qaResize:()=>({entries:resizeEntries,loops:engine.activeRenderLoops.length}),__qaRestoreResize:()=>window.addEventListener('resize',resize)});")},
   {id:'second-mesh',...base,world:insertBeforeReturn("    const second = MeshBuilder.CreateBox('second', { size: .75 }, scene); second.position.x = -2; second.material = material; camera.radius = 7;")}
  ];
  // A read-only probe; it does not change application state or draw additional frames.
@@ -428,9 +429,9 @@ function cameraBoundsVariants(data){
   'camera.mode=Camera.PERSPECTIVE_CAMERA;camera.fovMode=Camera.FOVMODE_VERTICAL_FIXED;camera.fov=Math.PI/3;camera.minZ=.1;camera.maxZ=30;',
   ...palette,
   '[[-1,1,2],[0,1,8],[6,1,15]].forEach(([x,y,z],i)=>{const box=MeshBuilder.CreateBox("cube-"+i,{size:1},scene);box.position.set(x,y,z);box.material=materialFor(i);});',
-  'const boundsActions:Record<string,()=>void>={two:()=>{camera.minZ=3;camera.maxZ=20;},one:()=>{camera.minZ=3;camera.maxZ=10;},partial:()=>{camera.minZ=.1;camera.maxZ=8;},restore:()=>{camera.minZ=.1;camera.maxZ=30;}};',
-  'Object.assign(window,{__qaBounds:()=>({near:camera.minZ,far:camera.maxZ,fov:camera.fov,position:camera.position.asArray(),target:camera.getTarget().asArray(),inputs:Object.keys(camera.inputs.attached).length})});'
- ].join('\n'),[['two','Near 3 / far 20'],['one','Near 3 / far 10'],['partial','Far intersects middle cube'],['restore','Restore']],540);
+  'const boundsActions:Record<string,()=>void>={two:()=>{camera.minZ=3;camera.maxZ=20;},one:()=>{camera.minZ=3;camera.maxZ=10;},partial:()=>{camera.minZ=.1;camera.maxZ=8;},restore:()=>{camera.minZ=.1;camera.maxZ=30;camera.position.set(0,1,0);camera.setTarget(new Vector3(0,1,1));},oblique:()=>{camera.position.set(5,1,3);camera.setTarget(new Vector3(0,1,8));camera.maxZ=30;},obliquePartial:()=>{camera.maxZ=Math.sqrt(50)-.25;},obliqueFull:()=>{camera.maxZ=30;}};',
+  'Object.assign(window,{__qaBounds:()=>({near:camera.minZ,far:camera.maxZ,fov:camera.fov,position:camera.position.asArray(),target:camera.getTarget().asArray(),inputs:Object.keys(camera.inputs.attached).length,view:camera.getViewMatrix(true).asArray(),depths:scene.meshes.map(mesh=>{mesh.computeWorldMatrix(true);const z=mesh.getBoundingInfo().boundingBox.vectorsWorld.map(p=>Vector3.TransformCoordinates(p,camera.getViewMatrix()).z);return [Math.min(...z),Math.max(...z)];})})});'
+ ].join('\n'),[['two','Near 3 / far 20'],['one','Near 3 / far 10'],['partial','Far intersects middle cube'],['restore','Restore'],['oblique','Oblique view'],['obliquePartial','Oblique clipping'],['obliqueFull','Oblique full']],540);
  return [ortho,clipping];
 }
 

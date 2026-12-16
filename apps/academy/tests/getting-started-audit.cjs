@@ -299,6 +299,26 @@ async function main(){
      }else if(c.id==='dev-title'){
       assert.equal(row.title,'QA — Geometry Lab');assert.deepEqual(state.meshes,baseline.meshes);assert.deepEqual(state.orbit,baseline.orbit);
       assert.deepEqual(await fs.readFile(path.join(output,shot.file)),baselineImage,'Changing only HTML title must not change rendered scene');
+     }else if(c.id==='no-resize'){
+      const lifecycle=()=>page.evaluate(()=>window.__qaResize());
+      const measure=async(name,width,height)=>{
+       const previous=(await read()).frames;await page.setViewportSize({width,height});
+       await page.waitForFunction(([w,h,f])=>{const s=window.__qaReadScene();return s.css[0]===w&&s.css[1]===h&&s.frames>=f+4;},[width,height,previous]);
+       const s=await read(),life=await lifecycle();
+       assert.deepEqual(s.meshes,state.meshes);vector(s.orbit,state.orbit);
+       vector([s.engine.renderWidth,s.engine.renderHeight],s.buffer);assert.equal(life.loops,1);
+       row.files.push(await sample(page,canvas,'no-resize-'+name+'.png',bg));
+       return {name,css:s.css,buffer:s.buffer,life,bufferMatchesCSS:s.css.every((v,i)=>v===s.buffer[i])};
+      };
+      const initial=await lifecycle();assert.equal(initial.entries,0);
+      row.resizeSubscription={initial:{css:state.css,buffer:state.buffer,life:initial}};
+      const omitted=await measure('omitted',720,620);assert.equal(omitted.life.entries,0);
+      // The lesson explicitly permits backend-driven buffer changes even without our listener.
+      row.resizeSubscription.omitted=omitted;
+      await page.evaluate(()=>window.__qaRestoreResize());
+      const restored=await measure('restored',860,660);assert.ok(restored.life.entries>0);vector(restored.buffer,restored.css);
+      row.resizeSubscription.restored=restored;
+      row.resizeSubscription.original=await measure('original',1000,800);vector(row.resizeSubscription.original.buffer,state.buffer);
      }else if(c.id==='mesh-example'){
       assert.equal(state.meshes.length,2);
       const [a,b]=state.meshes;vector(a.local,[1.5,1.5,1.5]);vector(a.world,[3,3,3]);vector(b.world,[.75,.75,.75]);close(a.min[0]-b.max[0],.625);
@@ -1359,6 +1379,22 @@ async function main(){
        // The front face can occlude the cut, so unchanged coverage is not evidence against clipping.
        partial.intersectedDepthRange=partial.depths[1];
        assert.deepEqual(row.clipping[0].pixels,row.clipping[4].pixels);
+       row.obliqueClipping=[];
+       for(const [name,action,far] of [['oblique-full','oblique',30],['oblique-partial','obliquePartial',Math.sqrt(50)-.25],['oblique-restored','obliqueFull',30]]){
+        await click(action);const p=await bounds(),s=await read();
+        vector(p.position,[5,1,3]);vector(p.target,[0,1,8]);close(p.near,.1);close(p.far,far);close(p.fov,Math.PI/3);assert.equal(p.inputs,0);
+        assert.deepEqual(s.meshes,state.meshes);
+        const expected=s.meshes.map(m=>{const z=[];for(const x of [m.min[0],m.max[0]])for(const y of [m.min[1],m.max[1]])for(const zWorld of [m.min[2],m.max[2]])z.push((5-x+zWorld-3)/Math.sqrt(2));return [Math.min(...z),Math.max(...z)];});
+        p.depths.forEach((range,i)=>vector(range,expected[i]));
+        const shot=await measure(name);fullyVisible(shot.objects[1],shot);
+        row.obliqueClipping.push({name,parameters:p,depths:expected,pixels:shot.objects.map(b=>b.count)});
+       }
+       const [full,cut,restored]=row.obliqueClipping;
+       assert.ok(cut.depths[1][0]<cut.parameters.far&&cut.parameters.far<cut.depths[1][1]);
+       assert.ok(cut.pixels[1]<full.pixels[1]-5,'Oblique cut must remove visible fragments of the middle cube');
+       assert.deepEqual(restored.pixels,full.pixels);
+       await click('restore');const p=await bounds();vector(p.position,[0,1,0]);vector(p.target,[0,1,1]);close(p.far,30);
+       const final=await measure('original-view-restored');assert.deepEqual(final.objects.map(b=>b.count),row.clipping[0].pixels);
       }
      }else if(c.id==='camera-perspective'){
       const waitFrames=async()=>{const f=(await read()).frames;await page.waitForFunction(f=>window.__qaReadScene().frames>=f+3,f);};
