@@ -364,6 +364,9 @@ async function auditLabs(browser,address,output){
  assert.equal(report.filter(r=>r.brokenRuntime?.states.length===6).length,modeCount,'Expected all six fault/repair pairs, actual depth and resize');
  assert.equal(report.filter(r=>r.metricsRuntime?.states.length===5).length,modeCount,'Expected actual load ownership, journal, resize and reset');
  assert.equal(report.filter(r=>r.relayRuntime?.states.length===7).length,modeCount,'Expected actual relay geometry, reference roundtrip and resize');
- assert.equal(report.filter(r=>r.outpostRuntime?.states.length===9).length,modeCount,'Expected actual reference outpost state, hinge ray, resize and reset');
+ const outpostStates=['initial','front-closed','front-open','top-open','night','beacon-off','wire','resized-restored','wire-day','wire-night-return','night-solid-restored','reset'];
+ const outpostRows=report.filter(r=>r.outpostRuntime);
+ assert.equal(outpostRows.length,modeCount,'Expected actual reference outpost evidence in each selected mode');
+ for(const row of outpostRows)assert.deepEqual(row.outpostRuntime.states.map(state=>state.name),outpostStates,'Expected hinge ray, day/night wireframe, solid restoration, resize and reset evidence');
 }
 module.exports={auditLabs};
