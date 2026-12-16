@@ -220,3 +220,61 @@
     padding:var(--academy-space-1) var(--academy-space-2);
   }
 }
+
+/* Compact capstone assessment. Keep native controls and all evidence
+   descriptions visible; the live score stays within its own workbench. */
+.academy-experiment[data-assessment-layout="compact"] .rubric-workbench {
+  display:grid;
+  min-width:0;
+  gap:var(--academy-space-2);
+  margin-block:var(--academy-space-3);
+}
+.academy-experiment[data-assessment-layout="compact"] .rubric-summary {
+  background:var(--academy-surface);
+  border:1px solid var(--academy-border);
+  border-radius:var(--academy-radius-control);
+  padding:var(--academy-space-2) var(--academy-space-3);
+  min-width:0;
+}
+.rubric-summary p { margin:0; font-size:.875rem; line-height:1.45; }
+.rubric-summary strong { font-size:1.25rem; font-variant-numeric:tabular-nums; }
+.rubric-criteria {
+  display:grid;
+  min-width:0;
+  border:1px solid var(--academy-border);
+  border-radius:var(--academy-radius-panel);
+}
+.academy-experiment[data-assessment-layout="compact"] .rubric-criteria > .lab-challenge {
+  margin:0;
+  padding:var(--academy-space-3);
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+.academy-experiment[data-assessment-layout="compact"] .rubric-criteria > .lab-challenge + .lab-challenge {
+  border-top:1px solid var(--academy-border);
+}
+.rubric-criterion-title { font-weight:600; line-height:1.45; }
+.rubric-criterion-weight { font-weight:400; color:var(--academy-muted); font-size:.875rem; }
+.academy-experiment[data-assessment-layout="compact"] .rubric-criteria > .lab-challenge > p {
+  font-size:.875rem;
+  line-height:1.45;
+}
+@media (max-width:760px) {
+  .academy-experiment[data-assessment-layout="compact"] .rubric-criteria > .lab-challenge {
+    padding:var(--academy-space-2);
+  }
+  .academy-experiment[data-assessment-layout="compact"] .rubric-criteria > .lab-challenge > label {
+    gap:var(--academy-space-1);
+  }
+}
+@media (max-width:760px) and (min-height:600px) {
+  .academy-experiment[data-assessment-layout="compact"] .rubric-summary {
+    position:sticky;
+    top:calc(var(--ifm-navbar-height) + .25rem);
+    z-index:1;
+  }
+  .academy-experiment[data-assessment-layout="compact"] .rubric-criteria select {
+    scroll-margin-top:calc(var(--ifm-navbar-height) + 8rem);
+  }
+}

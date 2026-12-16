@@ -117,6 +117,24 @@ async function auditUiLabs(browser,address,output){
    const button=rubric.getByRole('button',{name:'Копировать отчёт',exact:true});
    const details=rubric.locator('details'),reportCode=details.locator('code');
    await button.waitFor();assert.equal(await ratings.count(),7);
+   assert.equal(await rubric.getAttribute('data-assessment-layout'),'compact');
+   const summary=rubric.locator('.rubric-summary');
+   const checkRubricLayout=async()=>{
+    const layout=await rubric.evaluate(el=>{
+     const bounds=node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
+     const summary=el.querySelector('.rubric-summary'),list=el.querySelector('.rubric-criteria');
+     return {summary:bounds(summary),list:bounds(list),position:getComputedStyle(summary).position,overflow:el.scrollWidth>el.clientWidth+1,rows:[...list.children].map(row=>({row:bounds(row),select:bounds(row.querySelector('select')),evidence:bounds(row.querySelector('p')),description:row.querySelector('p').textContent.trim()}))};
+    });
+    assert.equal(layout.overflow,false);assert.equal(layout.rows.length,7);assert.ok(layout.summary.bottom<=layout.list.top+1,'Summary must precede the criteria before scrolling');
+    for(const {row,select,evidence,description} of layout.rows){
+     assert.ok(select.height>=43.5&&select.left>=row.left-1&&select.right<=row.right+1);
+     assert.ok(description&&evidence.height>0&&evidence.top>=select.bottom-1&&evidence.bottom<=row.bottom+1);
+    }
+    return layout;
+   };
+   await rubric.scrollIntoViewIfNeeded();
+   await page.evaluate(el=>{const nav=document.querySelector('.navbar');window.scrollTo(0,window.scrollY+el.getBoundingClientRect().top-(nav?.getBoundingClientRect().height||0)-16);},await rubric.elementHandle());
+   row.rubricLayout=await checkRubricLayout();
    // A historic draft survives the platform migration, including original bytes.
    const oldDraft='{"ratings":{"geometry":2,"camera":1},"evidence":"Legacy build log","extra":"preserve until edit"}';
    await page.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key:storage,raw:oldDraft});
@@ -129,6 +147,26 @@ async function auditUiLabs(browser,address,output){
    assert.deepEqual(await ratings.evaluateAll(nodes=>nodes.map(n=>n.value)),Array(7).fill('0'));assert.equal(await evidence.inputValue(),'');
    assert.equal(await page.evaluate(k=>localStorage.getItem(k),storage),'{broken','Reading corrupted draft must not overwrite it');
    await capture(page,'rubric-corrupt',ratings.first());
+   // Critical-only 80 points is a self-assessment pass, not project acceptance.
+   for(const [i,select] of (await ratings.all()).entries())await select.selectOption([3,4].includes(i)?'0':'2');
+   await summary.getByRole('status').filter({hasText:'80/100. Порог самооценки достигнут.'}).waitFor();
+   assert.ok((await rubric.innerText()).includes('Техническая приёмка и доказательства проверяются отдельно.'));
+   assert.ok((await reportCode.textContent()).includes('числовой порог не подтверждает завершение проекта.'));
+   await ratings.nth(1).selectOption('1');
+   await summary.getByRole('status').filter({hasText:'72.5/100. Требуется доработка.'}).waitFor();
+   if(width<=760){
+    const sticky=await rubric.evaluate(async el=>{
+     const select=el.querySelectorAll('.rubric-criteria select')[3],summary=el.querySelector('.rubric-summary');
+     const nav=document.querySelector('.navbar'),navbarBottom=Math.max(0,nav?.getBoundingClientRect().bottom||0);
+     const target=window.scrollY+select.getBoundingClientRect().top-navbarBottom-summary.getBoundingClientRect().height-24;
+     window.scrollTo({top:target,behavior:'instant'});
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+     const s=summary.getBoundingClientRect(),c=select.getBoundingClientRect();
+     return {position:getComputedStyle(summary).position,summaryTop:s.top,summaryBottom:s.bottom,controlTop:c.top,controlBottom:c.bottom,navbarBottom,viewport:innerHeight};
+    });
+    assert.equal(sticky.position,'sticky');assert.ok(sticky.summaryTop>=sticky.navbarBottom-1&&sticky.summaryBottom<=sticky.controlTop+1&&sticky.controlBottom<=sticky.viewport,'Live score and middle criterion must be visible together');
+    row.rubricSticky=sticky;
+   }
    for(const select of await ratings.all())await select.selectOption('2');
    await evidence.fill('QA: README, кадры и журнал');
    await activate(button);await rubric.getByRole('status').filter({hasText:'Отчёт скопирован.'}).waitFor();
@@ -147,7 +185,9 @@ async function auditUiLabs(browser,address,output){
    await page.reload();await rubric.getByRole('status').filter({hasText:'80/100.'}).waitFor();assert.equal(await evidence.inputValue(),'QA: README, кадры и журнал');
    await capture(page,'rubric-reloaded',evidence);
    row.contrast.push(await measure(rubric.locator('.academy-kicker'),'rubric kicker'),await measure(rubric.locator('.lab-challenge p').first(),'rubric criterion'));
-   await page.setViewportSize({width:320,height:844});await capture(page,'rubric-320',evidence);
+   await page.setViewportSize({width:320,height:844});
+   await rubric.evaluate(el=>{const nav=document.querySelector('.navbar');window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-(nav?.getBoundingClientRect().height||0)-16,behavior:'instant'});});
+   row.rubric320=await checkRubricLayout();await capture(page,'rubric-320',evidence);
    // Separate session: selected storage failures and actual WebGL API failure.
    blocked=await browser.newContext({viewport:{width,height},colorScheme:theme});
    await blocked.addInitScript(({theme,storage})=>{
