@@ -119,6 +119,18 @@ async function auditUiLabs(browser,address,output){
    await button.waitFor();assert.equal(await ratings.count(),7);
    assert.equal(await rubric.getAttribute('data-assessment-layout'),'compact');
    const summary=rubric.locator('.rubric-summary');
+   // Each accessible control retains its name and exposes its weight and evidence.
+   const rubricA11y=await ratings.evaluateAll(nodes=>nodes.map(select=>{
+    const ids=(select.getAttribute('aria-describedby')||'').trim().split(/\s+/).filter(Boolean);
+    const row=select.closest('.lab-challenge');
+    const weight=row.querySelector('.rubric-criterion-weight'),evidence=row.querySelector('p');
+    return {name:select.getAttribute('aria-label'),ids,linked:ids.length===2&&document.getElementById(ids[0])===weight&&document.getElementById(ids[1])===evidence,weight:weight.textContent.trim(),evidence:evidence.textContent.trim()};
+   }));
+   assert.deepEqual(rubricA11y.map(c=>c.name),['Геометрия и размеры','Трансформации и pivot','Камера и управление','Освещение','Материалы','Жизненный цикл и сборка','Диагностика и объяснение']);
+   assert.deepEqual(rubricA11y.map(c=>c.weight),['— 20 баллов (критический)','— 15 баллов (критический)','— 15 баллов (критический)','— 10 баллов','— 10 баллов','— 20 баллов (критический)','— 10 баллов (критический)']);
+   assert.ok(rubricA11y.every(c=>c.linked&&c.evidence));
+   assert.equal(new Set(rubricA11y.flatMap(c=>c.ids)).size,14);
+   row.rubricA11y=rubricA11y;
    const checkRubricLayout=async()=>{
     const layout=await rubric.evaluate(el=>{
      const bounds=node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
