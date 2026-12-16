@@ -37,7 +37,8 @@ async function independentOutpostVariant(data){
   'export function createMaterials(scene:Scene){',
   ' const materials:Record<string,StandardMaterial>={};',
   ' for(const [name,options] of Object.entries(plan.materials)){const m=new StandardMaterial(name,scene);m.diffuseColor=Color3.FromHexString(typeof options==="string"?options:options.color);m.specularColor=Color3.Black();if(typeof options!=="string"){if("alpha" in options)m.alpha=options.alpha;if("emissive" in options)m.emissiveColor=Color3.FromHexString(options.emissive);}materials[name]=m;}',
-  ' const setWire=(enabled:boolean)=>{for(const name of plan.wireframeMaterials)materials[name].wireframe=enabled;};',
+  ' const originalEmission=Object.fromEntries(plan.wireframeMaterials.map(name=>[name,materials[name].emissiveColor.clone()]));',
+  ' const setWire=(enabled:boolean)=>{for(const name of plan.wireframeMaterials){const material=materials[name];material.wireframe=enabled;if(enabled)material.emissiveColor.set(.4,.45,.5);else material.emissiveColor.copyFrom(originalEmission[name]);}};',
   ' return {materials,setWire};',
   '}'
  ].join('\n');
@@ -115,8 +116,24 @@ async function independentOutpostVariant(data){
  bootstrap=substitute(bootstrap,"  window.removeEventListener('resize', resize);","  controls.abort();\n  window.removeEventListener('resize', resize);");
  bootstrap=substitute(bootstrap,"  window.addEventListener('resize', resize);","  const button=document.getElementById('qa-bootstrap-dispose');if(!button)throw new Error('Missing bootstrap control');button.addEventListener('click',dispose,{signal:controls.signal});\n  window.addEventListener('resize', resize);");
  const bootstrapHtml=substitute(substitute(base.html,'<canvas id="renderCanvas"','<button id="qa-bootstrap-dispose">Dispose empty scene</button>\n<canvas style="height:calc(100vh - 32px)" id="renderCanvas"'),'src="/src/main.ts"','src="./src/bootstrap.ts"');
+ // Keep a second, deployable entry point with the same world and functional
+ // controls, but no audit globals, counters, diagnostic actions or bootstrap.
+ let cleanMain=substitute(base.main,startup,examples[0]);
+ cleanMain=substitute(cleanMain,"import { createWorld } from './world';","import { createWorld } from './world';\\nimport type { View } from './view';".replace('\\n','\n'));
+ cleanMain=substitute(cleanMain,'let disposed = false;',[
+  'let disposed = false;',
+  'const controls=new AbortController();',
+  'let night=false,open=false,lit=true,wire=false;',
+  'const choose=(view:View)=>world.setView(view);',
+  'const actions:Record<string,()=>void>={overview:()=>choose("overview"),facade:()=>choose("facade"),above:()=>choose("above"),night:()=>{night=!night;world.setNight(night);},door:()=>{open=!open;world.setDoor(open);},beacon:()=>{lit=!lit;world.beacon.setEnabled(lit);},wire:()=>{wire=!wire;world.setWire(wire);},close:()=>dispose()};'
+ ].join('\n'));
+ cleanMain=substitute(cleanMain,"  window.removeEventListener('resize', resize);","  controls.abort();\n  window.removeEventListener('resize', resize);");
+ cleanMain=substitute(cleanMain,"  window.addEventListener('resize', resize);","  for(const [id,action] of Object.entries(actions)){const button=document.getElementById(id);if(!button)throw new Error('Missing control '+id);button.addEventListener('click',action,{signal:controls.signal});}\n  window.addEventListener('resize', resize);");
+ const cleanButtons=[['overview','Overview'],['facade','Facade'],['above','Above'],['night','Day / Night'],['door','Door'],['beacon','Beacon'],['wire','Wireframe'],['close','Dispose']];
+ const cleanHtml=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Lunar Outpost controls">'+cleanButtons.map(([id,label])=>'<button id="'+id+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:calc(100vh - 48px)" id="renderCanvas"');
+ const clean={main:cleanMain,html:cleanHtml,sources:{'plan.ts':config,'geometry.ts':geometry,'materials.ts':materials,'view.ts':view,'world.ts':world}};
  const buttons=[['overview','Overview'],['facade','Facade'],['above','Above'],['night','Day / Night'],['door','Door'],['half','Door 45°'],['beacon','Beacon'],['wire','Wireframe'],['wrongPivot','Wrong pivot'],['restorePivot','Restore pivot'],['close','Dispose']];
  const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Independent Lunar Outpost controls">'+buttons.map(([id,label])=>'<button id="qa-'+id+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:calc(100vh - 48px)" id="renderCanvas"');
- return {...base,id:'independent-lunar-outpost',main,world,html,production:true,cleanInstall:true,plan,readme:'# Independent Lunar Outpost\n\nNode.js 22.12+ (22.x). npm ci / npm run dev / npm run build / npm run preview. Open /bootstrap.html in the dev server to inspect the separate empty-scene checkpoint. Geometry derives from src/plan.ts, not the canonical reference. Overview, Facade and Above choose camera presets; Day/Night, Door, Beacon and Wireframe are independent. Door 45 degrees and Wrong/Restore pivot are diagnostic controls. Dispose stops the app. Reload starts a fresh scene. See the audit JSON for measurements and screenshot references. The plan is a design; visual review is separate.\n',extraRootFiles:{'bootstrap.html':bootstrapHtml},extraSources:{'plan.ts':config,'geometry.ts':geometry,'materials.ts':materials,'view.ts':view,'bootstrap.ts':bootstrap,'bootstrap-world.ts':emptyWorld}};
+ return {...base,id:'independent-lunar-outpost',main,world,html,production:true,cleanInstall:true,plan,clean,readme:'# Independent Lunar Outpost\n\nNode.js 22.12+ (22.x). npm ci / npm run dev / npm run build / npm run preview. Open /bootstrap.html in the dev server to inspect the separate empty-scene checkpoint. Geometry derives from src/plan.ts, not the canonical reference. Overview, Facade and Above choose camera presets; Day/Night, Door, Beacon and Wireframe are independent. Door 45 degrees and Wrong/Restore pivot are diagnostic controls. Dispose stops the app. Reload starts a fresh scene. See the audit JSON for measurements and screenshot references. The plan is a design; visual review is separate.\n',extraRootFiles:{'bootstrap.html':bootstrapHtml},extraSources:{'plan.ts':config,'geometry.ts':geometry,'materials.ts':materials,'view.ts':view,'bootstrap.ts':bootstrap,'bootstrap-world.ts':emptyWorld}};
 }
 module.exports={independentOutpostVariant};

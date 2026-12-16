@@ -17,6 +17,7 @@ const {relayCameraLightVariant}=require('./relay-camera-light-fixture.cjs');
 const {relayReproduceVariant}=require('./relay-reproduce-fixture.cjs');
 const {independentOutpostVariant}=require('./independent-outpost-fixture.cjs');
 const {auditIndependentOutpost}=require('./independent-outpost-audit.cjs');
+const {auditCleanOutpost}=require('./independent-outpost-clean.cjs');
 const {auditDevCheckpoints,closeEvidenceCollector,auditArchitectureTabClose}=require('./standalone-checkpoints.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
@@ -410,6 +411,7 @@ async function main(){
 
      }else if(c.id==='independent-lunar-outpost'){
       await auditIndependentOutpost({page,canvas,row,c,bg,output,identity,sample,drag,close,vector});
+      await auditCleanOutpost({browser,preview,dir:path.join(root,c.id),row,c,data,output,identity,sample,bg});
      }else if(c.id==='practice-relay-reproduce'){
       const reproduce=()=>page.evaluate(()=>window.__qaReproduce());
       const life=()=>page.evaluate(()=>window.__qaReproduceLife());
