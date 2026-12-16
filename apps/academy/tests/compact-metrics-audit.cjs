@@ -36,6 +36,17 @@ async function auditRelayGroups(lab,entry,mode){
  assert.deepEqual(data.map(g=>[g.id,g.controls.length]),entry.groups,'Task-specific parameter groups');
  assert.ok(data.every(g=>g.legend&&g.controls.every(c=>c.name&&c.visible&&c.inside)));
  assert.equal(await lab.locator('.lab-controls input,.lab-controls select').count(),entry.groups.reduce((n,g)=>n+g[1],0));
+ const layout=await lab.evaluate(el=>{
+  const bounds=node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
+  const observation=el.querySelector('.relay-observation'),viewport=observation.querySelector('.lab-viewport'),diagnostics=observation.querySelector('.relay-diagnostics'),plan=diagnostics.querySelector('.relay-plan svg'),metrics=diagnostics.querySelector('.academy-stat-grid'),controls=el.querySelector('.relay-control-groups');
+  return {viewport:bounds(viewport),diagnostics:bounds(diagnostics),metrics:bounds(metrics),plan:bounds(plan),controls:bounds(controls),observation:bounds(observation),plans:el.querySelectorAll('.relay-plan svg').length,metricGroups:el.querySelectorAll('.academy-stat-grid').length};
+ });
+ assert.equal(layout.plans,1);assert.equal(layout.metricGroups,1);
+ assert.ok(layout.diagnostics.top>=layout.viewport.bottom-1&&layout.diagnostics.top-layout.viewport.bottom<=16,'Diagnostics must immediately follow scene');
+ assert.ok(layout.plan.width>0&&layout.plan.height>0&&layout.plan.left>=layout.diagnostics.left-1&&layout.plan.right<=layout.diagnostics.right+1);
+ assert.ok(layout.plan.top>=layout.metrics.bottom-1,'Plan follows working-scene readouts');
+ if(mode.mobile)assert.ok(layout.controls.top>=layout.observation.bottom-1&&layout.controls.top-layout.observation.bottom<=24,'Controls follow compact observation group');
+ else assert.ok(layout.controls.left>=layout.observation.right-1&&Math.abs(layout.controls.top-layout.observation.top)<=1,'Desktop controls stay beside scene');
  const slider=lab.locator('.lab-controls input[type=range]').first();
  const baseline=await slider.inputValue();
  const code=lab.locator('.lab-code pre code');
@@ -51,13 +62,23 @@ async function auditRelayGroups(lab,entry,mode){
   const controls=lab.locator('.lab-controls input,.lab-controls select');
   const snapshot=()=>controls.evaluateAll(nodes=>nodes.map(n=>n.type==='checkbox'?n.checked:n.value));
   const before=await snapshot();
+  const marker=lab.getByRole('img',{name:'Масштабный план станции сверху',exact:true}).locator('circle');
+  const workingMarker=await marker.getAttribute('cx');
+  const metrics=lab.locator('.relay-diagnostics .academy-stat-grid');
+  const workingMetrics=await metrics.innerText();
   await lab.getByRole('button',{name:'Эталон',exact:true}).click();
+  assert.equal(Number(await marker.getAttribute('cx')),212.5);
+  assert.notEqual(await marker.getAttribute('cx'),workingMarker);
+  assert.equal(await metrics.innerText(),workingMetrics,'Reference must not replace working clearances');
+  assert.equal(await code.innerText(),baselineCode);
   assert.equal(await lab.locator('.lab-controls input:enabled,.lab-controls select:enabled').count(),0);
   await lab.getByRole('button',{name:'Моя сцена',exact:true}).click();
   assert.deepEqual(await snapshot(),before);
+  assert.equal(await marker.getAttribute('cx'),workingMarker);
+  assert.equal(await metrics.innerText(),workingMetrics);
   assert.equal(await lab.locator('.lab-controls input:enabled,.lab-controls select:enabled').count(),before.length);
  }
- return data;
+ return {groups:data,layout};
 }
 async function auditCompactMetrics(browser,address,output){
  await fs.mkdir(output,{recursive:true});
@@ -142,7 +163,7 @@ async function auditCompactMetrics(browser,address,output){
        }
       }
       if(entry.groups){
-       row.groups=await auditRelayGroups(lab,entry,mode);
+       const relay=await auditRelayGroups(lab,entry,mode);row.groups=relay.groups;row.observation=relay.layout;
        const panel=lab.locator('.relay-control-groups');
        await panel.evaluate(el=>{
         const nav=document.querySelector('.navbar');

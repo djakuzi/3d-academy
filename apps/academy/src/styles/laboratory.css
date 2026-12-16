@@ -196,3 +196,27 @@
   border-top:1px solid var(--academy-border);
   padding-top:var(--academy-space-2);
 }
+
+/* Keep Relay's passive diagnostic views next to the scene, not below the
+   complete parameter list. DOM order is unchanged between breakpoints. */
+.relay-observation,.relay-diagnostics { display:grid; min-width:0; gap:var(--academy-space-2); }
+.relay-diagnostics { padding:var(--academy-space-2); border:1px solid var(--academy-border); border-radius:var(--academy-radius-panel); }
+.relay-diagnostics h3 { margin:0; font-size:1rem; line-height:1.4; }
+.relay-diagnostics > p,.relay-plan p { margin:0; font-size:.875rem; line-height:1.45; }
+.academy-lab[data-lab-layout="compact-metrics"] .relay-diagnostics .academy-stat-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--academy-space-2);
+  margin:0;
+}
+.relay-diagnostics .academy-stat-grid > div { padding:var(--academy-space-2); }
+.relay-plan { display:grid; min-width:0; gap:var(--academy-space-2); }
+.relay-plan svg { display:block; width:100%; max-width:320px; height:auto; justify-self:center; }
+@media (max-width:760px) {
+  .academy-lab[data-lab-layout="compact-metrics"] .relay-diagnostics .academy-stat-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .academy-lab[data-lab-layout="compact-metrics"] .relay-diagnostics .academy-stat-grid > div {
+    grid-template-columns:minmax(0,4.25rem) minmax(0,1fr);
+    padding:var(--academy-space-1) var(--academy-space-2);
+  }
+}
