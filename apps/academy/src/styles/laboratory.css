@@ -58,6 +58,7 @@
 .lab-tabs button[aria-pressed=true] { background:var(--academy-accent-subtle); }
 .lab-tabs button:disabled { cursor:not-allowed; }
 .lab-code pre { border:1px solid var(--academy-border); border-radius:var(--academy-radius-control); }
+.academy-experiment[data-lab-kind=model] pre[tabindex="0"] { min-width:0; max-width:100%; overflow-x:auto; }
 .lab-challenge { border-radius:var(--academy-radius-control); }
 .academy-experiment[data-lab-kind] .intro-controls { padding:var(--academy-space-3); background:var(--academy-canvas); border:1px solid var(--academy-border); border-radius:var(--academy-radius-panel); }
 .academy-experiment[data-lab-kind] .intro-controls > label { min-width:0; overflow-wrap:anywhere; }
@@ -72,8 +73,8 @@
   .lab-layout { grid-template-columns:minmax(0,1fr); }
   .lab-controls .button,.lab-actions .button,.lab-code .button,.lab-tabs button { min-height:var(--academy-touch-target); max-width:100%; white-space:normal; touch-action:manipulation; }
   .lab-controls input[type=range],.academy-experiment[data-lab-kind] input[type=range] { min-height:var(--academy-touch-target); margin:0; }
-  .lab-controls label:has(> input[type=checkbox]),.intro-controls label:has(> input[type=checkbox]) { min-height:var(--academy-touch-target); align-items:center; }
-  .lab-controls label:has(> input[type=checkbox]) input { margin-top:0; }
+  .lab-controls label:has(> input[type=checkbox]),.intro-controls label:has(> input[type=checkbox]),.academy-experiment[data-lab-kind=model] .academy-option:has(> input[type=checkbox]) { min-height:var(--academy-touch-target); align-items:center; }
+  .lab-controls label:has(> input[type=checkbox]) input,.academy-experiment[data-lab-kind=model] .academy-option > input[type=checkbox] { margin-top:0; }
   .lab-controls select,.academy-experiment[data-lab-kind] select { min-height:var(--academy-touch-target); }
   .lab-code pre,.academy-experiment[data-lab-kind] pre { max-width:100%; overscroll-behavior-x:contain; }
   .lab-canvas { scroll-margin-block:calc(var(--ifm-navbar-height) + .5rem) .5rem; }

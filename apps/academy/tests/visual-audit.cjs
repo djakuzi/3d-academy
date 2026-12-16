@@ -26,6 +26,49 @@ function parseInventory(source){
  assert.deepEqual(items.map(item=>item.id),Array.from({length:items.length},(_,i)=>'BEG-V'+String(i+1).padStart(3,'0')),'Missing or reordered placement ID');
  return items;
 }
+// Native keyboard access to the named code/formula regions, independent of
+// the browser's implicit focusability of scroll containers.
+async function auditModelKeyboardAccess(lab,item,mode){
+ const page=lab.page();
+ const reset=lab.getByRole('button',{name:'Сброс',exact:true});
+ const regions=item.id==='BEG-V026'
+  ?[[reset,'Код вершин и индексов']]
+  :[[lab.getByRole('slider',{name:'Alpha blend',exact:true}),'Формула смешивания двух цветов'],[reset,'Формула смешивания двух прозрачных слоёв']];
+ const evidence={regions:[],checkboxes:[]};
+ for(const [previous,name] of regions){
+  const region=lab.getByRole('region',{name,exact:true});
+  await previous.focus();await page.keyboard.press('Tab');
+  const layout=await region.evaluate(el=>({focused:document.activeElement===el,focusVisible:el.matches(':focus-visible'),outline:getComputedStyle(el).outlineStyle,outlineWidth:parseFloat(getComputedStyle(el).outlineWidth),tabIndex:el.tabIndex,width:el.clientWidth,scrollWidth:el.scrollWidth,overflowX:getComputedStyle(el).overflowX}));
+  assert.equal(layout.focused,true,'Code region must be reachable by Tab: '+name);
+  assert.equal(layout.focusVisible,true);assert.notEqual(layout.outline,'none');assert.ok(layout.outlineWidth>0);
+  assert.equal(layout.tabIndex,0);assert.equal(layout.overflowX,'auto');
+  let keyboardScroll=0,remaining=0;
+  if(layout.scrollWidth>layout.width+1){
+   await region.evaluate(el=>{el.scrollLeft=0;});
+   await page.keyboard.press('ArrowRight');
+   await region.evaluate(el=>new Promise((resolve,reject)=>{
+    const deadline=performance.now()+2000;
+    const poll=()=>{if(el.scrollLeft>0)resolve();else if(performance.now()>deadline)reject(new Error('ArrowRight did not scroll the code region'));else requestAnimationFrame(poll);};poll();
+   }));
+   keyboardScroll=await region.evaluate(el=>el.scrollLeft);
+   await region.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
+   remaining=await region.evaluate(el=>el.scrollWidth-el.clientWidth-el.scrollLeft);
+   assert.ok(remaining<=1,'Last part of code must be reachable');
+   await region.evaluate(el=>{el.scrollLeft=0;});
+  }
+  evidence.regions.push({name,...layout,keyboardScroll,remaining});
+ }
+ if(mode.name.startsWith('mobile')){
+  const controls=lab.getByRole('checkbox');
+  for(const control of await controls.all()){
+   const size=await control.evaluate(el=>{const label=el.closest('label');const r=label.getBoundingClientRect();return {text:label.textContent.trim(),height:r.height,width:r.width};});
+   assert.ok(size.height>=43.5&&size.width>=43.5,'Model checkbox label touch target: '+size.text);
+   evidence.checkboxes.push(size);
+  }
+  assert.ok(evidence.regions.some(region=>region.scrollWidth>region.width+1),'Expected a long code/formula line at mobile width');
+ }
+ return evidence;
+}
 async function captureVariants(lab,item,capture){
  if(item.id==='BEG-V001'){
   const resolution=lab.getByRole('slider',{name:'Разрешение сетки'});
@@ -1306,6 +1349,7 @@ async function auditVisuals(browser,address,output){
       }
       await capture('initial');
       await captureVariants(lab,item,capture);
+      if(item.id==='BEG-V026'||item.id==='BEG-V052')row.modelKeyboardAccess=await auditModelKeyboardAccess(lab,item,mode);
      }
      assert.ok(row.viewportEvidence?.length,'Missing viewport evidence for '+item.id);
      for(const state of row.viewportEvidence){

@@ -20,6 +20,6 @@ export default function IndexLab(){
   <label className="academy-option"><input type="checkbox" checked={reverse} onChange={e=>setReverse(e.target.checked)}/> Обратить порядок индексов</label>
   <div className="lab-actions"><button type="button" className="button button--secondary" onClick={()=>{setSecond(true);setReverse(false);}}>Сброс</button></div>
   <p role="status">4 позиции · {indices.length} индексов · {triangles.length} треугольника. Порядок обхода: {reverse?'обратный':'исходный'}.</p>
-  <pre><code>{'const positions = ['+positions.join(', ')+'];\nconst indices = ['+indices.join(', ')+'];'}</code></pre>
+  <pre tabIndex={0} role="region" aria-label="Код вершин и индексов"><code>{'const positions = ['+positions.join(', ')+'];\nconst indices = ['+indices.join(', ')+'];'}</code></pre>
   <p>Это схема в плоскости XY, не WebGL-рендер. Стрелки показывают фактическое направление каждого ребра внутри соответствующего треугольника. Обратный обход сохраняет форму треугольника, но меняет ориентацию грани. Видимость зависит также от handedness и настроек материала.</p></section>;
 }
