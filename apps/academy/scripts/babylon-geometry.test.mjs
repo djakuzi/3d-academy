@@ -388,3 +388,28 @@ test('debugging metrics: sums over Mesh records are not unique geometry counts',
  a.dispose();assert.equal(scene.getMeshByName('copy-a'),null);assert.deepEqual(count(),{meshes:2,vertices:48,indices:72,uniqueGeometry:1,enabled:2});
  assert.equal(box.geometry,geometry);assert.equal(b.geometry,geometry);assert.equal(box.getTotalVertices(),24);assert.equal(b.getTotalIndices(),36);
 }));
+
+test('rotation lesson: multi-axis Euler rotation applies fixed Z, X, Y and is repeatable',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('container',{width:2,height:1,depth:.5},scene);
+ mesh.position.set(2,.5,-1);
+ const marker=new Vector3(1,.5,.25),geometry=mesh.geometry;
+ // Independent scalar rotations, not Babylon's quaternion or matrix helpers.
+ const rx=([x,y,z],a)=>[x,y*Math.cos(a)-z*Math.sin(a),y*Math.sin(a)+z*Math.cos(a)];
+ const ry=([x,y,z],a)=>[x*Math.cos(a)+z*Math.sin(a),y,-x*Math.sin(a)+z*Math.cos(a)];
+ const rz=([x,y,z],a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a),z];
+ for(const [x,y,z] of [[45,90,0],[90,45,0],[30,60,-45],[30,60,-45],[0,0,0]]){
+  const [pitch,yaw,roll]=[x,y,z].map(a=>a*Math.PI/180);
+  const local=marker.asArray(),expected=ry(rx(rz(local,roll),pitch),yaw);
+  mesh.rotation.set(pitch,yaw,roll);
+  const first=mesh.computeWorldMatrix(true).clone();
+  point(Vector3.TransformCoordinates(marker,first).subtract(mesh.position),expected);
+  point(Vector3.TransformCoordinates(Vector3.Zero(),first),[2,.5,-1]);
+  mesh.rotation.setAll(0);mesh.rotation.z=roll;mesh.rotation.y=yaw;mesh.rotation.x=pitch;
+  first.asArray().forEach((value,i)=>near(value,mesh.computeWorldMatrix(true).asArray()[i]));
+  assert.equal(mesh.geometry,geometry);
+  if(x===30){
+   const reversed=rz(rx(ry(local,yaw),pitch),roll);
+   assert.ok(Math.hypot(...expected.map((v,i)=>v-reversed[i]))>.1,'Reversing fixed-axis order must be distinguishable');
+  }
+ }
+}));

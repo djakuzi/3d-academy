@@ -1046,7 +1046,11 @@ async function main(){
       const record=async(name,action)=>{
        if(action)await page.locator('#qa-'+action).click();await waitFrames();
        const l=await readLight(),s=await read();
-       assert.deepEqual(s.meshes,state.meshes);assert.equal(s.lights.length,1);assert.equal(l.registered,true);vector(l.specular,[0,0,0]);vector(l.material.diffuse,[.7,.7,.7]);vector(l.material.specular,[0,0,0]);vector(l.material.emissive,[0,0,0]);
+       if(name==='object-translated'){
+        const expected=state.meshes.map(mesh=>mesh.name==='cube-1'?{...mesh,position:[mesh.position[0],mesh.position[1],mesh.position[2]+1.25],min:[mesh.min[0],mesh.min[1],mesh.min[2]+1.25],max:[mesh.max[0],mesh.max[1],mesh.max[2]+1.25]}:mesh);
+        assert.deepEqual(s.meshes,expected);
+       }else assert.deepEqual(s.meshes,state.meshes);
+       assert.equal(l.boxIdentities,true);assert.equal(s.lights.length,1);assert.equal(l.registered,true);vector(l.specular,[0,0,0]);vector(l.material.diffuse,[.7,.7,.7]);vector(l.material.specular,[0,0,0]);vector(l.material.emissive,[0,0,0]);
        assert.equal(l.intensity,initial.intensity);
        const expectedAlpha=['other-side','other-positive'].includes(name)?-Math.PI/2-.25:initialAlpha;
        const expectedBeta=['different-bottom','equal-bottom'].includes(name)?2*Math.PI/3:Math.PI/3;
@@ -1057,7 +1061,7 @@ async function main(){
         const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
         return patches.map(({id,point})=>{const [x,y]=point.map(Math.round);if(x<4||y<4||x>=img.width-4||y>=img.height-4)throw Error('Patch outside canvas '+id);const data=ctx.getImageData(x-3,y-3,7,7).data;const channels=[[],[],[]];for(let i=0;i<data.length;i+=4)for(let k=0;k<3;k++)channels[k].push(data[i+k]);return {id,x,y,rgb:channels.map(c=>c.sort((a,b)=>a-b)[24])};});
        },{data:png.toString('base64'),patches:l.patches});
-       row.files.push({file,patches});row.surfaceEvidence.push({name,parameters:l,patches});
+       row.files.push({file,patches});row.surfaceEvidence.push({name,parameters:l,patches,meshes:s.meshes});
        return {l,patches:Object.fromEntries(patches.map(p=>[p.id,p.rgb]))};
       };
       if(c.id==='lighting-light'){
@@ -1080,6 +1084,12 @@ async function main(){
         assert.ok(brightness(positive.patches[top])>10);equalRGB(positive.patches[top],negative.patches[top]);equalRGB(positive.patches[top],positive.patches['0-top']);equalRGB(positive.patches[pos],positive.patches['0-positiveX']);
         equalRGB(negative.patches[top],moved.patches[top]);equalRGB(negative.patches[pos],moved.patches[pos]);equalRGB(positive.patches[top],restored.patches[top]);equalRGB(positive.patches[pos],restored.patches[pos]);
        }
+       const translated=await record('object-translated','moveObject'),objectRestored=await record('object-restored','restoreObject');
+       for(const next of [translated,objectRestored]){
+        vector(next.l.view,restored.l.view);vector(next.l.position,restored.l.position);vector(next.l.direction,restored.l.direction);
+        for(const key of Object.keys(restored.patches))equalRGB(next.patches[key],restored.patches[key]);
+       }
+       assert.ok(brightness(translated.patches['1-top'])>10&&brightness(translated.patches['1-positiveX'])>10,'Translated cube retains its illuminated faces');
       }
      }else if(c.id==='lighting-point'||c.id==='lighting-color'){
       const color=c.id==='lighting-color',x=color?1.5:2;
