@@ -69,6 +69,7 @@ test('capstone: generated state fragments reflect all 48 independent settings co
    'door.rotation.y = '+(doorOpen?'Math.PI / 2':'0')+';',
    'beacon.setEnabled('+beacon+');',
    'material.wireframe = '+wireframe+';',
+   'material.emissiveColor.set('+(wireframe?'0.38, 0.48, 0.58':'0, 0, 0')+');',
   ])assert.ok(c.split('\n').some(x=>x.trim()===line),line);
  }
 });
@@ -139,7 +140,10 @@ test('canonical outpost: all 48 settings preserve real mesh, light, material and
   close(scene.getLightByName('sun').intensity,l.key);close(scene.getLightByName('fill').intensity,l.fill);close(scene.getLightByName('entrance').intensity,l.entrance);
   close(door.rotation.y,doorOpen?Math.PI/2:0);assert.equal(beacon.isEnabled(),enabled);
   for(const name of ['deck','shell','roof','trim','solar','glass','signal'])assert.equal(scene.getMaterialByName(name).wireframe,wireframe);
+  for(const name of ['deck','shell','roof','trim','solar','glass'])point(scene.getMaterialByName(name).emissiveColor,wireframe?[.38,.48,.58]:[0,0,0]);
+  point(scene.getMaterialByName('signal').emissiveColor,[.95,.42,.055]);
   assert.equal(scene.getMaterialByName('regolith').wireframe,false);
+  point(scene.getMaterialByName('regolith').emissiveColor,[0,0,0]);
   identity(scene.meshes,meshes);identity(scene.lights,lights);identity(scene.materials,materials);identity(scene.cameras,cameras);identity(meshes.map(m=>m.geometry),geometries);
  }
  world.update(defaults());camera.alpha=0;camera.inertialAlphaOffset=.25;camera.inertialBetaOffset=.1;camera.inertialRadiusOffset=1;

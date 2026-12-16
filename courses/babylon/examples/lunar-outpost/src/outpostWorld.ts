@@ -1,5 +1,5 @@
 import {ArcRotateCamera,Color3,Color4,DirectionalLight,Engine,HemisphericLight,Mesh,MeshBuilder,Ray,Scene,Space,SpotLight,StandardMaterial,Vector3} from '@babylonjs/core';
-import {defaults,layout,lighting,restingCenter,views,type Settings} from './outpostModel.ts';
+import {defaults,layout,lighting,restingCenter,views,wireEmissive,type Settings} from './outpostModel.ts';
 // Rendering inputs are attached only when a real canvas is supplied. NullEngine tests use the same factory.
 export function createOutpost(engine:Engine,canvas?:HTMLCanvasElement){
  const scene=new Scene(engine);
@@ -72,7 +72,12 @@ export function createOutpost(engine:Engine,canvas?:HTMLCanvasElement){
     if(p.view!==current.view)setView(p.view);
     const l=lighting[p.lighting];sun.intensity=l.key;fill.intensity=l.fill;entrance.intensity=l.entrance;
     door.rotation.y=p.doorOpen?Math.PI/2:0;beacon.setEnabled(p.beacon);
-    for(const m of structuralMaterials)m.wireframe=p.wireframe;
+    // Keep diagnostic edges legible independently of the day/night preset.
+    // The signal retains its own emissive color; normal shading is restored on exit.
+    for(const m of structuralMaterials){
+      m.wireframe=p.wireframe;
+      if(m!==signal){if(p.wireframe)m.emissiveColor.set(...wireEmissive);else m.emissiveColor.set(0,0,0);}
+    }
     current={...p};
   }
   setView(current.view);update(current);
@@ -90,7 +95,7 @@ export function createOutpost(engine:Engine,canvas?:HTMLCanvasElement){
       camera:[camera.alpha,camera.beta,camera.radius],target:camera.target.asArray(),
       light:[sun.intensity,fill.intensity,entrance.intensity],doorAngle:door.rotation.y,pivot:door.getAbsolutePivotPoint().asArray(),
       apertureHit:hit?.pickedMesh?.name??null,beacon:beacon.isEnabled(),emissive:signal.emissiveColor.asArray(),
-      glassAlpha:glass.alpha,wire:structuralMaterials.map(m=>m.wireframe),terrainWire:rock.wireframe,
+      glassAlpha:glass.alpha,wire:structuralMaterials.map(m=>m.wireframe),wireEmissive:structuralMaterials.filter(m=>m!==signal).map(m=>m.emissiveColor.asArray()),terrainWire:rock.wireframe,terrainEmissive:rock.emissiveColor.asArray(),
       parts:owned.map(m=>({id:m.uniqueId,name:m.name,vertices:m.getTotalVertices(),indices:m.getTotalIndices(),position:m.position.asArray()}))};
   }
   return {scene,update,resetView(){setView(current.view);},auditLive:true,auditSnapshot};

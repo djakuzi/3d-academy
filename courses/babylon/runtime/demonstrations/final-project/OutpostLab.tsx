@@ -16,6 +16,7 @@ export default function OutpostLab(){
  <label><input type="checkbox" checked={p.beacon} onChange={()=>setP(s=>({...s,beacon:!s.beacon}))}/> Маяк</label>
  <label><input type="checkbox" checked={p.wireframe} onChange={()=>setP(s=>({...s,wireframe:!s.wireframe}))}/> Wireframe</label>
  <button className="button button--secondary" onClick={()=>setReset(n=>n+1)}>Вернуть ракурс</button></div></div>
+ <p className="academy-note">Wireframe — диагностический режим: дополнительный emissive делает рёбра конструкций заметнее даже ночью. Источники света и маяк не меняются; после отключения каркаса восстанавливается обычное затенение.</p>
  <div className="lab-challenge"><h3>Опорный план XZ</h3><svg viewBox="0 0 320 236" role="img" aria-label="Масштабный план основных объектов Lunar Outpost">
  <rect width="320" height="236" rx="8" fill="#15232e"/>
  {outpostFootprints().map(b=>{const [cx,cy]=outpostPlanPoint(b.x,b.z);return b.id==='mast'?<circle key={b.id} data-footprint={b.id} cx={cx} cy={cy} r={b.width*7} fill="#ffc16b" stroke="#fff"/>:<rect key={b.id} data-footprint={b.id} x={cx-b.width*7} y={cy-b.depth*7} width={b.width*14} height={b.depth*14} fill={b.id==='platform'?'#435b6b':b.id==='solar'?'#457bab':'#7aaba7'} stroke="#d3e2ec" strokeWidth=".7"/>;})}

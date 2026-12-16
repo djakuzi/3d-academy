@@ -79,6 +79,7 @@ async function auditOutpostRuntime(args){
   vec(s.pivot,[-3.45,1.3,-1.6]);assert.equal(s.apertureHit,p.door?'habitat-rear':'airlock');
   assert.equal(s.beacon,p.beacon);vec(s.emissive,[.95,.42,.055]);near(s.glassAlpha,.6);
   assert.deepEqual(s.wire,Array(7).fill(p.wire));assert.equal(s.terrainWire,false);
+  assert.equal(s.wireEmissive.length,6);for(const rgb of s.wireEmissive)vec(rgb,p.wire?[.38,.48,.58]:[0,0,0]);vec(s.terrainEmissive,[0,0,0]);
   if(baseline)assert.deepEqual(s.parts,baseline.parts);
  }
  const record=async name=>{const frame=await sample(args,validate);baseline??=frame.snapshot;states.push({name,expected:{...p},frame,file:await capture(args,'outpost-runtime-'+name)});return frame.snapshot;};
@@ -93,6 +94,9 @@ async function auditOutpostRuntime(args){
  await toggle('wire',true,'Wireframe');const wire=await record('wire');
  const resize=await resizeAndRestore(args,args.id,'outpost-runtime-wire');
  const restored=await record('resized-restored');assert.deepEqual(restored,wire);
+ await choose('night',false,'День');await record('wire-day');
+ await choose('night',true,'Ночь');assert.deepEqual(await record('wire-night-return'),wire);
+ await toggle('wire',false,'Wireframe');await record('night-solid-restored');
  await lab.getByRole('button',{name:'Сброс',exact:true}).click();
  Object.assign(p,{view:'overview',night:false,door:false,beacon:true,wire:false});await record('reset');
  return {states,resize};

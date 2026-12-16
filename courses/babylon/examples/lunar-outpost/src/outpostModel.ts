@@ -4,6 +4,8 @@ export type Settings={view:View;lighting:Lighting;wireframe:boolean;doorOpen:boo
 export const defaults=():Settings=>({view:'overview',lighting:'day',wireframe:false,doorOpen:false,beacon:true});
 export const views:Record<View,{alpha:number;beta:number;radius:number}>={overview:{alpha:-65,beta:47,radius:25},front:{alpha:-90,beta:78,radius:27},top:{alpha:-90,beta:12,radius:30}};
 export const lighting:Record<Lighting,{key:number;fill:number;entrance:number}>={day:{key:1.05,fill:.38,entrance:0},night:{key:.13,fill:.32,entrance:2}};
+// Diagnostic emissive contribution; not an additional light source.
+export const wireEmissive=[.38,.48,.58] as const;
 export const layout={platform:{width:18,height:.4,depth:12},habitat:{width:4,height:2.6,depth:3,x:-3,z:0},lab:{width:4,height:2.6,depth:3,x:2,z:0},mast:{x:6,z:3,height:4,diameter:.6},solar:{x:-5,z:-3.7,width:4,depth:2},rover:{x:5,z:-3.5}};
 export function outpostFootprints(){
  const {platform,habitat,lab,mast,solar,rover}=layout;
@@ -21,7 +23,7 @@ export function restingCenter(baseTop:number,height:number){return baseTop+heigh
 export function gap(a:number,aw:number,b:number,bw:number){return Math.abs(a-b)-(aw+bw)/2;}
 export function code(p:Settings){
  const v=views[p.view],l=lighting[p.lighting];
- return ['camera.alpha = '+v.alpha+' * Math.PI / 180;','camera.beta = '+v.beta+' * Math.PI / 180;','camera.radius = '+v.radius+';','sun.intensity = '+l.key+';','fill.intensity = '+l.fill+';','entrance.intensity = '+l.entrance+';','door.rotation.y = '+(p.doorOpen?'Math.PI / 2':'0')+';','beacon.setEnabled('+p.beacon+');','for (const material of structuralMaterials) {','  material.wireframe = '+p.wireframe+';','}'].join('\n');
+ return ['camera.alpha = '+v.alpha+' * Math.PI / 180;','camera.beta = '+v.beta+' * Math.PI / 180;','camera.radius = '+v.radius+';','sun.intensity = '+l.key+';','fill.intensity = '+l.fill+';','entrance.intensity = '+l.entrance+';','door.rotation.y = '+(p.doorOpen?'Math.PI / 2':'0')+';','beacon.setEnabled('+p.beacon+');','for (const material of structuralMaterials) {','  material.wireframe = '+p.wireframe+';','  if (material !== signal) {','    material.emissiveColor.set('+(p.wireframe?wireEmissive.join(', '):'0, 0, 0')+');','  }','}'].join('\n');
 }
 export const rubric=[
  {id:'geometry',label:'Геометрия и размеры',points:20,critical:true,evidence:'Размеры, зазоры, опоры и два ракурса.'},
