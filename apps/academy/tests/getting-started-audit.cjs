@@ -1173,9 +1173,10 @@ async function main(){
        (row.focusEvidence??=[]).push({expected:id,before,after});
        assert.equal(after.active,id,'Tab focus transition '+JSON.stringify({before,after}));
       };
-      const orbitReset=async()=>{
+      const orbitReset=async(target=[0,0,0])=>{
        const n=await verify('orbit',null),o=n.orbit;
-       vector(o.angles,[-Math.PI/2,Math.PI/3,6]);vector(o.position,[0,3,-3*Math.sqrt(3)]);vector(o.target,[0,0,0]);vector(o.offsets,[0,0,0,0,0]);vector(o.limits,[3,12,.2,Math.PI/2]);await waitFrames(12);sameCamera(o,(await readNav()).orbit);return n;
+       vector(o.angles,[-Math.PI/2,Math.PI/3,6]);vector(o.position,[target[0],target[1]+3,target[2]-3*Math.sqrt(3)]);vector(o.target,target);vector(o.forward,[0,-.5,Math.sqrt(3)/2]);vector(o.offsets,[0,0,0,0,0]);vector(o.limits,[3,12,.2,Math.PI/2]);
+       close(Math.hypot(...o.position.map((v,i)=>v-target[i])),6);await waitFrames(12);const settled=(await readNav()).orbit;sameCamera(o,settled);assert.equal(settled.id,o.id);return n;
       };
       const freeReset=async()=>{
        const n=await verify('free',null),w=n.free;vector(w.position,[0,1.7,-8]);vector(w.forward,[0,0,1]);vector(w.offsets,[0,0,0,0,0]);assert.equal(w.collisions,false);assert.equal(w.gravity,false);await waitFrames(12);sameCamera(w,(await readNav()).free);return n;
@@ -1191,6 +1192,15 @@ async function main(){
         const n=await verify('orbit','orbit');close(n.orbit.angles[2],limit);vector(n.orbit.target,[0,0,0]);row.navigation.limits.push({name,state:n.orbit});await capture(name);
        }
        await wheel(-1200);await drag(page,canvas);await click('reset');row.navigation.reset=await orbitReset();await capture('reset');
+       const target=[2,1,-3],cameraId=initial.orbit.id;
+       row.navigation.targetResets=[];
+       const recordReset=async(name,expected)=>{const n=await orbitReset(expected);assert.equal(n.orbit.id,cameraId);const frame=await capture(name);row.navigation.targetResets.push({name,expected,state:n,file:frame.file});return n;};
+       await click('reset');await recordReset('origin-repeat',[0,0,0]);
+       await click('translated');const translated=await recordReset('translated-target',target);
+       await focus();await drag(page,canvas);await wheel(-120);await settle();const shifted=await verify('orbit','orbit');assert.equal(shifted.orbit.id,cameraId);vector(shifted.orbit.target,target);assert.ok(changed(translated.orbit.position,shifted.orbit.position));row.navigation.translatedMoved=shifted;
+       await click('reset');await recordReset('translated-reset',target);
+       await click('reset');await recordReset('translated-repeat',target);
+       await click('origin');const restored=await recordReset('origin-restored',[0,0,0]);sameCamera(initial.orbit,restored.orbit);
       }else if(c.id==='camera-input-free'){
        const left=state.meshes.filter(m=>m.position[0]<0),right=state.meshes.filter(m=>m.position[0]>0);assert.equal(left.length,3);assert.equal(right.length,3);
        for(const mesh of left)close(mesh.max[0],-1.5);for(const mesh of right)close(mesh.min[0],1.5);close(right[0].min[0]-left[0].max[0],3);
