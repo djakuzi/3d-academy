@@ -42,3 +42,78 @@ test('temporary working plan must not be a public route',async()=>{
  data.set('docs/project/workflow/product-finalization/index.html','<h1>Working plan</h1>');
  await assert.rejects(verifyPublic(options),/unexpected HTTP status/);
 });
+
+test('transient HTTP errors retry live routes, search indexes and retired resources without weakening expected status',async()=>{
+ const {options}=fixture();
+ const original=options.request,counts=new Map(),delays=[];
+ const sequences=new Map([
+  ['learn/lesson/',[503,502]],
+  ['search/courses/babylon/search-index.json',[504]],
+  ['docs/learn/',[429]],
+ ]);
+ options.retryPause=async ms=>{delays.push(ms);};
+ options.request=async(url,init)=>{
+  const route=url.pathname.slice(new URL(base).pathname.length);
+  const count=counts.get(route)||0;
+  counts.set(route,count+1);
+  const status=sequences.get(route)?.[count];
+  if(status)return new Response('temporary',{status,headers:status===429?{'Retry-After':'3'}:{}});
+  return original(url,init);
+ };
+ assert.deepEqual(await verifyPublic(options),{sha,learnerRoutes:2,technicalRoutes:3,searchEntries:2,retired:12});
+ assert.equal(counts.get('learn/lesson/'),3);
+ assert.equal(counts.get('search/courses/babylon/search-index.json'),2);
+ assert.equal(counts.get('docs/learn/'),2);
+ assert.deepEqual(delays.sort((a,b)=>a-b),[1000,1000,2000,3000]);
+});
+test('persistent transient status fails after four attempts and never bypasses the gate',async()=>{
+ const {options}=fixture();
+ const original=options.request,delays=[];
+ let calls=0;
+ options.retryPause=async ms=>{delays.push(ms);};
+ options.request=async(url,init)=>{
+  if(url.pathname.endsWith('/learn/lesson/')){calls++;return new Response('unavailable',{status:503});}
+  return original(url,init);
+ };
+ await assert.rejects(verifyPublic(options),error=>error.actual===503&&error.expected===200);
+ assert.equal(calls,4);
+ assert.deepEqual(delays,[1000,2000,4000]);
+});
+test('a recovered response must still match exact artifact bytes',async()=>{
+ const {options}=fixture();
+ const original=options.request;
+ let calls=0;
+ options.retryPause=async()=>{};
+ options.request=async(url,init)=>{
+  if(url.pathname.endsWith('/learn/lesson/'))return ++calls===1?new Response('temporary',{status:503}):new Response('<h1>Wrong artifact</h1>');
+  return original(url,init);
+ };
+ await assert.rejects(verifyPublic(options),/bytes differ/);
+ assert.equal(calls,2);
+});
+test('permanent HTTP errors and unexpected live retired resources are not retried',async()=>{
+ for(const [route,status,expected] of [['learn/lesson/',404,200],['learn/lesson/',403,200],['docs/learn/',200,404]]){
+  const {options}=fixture();
+  const original=options.request;
+  let calls=0;
+  options.retryPause=async()=>{throw Error('Unexpected retry');};
+  options.request=async(url,init)=>{
+   if(url.pathname.slice(new URL(base).pathname.length)===route){calls++;return new Response('wrong status',{status});}
+   return original(url,init);
+  };
+  await assert.rejects(verifyPublic(options),error=>error.actual===status&&error.expected===expected);
+  assert.equal(calls,1);
+ }
+});
+test('HTTP retry configuration is bounded, including disabled retries',async()=>{
+ const {options}=fixture();
+ for(const requestAttempts of [0,5,1.5])await assert.rejects(verifyPublic({...options,requestAttempts}),/Invalid HTTP retry bound/);
+ const original=options.request;
+ let calls=0;
+ options.request=async(url,init)=>{
+  if(url.pathname.endsWith('/learn/lesson/')){calls++;return new Response('temporary',{status:503});}
+  return original(url,init);
+ };
+ await assert.rejects(verifyPublic({...options,requestAttempts:1,retryPause:async()=>{throw Error('Unexpected retry');}}),error=>error.actual===503);
+ assert.equal(calls,1);
+});

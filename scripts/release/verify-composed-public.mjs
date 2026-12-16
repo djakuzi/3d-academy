@@ -13,7 +13,14 @@ const canonical=deployment.publicUrl;
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const validSha=sha=>assert.match(sha??'',/^[a-f0-9]{40}$/);
 const parse=bytes=>JSON.parse(bytes.toString('utf8'));
-export async function verifyPublic({base,sha,evidence,learnerRoutes,projectRoutes,request=fetch,attempts=1,pause=()=>new Promise(r=>setTimeout(r,15000))}){
+const transientStatuses=new Set([429,502,503,504]);
+const routeBatchSize=3;
+const retryDelay=(response,attempt)=>{
+ const hint=response.headers.get('retry-after');
+ const requested=hint===null?0:/^\d+$/.test(hint)?Number(hint)*1000:Date.parse(hint)-Date.now();
+ return Math.min(30000,Math.max(1000*2**attempt,Number.isFinite(requested)?requested:0));
+};
+export async function verifyPublic({base,sha,evidence,learnerRoutes,projectRoutes,request=fetch,attempts=1,pause=()=>new Promise(r=>setTimeout(r,15000)),requestAttempts=4,retryPause=ms=>new Promise(r=>setTimeout(r,ms))}){
  validSha(sha);
  assert.equal(evidence.schemaVersion,1);
  assert.equal(evidence.sha,sha,'Composed evidence SHA mismatch');
@@ -21,6 +28,7 @@ export async function verifyPublic({base,sha,evidence,learnerRoutes,projectRoute
  const files=new Map(evidence.files.map(entry=>[entry.file,entry.sha256]));
  assert.equal(files.size,evidence.files.length,'Duplicate evidence file');
  assert.ok(Number.isInteger(attempts)&&attempts>=1&&attempts<=8);
+ assert.ok(Number.isInteger(requestAttempts)&&requestAttempts>=1&&requestAttempts<=4,'Invalid HTTP retry bound');
  base=new URL(base);
  assert.ok(base.pathname.endsWith('/')&&!base.search&&!base.hash);
  const locate=route=>{
@@ -32,9 +40,20 @@ export async function verifyPublic({base,sha,evidence,learnerRoutes,projectRoute
   return url;
  };
  const get=async(route,status=200)=>{
-  const response=await request(locate(route),{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
-  assert.equal(response.status,status,route+' unexpected HTTP status');
-  return response;
+  const url=locate(route);
+  for(let attempt=0;attempt<requestAttempts;attempt++){
+   const response=await request(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
+   if(response.status===status)return response;
+   if(transientStatuses.has(response.status)&&attempt+1<requestAttempts){
+    const delay=retryDelay(response,attempt);
+    console.warn(route+' HTTP '+response.status+'; retry '+(attempt+2)+'/'+requestAttempts+' in '+delay+'ms');
+    await response.body?.cancel().catch(()=>{});
+    await retryPause(delay);
+    continue;
+   }
+   assert.equal(response.status,status,route+' unexpected HTTP status');
+  }
+  throw Error('HTTP retry bound exhausted: '+route);
  };
  const bytes=async(route,file=route)=>{
   assert.match(files.get(file)??'',/^[a-f0-9]{64}$/,file+' absent from composed evidence');
@@ -69,7 +88,7 @@ export async function verifyPublic({base,sha,evidence,learnerRoutes,projectRoute
  assert.deepEqual([...new Set(docs.entries.map(x=>x.url))].sort(),projectRoutes.map(r=>r.url).sort());
  const routes=[...learnerRoutes.map(r=>r.url),...projectRoutes.map(r=>r.url),'docs/search/'];
  assert.equal(new Set(routes).size,routes.length,'Duplicate combined route');
- for(let i=0;i<routes.length;i+=6)await Promise.all(routes.slice(i,i+6).map(async route=>{
+ for(let i=0;i<routes.length;i+=routeBatchSize)await Promise.all(routes.slice(i,i+routeBatchSize).map(async route=>{
   const html=(await bytes(route,route+'index.html')).toString('utf8');
   assert.match(html,/<h1(?:\s|>)/i,route+' missing heading');
   assert.ok(html.includes(base.pathname),route+' missing project base path');
@@ -77,7 +96,7 @@ export async function verifyPublic({base,sha,evidence,learnerRoutes,projectRoute
   if(alias)assert.equal(html,renderLegacyRedirect({href:base.pathname+alias.redirectTo}),route+' invalid legacy redirect');
  }));
  const retired=['project-search.json','project-sources/index.md','docs/search-index.json','docs/learn/','docs/docs/','docs/project/workflow/product-finalization/','project-sources/project/workflow/product-finalization.md','docs/project-sources/project/workflow/product-finalization.md',...projectRoutes.flatMap(r=>['project-sources/'+r.source,'docs/project-sources/'+r.source])];
- for(let i=0;i<retired.length;i+=6)await Promise.all(retired.slice(i,i+6).map(route=>get(route,404)));
+ for(let i=0;i<retired.length;i+=routeBatchSize)await Promise.all(retired.slice(i,i+routeBatchSize).map(route=>get(route,404)));
  await identity();
  return {sha,learnerRoutes:learnerRoutes.length,technicalRoutes:projectRoutes.length+1,searchEntries:docs.entries.length,retired:retired.length};
 }
