@@ -137,7 +137,7 @@ async function relayGeometryVariant(data){
   'const setHeight=(h:number)=>{height=h;relay.update(height,x);};const setX=(v:number)=>{x=v;relay.update(height,x);};',
   'const side=()=>{camera.setTarget(new Vector3(0,1.8,0));camera.alpha=-Math.PI/2;camera.beta=Math.PI/2;camera.radius=10;};',
   'const top=()=>{camera.setTarget(Vector3.Zero());camera.alpha=-Math.PI/2;camera.beta=.0001;camera.radius=10;};',
-  'const actions:Record<string,()=>void>={short:()=>setHeight(2.5),tall:()=>setHeight(3),side,top,leftNear:()=>setX(-1.7),leftFar:()=>setX(-2.7),leftOverlap:()=>setX(-1.65),leftOutside:()=>setX(-2.75),rightNear:()=>setX(1.7),rightFar:()=>setX(2.7),resetX:()=>setX(-2.25),close:()=>dispose()};',
+  'const actions:Record<string,()=>void>={short:()=>setHeight(2.5),tall:()=>setHeight(3),side,top,leftNear:()=>setX(-1.7),leftFar:()=>setX(-2.7),leftOverlap:()=>setX(-1.69),leftOutside:()=>setX(-2.71),rightNear:()=>setX(1.7),rightFar:()=>setX(2.7),rightOverlap:()=>setX(1.69),rightOutside:()=>setX(2.71),resetX:()=>setX(-2.25),close:()=>dispose()};',
   'const bounds=(mesh:typeof relay.deck)=>{mesh.computeWorldMatrix(true);const b=mesh.getBoundingInfo().boundingBox;return {name:mesh.name,min:b.minimumWorld.asArray(),max:b.maximumWorld.asArray(),position:mesh.getAbsolutePosition().asArray(),vertices:mesh.getTotalVertices(),indices:mesh.getTotalIndices()};};',
   'const describe=()=>{const [deck,body,mast,beacon]=objects.map(bounds);const positive=mast.position[0]>=0;return {height,x,deck,body,mast,beacon,gap:positive?mast.min[0]-body.max[0]:body.min[0]-mast.max[0],edge:Math.min(mast.min[0]-deck.min[0],deck.max[0]-mast.max[0]),depthMargin:Math.min(mast.min[2]-deck.min[2],deck.max[2]-mast.max[2]),identities:objects.every((m,i)=>scene.meshes.includes(m)&&m.geometry===geometry[i]&&m.material===materials[i]),meshCount:scene.meshes.length,materialCount:scene.materials.length,sceneCount:engine.scenes.length,loops:engine.activeRenderLoops.length,example:world.exampleEvidence,orbit:[camera.alpha,camera.beta,camera.radius],target:camera.target.asArray(),view:camera.getViewMatrix(true).asArray(),projection:camera.getProjectionMatrix(true).asArray()};};',
   'Object.assign(window,{__qaRelay:describe,__qaRelayLifecycle:()=>({ownEvents,sceneDisposals,engineDisposals,completed,disposed,loops:engine.activeRenderLoops.length})});'
@@ -146,7 +146,7 @@ async function relayGeometryVariant(data){
  main=substitute(main,'const render = () => { if (!disposed) scene.render(); };','const render = () => { if (!disposed) {scene.render();completed++;} };');
  main=substitute(main,"  window.removeEventListener('resize', resize);","  relayAbort.abort();\n  window.removeEventListener('resize', resize);");
  main=substitute(main,"  window.addEventListener('resize', resize);","  for(const [id,action] of Object.entries(actions)){const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing relay button '+id);button.addEventListener('click',()=>{ownEvents++;action();},{signal:relayAbort.signal});}\n  window.addEventListener('resize', resize);");
- const buttons=[['short','Height 2.5'],['tall','Height 3'],['side','Side'],['top','Top'],['leftNear','Left min'],['leftFar','Left max'],['leftOverlap','Left insufficient gap'],['leftOutside','Left outside'],['rightNear','Right min'],['rightFar','Right max'],['resetX','Restore X'],['close','Dispose']];
+ const buttons=[['short','Height 2.5'],['tall','Height 3'],['side','Side'],['top','Top'],['leftNear','Left min'],['leftFar','Left max'],['leftOverlap','Left insufficient gap'],['leftOutside','Left outside'],['rightNear','Right min'],['rightFar','Right max'],['rightOverlap','Right insufficient gap'],['rightOutside','Right outside'],['resetX','Restore X'],['close','Dispose']];
  const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Independent relay geometry controls">'+buttons.map(([id,label])=>'<button id="qa-'+id+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:550px" id="renderCanvas"');
  return {...base,id:'practice-relay-geometry',main,world,html};
 }
@@ -625,11 +625,14 @@ async function main(){
       }
       const first=row.relayGeometry.heights[0],last=row.relayGeometry.heights[2];
       for(const view of ['side','top']){assert.deepEqual(last[view],first[view]);assert.deepEqual(await fs.readFile(path.join(output,last[view+'File'])),await fs.readFile(path.join(output,first[view+'File'])));}
-      // Both signs of X; distinguish insufficient separation from actual overlap.
-      for(const [button,x,valid] of [['leftNear',-1.7,true],['leftFar',-2.7,true],['leftOverlap',-1.65,false],['leftOutside',-2.75,false],['rightNear',1.7,true],['rightFar',2.7,true],['resetX',-2.25,true]]){
+      // Both signs of X: exercise exact lesson boundaries and the adjacent 0.01-unit violations.
+      for(const [button,x,valid] of [['leftNear',-1.7,true],['leftFar',-2.7,true],['leftOverlap',-1.69,false],['leftOutside',-2.71,false],['rightNear',1.7,true],['rightFar',2.7,true],['rightOverlap',1.69,false],['rightOutside',2.71,false],['resetX',-2.25,true]]){
        await click(button);await waitFrames();const m=await check(2.5,x);
        const actualValid=m.gap>=.2-1e-5&&m.edge>=-1e-5&&m.depthMargin>=-1e-5;
-       assert.equal(actualValid,valid);row.relayGeometry.limits.push({button,x,valid:actualValid,gap:m.gap,edge:m.edge,file:await capture(button)});
+       assert.equal(actualValid,valid);
+       assert.equal(m.gap>=.2-1e-5,Math.abs(x)>=1.7);
+       assert.equal(m.edge>=-1e-5,Math.abs(x)<=2.7);
+       row.relayGeometry.limits.push({button,x,valid:actualValid,gap:m.gap,edge:m.edge,file:await capture(button)});
       }
       const life=()=>page.evaluate(()=>window.__qaRelayLifecycle());await click('close');const closed=await life();
       assert.equal(closed.disposed,true);assert.equal(closed.sceneDisposals,1);assert.equal(closed.engineDisposals,1);assert.equal(closed.loops,0);
