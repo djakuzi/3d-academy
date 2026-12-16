@@ -115,6 +115,32 @@ async function auditCompactMetrics(browser,address,output){
       }
       assert.ok(row.layout.controls.length>0);
       if(mode.mobile)assert.ok(row.layout.controls.every(height=>height>=43.5),'Preserve 44px range controls');
+      if(entry.id==='material'||entry.groups){
+       assert.equal(await lab.getAttribute('data-lab-density'),'compact-controls');
+       row.controlDensity=await lab.locator('.lab-controls').evaluate(panel=>{
+        const bounds=node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
+        const sliders=[...panel.querySelectorAll('.lab-slider')].map(label=>{
+         const input=label.querySelector('input'),caption=label.querySelector('span');
+         return {label:bounds(label),input:bounds(input),caption:bounds(caption),columns:getComputedStyle(label).gridTemplateColumns};
+        });
+        return {contentWidth:panel.clientWidth-parseFloat(getComputedStyle(panel).paddingLeft)-parseFloat(getComputedStyle(panel).paddingRight),sliders,
+         inputs:[...panel.querySelectorAll('input,select')].map(node=>({name:node.getAttribute('aria-label')||node.closest('label')?.textContent?.trim(),type:node.type,...bounds(node)})),
+         overflow:panel.scrollWidth>panel.clientWidth+1};
+       });
+       assert.equal(row.controlDensity.overflow,false);
+       assert.ok(row.controlDensity.inputs.every(input=>input.name&&input.width>0&&input.height>0));
+       if(mode.mobile)for(const {label,input,caption,columns} of row.controlDensity.sliders){
+        assert.ok(input.height>=43.5&&input.width>=80,'Preserve usable range input');
+        assert.ok(input.left>=label.left-1&&input.right<=label.right+1&&input.bottom<=label.bottom+1);
+        assert.ok(caption.left>=label.left-1&&caption.right<=label.right+1);
+        assert.ok(input.left>=caption.right-1||input.top>=caption.bottom-1,'Caption overlaps slider');
+        if(columns.split(' ').length===2)assert.ok(input.left>=caption.right-1,'Inline slider is not separated from caption');
+       }
+       if(entry.id==='material'){
+        assert.equal(row.controlDensity.inputs.length,11,'All material parameters remain available');
+        assert.deepEqual(row.controlDensity.inputs.slice(0,3).map(input=>input.name),['Diffuse Color','Цвет источника','Основной свет'],'Current experiment leads the DOM and keyboard order');
+       }
+      }
       if(entry.groups){
        row.groups=await auditRelayGroups(lab,entry,mode);
        const panel=lab.locator('.relay-control-groups');

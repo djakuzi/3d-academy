@@ -149,3 +149,50 @@
     .relay-control-groups .lab-control-group .lab-slider input { min-width:0; }
   }
 }
+
+/* Narrow workbenches keep 44px touch targets. Only use inline labels where
+   the actual control column has room; a narrow phone keeps stacked labels.
+   Opt-in: dense panels only, without reordering interactive DOM via CSS. */
+@media (max-width:760px) {
+  .academy-lab[data-lab-density="compact-controls"] .lab-controls {
+    container-type:inline-size;
+    gap:var(--academy-space-2);
+    padding:var(--academy-space-2);
+  }
+  .academy-lab[data-lab-density="compact-controls"] .lab-slider > span {
+    flex-wrap:wrap;
+    align-items:baseline;
+    line-height:1.45;
+    font-size:.875rem;
+  }
+  .academy-lab[data-lab-density="compact-controls"] .lab-slider input {
+    min-width:0;
+  }
+  .academy-lab[data-lab-density="compact-controls"] .lab-controls input[type=color] {
+    width:var(--academy-touch-target);
+  }
+  .academy-lab[data-lab-density="compact-controls"] .lab-controls > label {
+    font-size:.875rem;
+  }
+  @container (min-width:16rem) {
+    .academy-lab[data-lab-density="compact-controls"] .lab-slider {
+      grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+      align-items:center;
+      gap:var(--academy-space-2);
+    }
+    .academy-lab[data-lab-density="compact-controls"] .lab-controls label:has(> input[type=color]) {
+      grid-template-columns:minmax(0,1fr) auto auto;
+      gap:var(--academy-space-2);
+    }
+    .academy-lab[data-lab-density="compact-controls"] .lab-controls label:has(> input[type=color]) > output {
+      grid-column:auto;
+    }
+  }
+}
+.lab-live-summary {
+  font-size:.875rem;
+  line-height:1.5;
+  color:var(--academy-text);
+  border-top:1px solid var(--academy-border);
+  padding-top:var(--academy-space-2);
+}

@@ -43,7 +43,7 @@ export default function RelayWorkshop({mode}:{mode:Mode}){
  const result=criteria(mode,p),passed=result.filter(c=>c.pass).length,g=geometry(p);
  const visible=(group:string)=>mode==='reproduce'||(mode==='composition'&&group==='geometry')||(mode==='architecture'&&group!=='presentation')||(mode==='presentation'&&group==='presentation');
  function change<K extends keyof Parameters>(key:K,value:Parameters[K]){setP(v=>({...v,[key]:value}));setChecked(false);}
- return <section className="academy-lab" aria-label="Relay Workshop" data-lab-kind="webgl" data-lab-layout="compact-metrics"><LabIdentity kind="webgl" />
+ return <section className="academy-lab" aria-label="Relay Workshop" data-lab-kind="webgl" data-lab-layout="compact-metrics" data-lab-density="compact-controls"><LabIdentity kind="webgl" />
   <div className="lab-heading"><div><p className="academy-kicker">WORKSHOP / RELAY STATION</p><h2>{mode==='reproduce'?'Восстановите эталонную станцию':'Мастерская станции связи'}</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>setActive(a=>!a)}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>{setP(defaults(mode));setShowRef(false);setChecked(false);}}>Сброс</button></div></div>
   <p>Платформа, корпус, крыша, дверь, панели, мачта и маяк собраны из примитивов. Положение мачты и маяка связано с высотой платформы и мачты. Камера управляется только контролами, чтобы сравнения были воспроизводимыми.</p>
   {mode==='reproduce'&&<div className="lab-tabs" role="group" aria-label="Сравнение сцен"><button aria-pressed={!showRef} onClick={()=>setShowRef(false)}>Моя сцена</button><button aria-pressed={showRef} onClick={()=>setShowRef(true)}>Эталон</button></div>}
