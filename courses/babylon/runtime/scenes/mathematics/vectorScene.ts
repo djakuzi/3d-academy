@@ -1,6 +1,6 @@
 import { ArcRotateCamera, Color3, Color4, DynamicTexture, Mesh, MeshBuilder, Scene, StandardMaterial, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../sceneContract';
-import { geometry, vectorArrowhead, type Triple, type VectorParameters } from '../../../laboratories/mathematics/vectorMath';
+import { geometry, vectorArrowhead, vectorLabelScale, type Triple, type VectorParameters } from '../../../laboratories/mathematics/vectorMath';
 
 export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas) => {
   const scene=new Scene(engine);
@@ -19,6 +19,7 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
     }
     MeshBuilder.CreateLineSystem('ground-grid',{lines:grid},scene).color=new Color3(.23,.32,.4);
     // Billboard labels use a texture owned by this scene and are never pickable.
+    const labels:Mesh[]=[];
     function label(name:string,text:string,color:string){
       const texture=new DynamicTexture(name+'-text',{width:256,height:128},scene,false);
       texture.hasAlpha=true;
@@ -28,8 +29,22 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
       material.diffuseTexture=texture;material.useAlphaFromDiffuseTexture=true;material.backFaceCulling=false;
       const plane=MeshBuilder.CreatePlane(name+'-label',{width:1.5,height:.75},scene);
       plane.material=material;plane.billboardMode=Mesh.BILLBOARDMODE_ALL;plane.isPickable=false;
+      labels.push(plane);
       return plane;
     }
+    // Use CSS pixels rather than backing-buffer pixels (device pixel ratio).
+    const viewPosition=Vector3.Zero();
+    scene.onBeforeRenderObservable.add(()=>{
+      const height=canvas.clientHeight||engine.getRenderHeight();
+      const view=camera.getViewMatrix();
+      const projectionY=camera.getProjectionMatrix().m[5];
+      for(const mesh of labels){
+        if(!mesh.isEnabled())continue;
+        Vector3.TransformCoordinatesToRef(mesh.position,view,viewPosition);
+        const scale=vectorLabelScale(viewPosition.z,height,projectionY);
+        mesh.scaling.set(scale,scale,scale);
+      }
+    });
     const arrowLines=(from:Triple,to:Triple)=>vectorArrowhead(from,to).map(line=>line.map(p=>new Vector3(...p)));
     for(const [name,v,color] of [
       ['X',new Vector3(axisLength,0,0),new Color3(1,.4,.35)],

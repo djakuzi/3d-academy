@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { add,subtract,length,distance,radians,degrees,geometry,defaults,vectorCode } from '../../../courses/babylon/laboratories/mathematics/vectorMath.ts';
+import { add,subtract,length,distance,radians,degrees,geometry,defaults,vectorCode,vectorLabelScale } from '../../../courses/babylon/laboratories/mathematics/vectorMath.ts';
 test('addition and subtraction preserve operands',()=>{const a=[1,2,-1],b=[2,0,1];assert.deepEqual(add(a,b),[3,2,0]);assert.deepEqual(subtract(b,a),[1,-2,2]);assert.deepEqual(a,[1,2,-1]);});
 test('distance is symmetric, nonnegative and translation invariant',()=>{const a=[1,2,-1],b=[2,0,1],t=[-4,2,1];assert.equal(distance(a,b),3);assert.equal(distance(b,a),3);assert.equal(distance(add(a,t),add(b,t)),3);assert.equal(distance(a,a),0);});
 test('3D length includes every component',()=>{assert.equal(length([2,3,6]),7);assert.equal(length([0,0,0]),0);});
@@ -166,4 +166,14 @@ test('angle lesson: repeated absolute input differs from incremental button inpu
  }
  assert.ok(Math.abs(3*radians(30)-Math.PI/2)<1e-10);
  assert.ok(Math.abs(degrees(90)%360-116.62015617740872)<1e-9);
+});
+
+ test('vector labels maintain bounded CSS pixel height across depth and viewport changes',()=>{
+ const projectionY=1/Math.tan(.4);
+ for(const height of [249,480,720])for(const depth of [2,5,15,24,32]){
+  const nominal=.75*projectionY*height/(2*depth);
+  const scale=vectorLabelScale(depth,height,projectionY);
+  assert.ok(Math.abs(nominal*scale-Math.max(28,Math.min(44,nominal)))<1e-10);
+ }
+ for(const args of [[0,249,2],[-1,249,2],[15,0,2],[15,249,0],[NaN,249,2]])assert.equal(vectorLabelScale(...args),1);
 });

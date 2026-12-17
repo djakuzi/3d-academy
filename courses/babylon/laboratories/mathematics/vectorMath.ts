@@ -71,3 +71,11 @@ export function handednessMarkerLabel(p:Triple,right:boolean){
  const [x,y]=handednessDiagram(p,right),[ox]=handednessDiagram([0,0,0],right);
  return {x:x+(x<ox?-10:10),y:y-10,anchor:x<ox?'end' as const:'start' as const};
 }
+
+// A billboard of height .75 projects to .75 * projectionY * viewportHeight / (2 * depth).
+// Keep its nominal height between 28 and 44 CSS pixels; the glyph occupies only part of it.
+export function vectorLabelScale(depth:number,viewportHeight:number,projectionY:number):number {
+  if(!Number.isFinite(depth)||!Number.isFinite(viewportHeight)||!Number.isFinite(projectionY)||depth<=0||viewportHeight<=0||projectionY<=0)return 1;
+  const nominal=.75*projectionY*viewportHeight/(2*depth);
+  return Math.max(28,Math.min(44,nominal))/nominal;
+}
