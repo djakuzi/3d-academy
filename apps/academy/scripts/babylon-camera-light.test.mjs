@@ -584,3 +584,48 @@ test('Lighting transfer: explicit three-light modes preserve identities and isol
  }
  near(mat.maxSimultaneousLights,4);
 }));
+
+test('Practice transfer: relay framing adapts to aspect without changing geometry or lights',()=>withScene(scene=>{
+ const parts=[
+  ['base',[0,.2,0],[6,.4,4]],['body',[0,1.4,0],[2.4,2,2.4]],['roof',[0,2.55,0],[2.8,.3,2.8]],
+  ['door',[0,1.075,-1.23],[.7,1.35,.12]],['left',[-.8,1.75,-1.23],[.42,.42,.08]],['right',[.8,1.75,-1.23],[.42,.42,.08]],
+ ].map(([name,center,size])=>{const m=MeshBuilder.CreateBox(name,{width:size[0],height:size[1],depth:size[2]},scene);m.position.set(...center);return m;});
+ const mast=MeshBuilder.CreateCylinder('mast',{height:2.5,diameter:.6,tessellation:16},scene);mast.position.set(1.75,1.65,0);
+ const beacon=MeshBuilder.CreateSphere('beacon',{diameter:.4,segments:16},scene);beacon.position.set(1.75,3.1,0);parts.push(mast,beacon);
+ const material=new StandardMaterial('surface',scene);parts.forEach(m=>m.material=material);
+ const camera=new ArcRotateCamera('overview',-Math.PI/2,Math.PI/2,12,new Vector3(0,1.2,0),scene);
+ camera.fovMode=Camera.FOVMODE_VERTICAL_FIXED;camera.fov=.8;camera.minZ=.1;camera.maxZ=100;
+ const key=new DirectionalLight('key',new Vector3(0,-1,0),scene),fill=new HemisphericLight('fill',Vector3.Up(),scene);
+ key.intensity=1;fill.intensity=.35;fill.diffuse=new Color3(.65,.8,1);fill.groundColor=new Color3(.12,.16,.22);
+ const refs=parts.map(m=>[m.geometry,m.position.asArray(),m.material]),counts=[scene.meshes.length,scene.materials.length,scene.lights.length,scene.cameras.length];
+ const t=Math.tan(.4);near(2+3/(.9*1.5*t),7.256049822309134);near(2+3/(.9*.6*t),15.140124555772836);
+ const fit=(m,a,margin)=>{const view=camera.getViewMatrix(true);m.computeWorldMatrix(true);return m.getBoundingInfo().boundingBox.vectorsWorld.every(v=>{const p=Vector3.TransformCoordinates(v,view);return p.z>=camera.minZ&&p.z<=camera.maxZ&&Math.abs(p.x)<=margin*a*p.z*t&&Math.abs(p.y)<=margin*p.z*t;});};
+ for(const [a,r,expected] of [[1.5,12,true],[.6,12,false],[1.5,8,true],[.6,16,true],[1.5,8,true],[.6,16,true]]){
+  camera.radius=r;assert.equal(parts.every(m=>fit(m,a,.9)),expected);
+  if(!expected)assert.equal(fit(parts[0],a,1),false);
+  for(const [az,positive,negative] of [[-45,.5,0],[45,0,.5]]){
+   const angle=az*Math.PI/180;key.direction.set(Math.sin(angle),-1,Math.cos(angle)).normalize();
+   const factor=n=>Math.max(0,Vector3.Dot(n,key.direction.negate()));
+   near(factor(new Vector3(1,0,0)),positive);near(factor(new Vector3(-1,0,0)),negative);
+   near(factor(new Vector3(0,0,-1)),.5);near(factor(Vector3.Up()),Math.SQRT1_2);
+   Color3.Lerp(fill.groundColor,fill.diffuse,.5).scale(fill.intensity).asArray().forEach((v,j)=>near(v,[.13475,.168,.2135][j]));
+   parts.forEach((m,j)=>{assert.equal(m.geometry,refs[j][0]);assert.deepEqual(m.position.asArray(),refs[j][1]);assert.equal(m.material,refs[j][2]);});
+   assert.deepEqual([scene.meshes.length,scene.materials.length,scene.lights.length,scene.cameras.length],counts);
+  }
+ }
+}));
+
+test('Practice transfer: equal projected height does not uniquely determine size and depth',()=>withScene(scene=>{
+ const camera=new UniversalCamera('observer',Vector3.Zero(),scene);camera.setTarget(new Vector3(0,0,1));camera.fov=.8;camera.fovMode=Camera.FOVMODE_VERTICAL_FIXED;camera.minZ=.1;camera.maxZ=100;
+ const a=MeshBuilder.CreatePlane('a',{width:1,height:2},scene),b=MeshBuilder.CreatePlane('b',{width:1,height:3},scene);
+ a.position.z=10;b.position.z=15;a.material=new StandardMaterial('a',scene);b.material=new StandardMaterial('b',scene);
+ const view=camera.getViewMatrix(true),proj=camera.getProjectionMatrix(true);
+ const fraction=(m,h)=>{const world=m.computeWorldMatrix(true);const project=y=>Vector3.TransformCoordinates(Vector3.TransformCoordinates(Vector3.TransformCoordinates(new Vector3(0,y,0),world),view),proj).y;return Math.abs(project(h/2)-project(-h/2))/2;};
+ near(fraction(a,2),.23652224200391106);near(fraction(b,3),.23652224200391106);
+ const geo=b.geometry;b.scaling.y=2/3;near(fraction(b,3),.15768149466927403);assert.equal(b.geometry,geo);
+ const light=new DirectionalLight('key',new Vector3(0,-1,0),scene);light.diffuse=Color3.White();
+ a.material.diffuseColor=new Color3(.3,.4,.5);b.material.diffuseColor=new Color3(.6,.8,1);
+ light.intensity=1;const first=a.material.diffuseColor.multiply(light.diffuse).scale(light.intensity);
+ light.intensity=.5;const second=b.material.diffuseColor.multiply(light.diffuse).scale(light.intensity);
+ first.asArray().forEach((v,j)=>near(v,second.asArray()[j]));assert.notEqual(a.material,b.material);
+}));

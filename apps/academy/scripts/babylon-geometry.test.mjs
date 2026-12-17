@@ -652,3 +652,60 @@ test('Transformations transfer: TRS maps a corner and world bounds consistently 
   point(alternate,[-.5,.5,1]);assert.ok(Vector3.Distance(alternate,Vector3.TransformCoordinates(corner,world))>.5);
  }
 }));
+
+test('Practice transfer: independent relay dimensions preserve support and balanced horizontal clearance',()=>withScene(scene=>{
+ const platform=MeshBuilder.CreateBox('platform',{width:7,height:.6,depth:4},scene);platform.position.y=.3;
+ const body=MeshBuilder.CreateBox('body',{width:3,height:1.8,depth:2.4},scene);body.position.y=1.5;
+ const mast=MeshBuilder.CreateCylinder('mast',{height:3.2,diameter:.8,tessellation:16},scene);
+ const beacon=MeshBuilder.CreateSphere('beacon',{diameter:.5,segments:16},scene);
+ const meshes=[platform,body,mast,beacon],material=new StandardMaterial('surface',scene);meshes.forEach(m=>m.material=material);
+ const refs=meshes.map(m=>m.geometry),counts=[scene.meshes.length,scene.materials.length];
+ const bounds=m=>{m.computeWorldMatrix(true);return m.getBoundingInfo().boundingBox;};
+ const apply=(x,h)=>{mast.scaling.y=h/3.2;mast.position.set(x,.6+h/2,0);beacon.position.set(x,.6+h+.25,0);};
+ const gap=(x)=>{const a=bounds(mast),b=bounds(body);return x>0?a.minimumWorld.x-b.maximumWorld.x:b.minimumWorld.x-a.maximumWorld.x;};
+ const edge=(x)=>{const a=bounds(mast),b=bounds(platform);return x>0?b.maximumWorld.x-a.maximumWorld.x:a.minimumWorld.x-b.minimumWorld.x;};
+ for(const sign of [-1,1]){
+  for(const [x,expectedGap,expectedEdge] of [[2.19,.29,.91],[2.2,.3,.9],[2.5,.6,.6],[3.1,1.2,0],[3.11,1.21,-.01]]){
+   apply(sign*x,3.2);near(gap(sign*x),expectedGap);near(edge(sign*x),expectedEdge);
+   assert.equal(gap(sign*x)>=.3-1e-5,x>=2.2);assert.equal(edge(sign*x)>=-1e-5,x<=3.1);
+  }
+  for(const [h,y,top,beaconY] of [[3.2,2.2,3.8,4.05],[4,2.6,4.6,4.85],[4,2.6,4.6,4.85],[3.2,2.2,3.8,4.05]]){
+   apply(sign*2.5,h);near(bounds(platform).minimumWorld.y,0);near(bounds(platform).maximumWorld.y,.6);
+   near(bounds(body).minimumWorld.y,.6);near(bounds(body).maximumWorld.y,2.4);
+   near(mast.position.y,y);near(bounds(mast).minimumWorld.y,.6);near(bounds(mast).maximumWorld.y,top);
+   near(beacon.position.y,beaconY);near(bounds(beacon).minimumWorld.y,top);
+   near(gap(sign*2.5),.6);near(edge(sign*2.5),.6);
+   meshes.forEach((m,j)=>{assert.equal(m.geometry,refs[j]);assert.equal(m.material,material);});
+   assert.deepEqual([scene.meshes.length,scene.materials.length],counts);
+  }
+ }
+}));
+
+test('Practice transfer: rectangular roof and facade attachments retain independent constraints',()=>withScene(scene=>{
+ const body=MeshBuilder.CreateBox('body',{width:3,height:1.8,depth:2.4},scene);
+ const roof=MeshBuilder.CreateBox('roof',{width:3.5,height:.25,depth:2.7},scene);
+ const mast=MeshBuilder.CreateCylinder('mast',{height:3.2,diameter:.8,tessellation:16},scene);
+ const door=MeshBuilder.CreateBox('door',{width:.8,height:1.4,depth:.1},scene);door.position.set(0,1.3,-1.23);
+ const panels=[-1,1].map(x=>{const m=MeshBuilder.CreateBox('panel',{width:.4,height:.35,depth:.08},scene);m.position.set(x,1.8,-1.23);return m;});
+ const objects=[body,roof,mast,door,...panels],panelMat=new StandardMaterial('panel',scene);
+ for(const m of objects)m.material=panels.includes(m)?panelMat:new StandardMaterial(m.name,scene);
+ const refs=objects.map(m=>[m.geometry,m.material]),counts=[scene.meshes.length,scene.materials.length];
+ const bounds=m=>{m.computeWorldMatrix(true);return m.getBoundingInfo().boundingBox;};
+ const setHeight=h=>{body.scaling.y=h/1.8;body.position.y=.6+h/2;roof.position.y=.6+h+.125;};
+ setHeight(1.8);
+ for(const sign of [-1,1])for(const [x,bodyGap,roofGap,edgeGap] of [[2.2,.3,.05,.9],[2.25,.35,.1,.85],[2.5,.6,.35,.6],[3.1,1.2,.95,0]]){
+  mast.position.set(sign*x,2.2,0);const a=bounds(mast),b=bounds(body),r=bounds(roof);
+  near(sign>0?a.minimumWorld.x-b.maximumWorld.x:b.minimumWorld.x-a.maximumWorld.x,bodyGap);
+  near(sign>0?a.minimumWorld.x-r.maximumWorld.x:r.minimumWorld.x-a.maximumWorld.x,roofGap);
+  near(sign>0?3.5-a.maximumWorld.x:a.minimumWorld.x+3.5,edgeGap);
+  assert.equal(roofGap>=.1-1e-5,x>=2.25);
+ }
+ for(const [h,center,top,roofY] of [[1.8,1.5,2.4,2.525],[2.2,1.7,2.8,2.925],[2.2,1.7,2.8,2.925],[1.8,1.5,2.4,2.525]]){
+  setHeight(h);near(body.position.y,center);near(bounds(body).minimumWorld.y,.6);near(bounds(body).maximumWorld.y,top);
+  near(roof.position.y,roofY);near(bounds(roof).minimumWorld.y,top);near(bounds(roof).maximumWorld.y,top+.25);
+  point(bounds(door).minimumWorld,[-.4,.6,-1.28]);point(bounds(door).maximumWorld,[.4,2,-1.18]);
+  panels.forEach((m,j)=>{const x=j===0?-1:1;point(bounds(m).minimumWorld,[x-.2,1.625,-1.27]);point(bounds(m).maximumWorld,[x+.2,1.975,-1.19]);assert.equal(m.material,panelMat);});
+  objects.forEach((m,j)=>{assert.equal(m.geometry,refs[j][0]);assert.equal(m.material,refs[j][1]);});
+  assert.deepEqual([scene.meshes.length,scene.materials.length],counts);
+ }
+}));

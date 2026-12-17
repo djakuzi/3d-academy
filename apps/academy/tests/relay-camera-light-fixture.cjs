@@ -8,7 +8,7 @@ const {relayArchitectureVariant}=require('./relay-architecture-fixture.cjs');
 async function relayCameraLightVariant(data){
  const base=await relayArchitectureVariant(data);
  const lesson=await fs.readFile(path.resolve(__dirname,'../../../courses/babylon/curriculum/beginner/practice/beginner-practice-camera-light-practice.mdx'),'utf8');
- const example=lesson.match(/\x60\x60\x60ts\n([\s\S]*?)\n\x60\x60\x60/);assert.ok(example);
+ const examples=[...lesson.matchAll(/\x60\x60\x60ts\n([\s\S]*?)\n\x60\x60\x60/g)].filter(m=>m[1].includes('camera.setTarget(new Vector3(0, 1.2, 0));')&&m[1].includes('fill.intensity = 0.35;'));assert.equal(examples.length,1,'Expected one camera/light setup example');const example=examples[0];
  let main=substitute(base.main,"import { Engine }","import { Engine, Camera, Vector3, Matrix, type ArcRotateCamera, type DirectionalLight, type HemisphericLight }");
  main=substitute(main,"import { createWorld } from './world';","import { createWorld } from './world';\nimport { applyLesson } from './presentation-example';");
  const source=[
