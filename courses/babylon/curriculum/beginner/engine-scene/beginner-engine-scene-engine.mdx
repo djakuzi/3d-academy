@@ -106,9 +106,9 @@ console.table({
 Состояние сглаживания для созданного WebGL-контекста можно посмотреть отдельно. Временно добавьте следующий фрагмент после создания Engine в том же standalone-примере:
 
 ```ts
-const gl = canvas.getContext(
-  engine.webGLVersion === 2 ? 'webgl2' : 'webgl',
-);
+const gl = engine.webGLVersion === 2
+  ? canvas.getContext('webgl2')
+  : canvas.getContext('webgl');
 console.log('context antialias:', gl?.getContextAttributes()?.antialias);
 ```
 
