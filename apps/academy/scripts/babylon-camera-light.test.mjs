@@ -244,3 +244,155 @@ test('perspective lesson: worked planar heights, lateral offset and camera/FOV c
  camera.position.z=-5;camera.setTarget(new Vector3(0,0,1));
  near(fraction(0,5)/fraction(0,10),1.5);
 }));
+
+const cameraPoint=(actual,expected)=>actual.asArray().forEach((value,i)=>near(value,expected[i]));
+const projectPoint=(camera,worldPoint)=>Vector3.TransformCoordinates(
+ Vector3.TransformCoordinates(worldPoint,camera.getViewMatrix(true)),camera.getProjectionMatrix(true)
+);
+const projectedPlane=(camera,mesh,size)=>{
+ const points=[];
+ for(const x of [-size/2,size/2])for(const y of [-size/2,size/2]){
+  points.push(projectPoint(camera,mesh.position.add(new Vector3(x,y,0))));
+ }
+ const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+ return {left:Math.min(...xs),right:Math.max(...xs),bottom:Math.min(...ys),top:Math.max(...ys),fraction:(Math.max(...ys)-Math.min(...ys))/2};
+};
+
+test('Cameras transfer: selecting an observer preserves the scene and changes view depth',()=>withScene(scene=>{
+ const first=new UniversalCamera('first',new Vector3(0,1,-6),scene);
+ const second=new UniversalCamera('second',new Vector3(0,1,-10),scene);
+ const target=new Vector3(0,1,0);
+ for(const camera of [first,second]){
+  camera.setTarget(target);camera.fovMode=Camera.FOVMODE_VERTICAL_FIXED;camera.fov=Math.PI/3;camera.minZ=.1;camera.maxZ=30;
+ }
+ const meshes=[0,4].map(z=>{const box=MeshBuilder.CreateBox('box-'+z,{size:1},scene);box.position.set(0,1,z);return box;});
+ const geometries=meshes.map(m=>m.geometry),positions=meshes.map(m=>m.position.clone());
+ const engine=scene.getEngine();
+ for(const camera of [first,second,second,first,second]){
+  scene.activeCamera=camera;
+  const view=camera.getViewMatrix(true),depths=meshes.map(m=>Vector3.TransformCoordinates(m.position,view).z);
+  const expected=camera===first?[6,10]:[10,14];depths.forEach((v,i)=>near(v,expected[i]));
+  assert.equal(scene.activeCamera,camera);assert.equal(scene.cameras.length,2);assert.equal(scene.meshes.length,2);assert.equal(scene.getEngine(),engine);
+  meshes.forEach((m,i)=>{assert.equal(scene.meshes[i],m);assert.equal(m.geometry,geometries[i]);cameraPoint(m.position,positions[i].asArray());});
+ }
+ const before=Vector3.TransformCoordinates(meshes[0].position,second.getViewMatrix(true));
+ second.setTarget(new Vector3(2,1,0));
+ const after=Vector3.TransformCoordinates(meshes[0].position,second.getViewMatrix(true));
+ near(before.z,10);near(after.z,100/Math.sqrt(104));assert.ok(Math.abs(after.x)>1);
+ cameraPoint(second.position,[0,1,-10]);
+ meshes.forEach((m,i)=>cameraPoint(m.position,positions[i].asArray()));
+}));
+
+test('Cameras transfer: changing position preserves aim direction until explicitly retargeted',()=>withScene(scene=>{
+ const c=new UniversalCamera('observer',new Vector3(1,2,-6),scene),target=new Vector3(4,2,-2);
+ c.setTarget(target);c.getViewMatrix(true);
+ cameraPoint(c.getForwardRay().direction,[.6,0,.8]);
+ c.position.set(2,2,-6);c.getViewMatrix(true);
+ const f=c.getForwardRay().direction;cameraPoint(f,[.6,0,.8]);
+ const cross=c.position.add(f.scale((target.z-c.position.z)/f.z));
+ cameraPoint(cross,[5,2,-2]);
+ assert.ok(Math.abs(Vector3.TransformCoordinates(target,c.getViewMatrix(true)).x)>.1);
+ c.setTarget(target);const view=c.getViewMatrix(true);
+ cameraPoint(c.position,[2,2,-6]);cameraPoint(c.getForwardRay().direction,[2/Math.sqrt(20),0,4/Math.sqrt(20)]);
+ cameraPoint(Vector3.TransformCoordinates(target,view),[0,0,Math.sqrt(20)]);
+}));
+
+test('Cameras transfer: orbit positions around both translated targets retain radius',()=>withScene(scene=>{
+ const a=new Vector3(1,2,-3),b=new Vector3(-2,1,3);
+ const c=new ArcRotateCamera('orbit',0,Math.PI/3,4,a,scene);
+ c.lowerRadiusLimit=3;c.upperRadiusLimit=12;c.lowerBetaLimit=.2;c.upperBetaLimit=Math.PI/2;c.panningSensibility=0;
+ for(const [target,alpha,expected] of [[a,0,[1+2*Math.sqrt(3),4,-3]],[a,Math.PI/2,[1,4,-3+2*Math.sqrt(3)]],[a,0,[1+2*Math.sqrt(3),4,-3]],[b,0,[-2+2*Math.sqrt(3),3,3]],[b,0,[-2+2*Math.sqrt(3),3,3]]]){
+  c.setTarget(target);c.alpha=alpha;c.beta=Math.PI/3;c.radius=4;
+  c.inertialAlphaOffset=0;c.inertialBetaOffset=0;c.inertialRadiusOffset=0;c.inertialPanningX=0;c.inertialPanningY=0;
+  c.getViewMatrix(true);cameraPoint(c.position,expected);cameraPoint(c.target,target.asArray());near(Vector3.Distance(c.position,target),4);
+  assert.equal(scene.cameras.length,1);assert.equal(scene.cameras[0],c);
+ }
+}));
+
+test('Cameras transfer: explicit free-camera movement follows current forward direction and resets',()=>withScene(scene=>{
+ const start=new Vector3(1,1.7,-4),target=new Vector3(4,1.7,0);
+ const c=new UniversalCamera('walk',start.clone(),scene);
+ const reset=()=>{
+  c.position.copyFrom(start);c.setTarget(target);c.cameraDirection.set(0,0,0);c.cameraRotation.set(0,0);c.getViewMatrix(true);
+ };
+ const move=distance=>{
+  c.getViewMatrix(true);c.position.addInPlace(c.getForwardRay().direction.scale(distance));c.getViewMatrix(true);
+ };
+ reset();move(2.5);cameraPoint(c.position,[2.5,1.7,-2]);cameraPoint(c.getForwardRay().direction,[.6,0,.8]);
+ c.setTarget(c.position.add(new Vector3(1,0,0)));c.getViewMatrix(true);
+ move(2);cameraPoint(c.position,[4.5,1.7,-2]);cameraPoint(c.getForwardRay().direction,[1,0,0]);
+ for(let i=0;i<2;i++){
+  reset();cameraPoint(c.position,start.asArray());cameraPoint(c.getForwardRay().direction,[.6,0,.8]);
+  cameraPoint(c.cameraDirection,[0,0,0]);near(c.cameraRotation.length(),0);assert.equal(scene.cameras[0],c);
+ }
+}));
+
+test('Cameras transfer: different world heights can project equally before translating the observer',()=>withScene(scene=>{
+ const c=new UniversalCamera('observer',new Vector3(0,1,0),scene);
+ c.minZ=.1;c.maxZ=30;c.fov=Math.PI/3;c.fovMode=Camera.FOVMODE_VERTICAL_FIXED;
+ const planes=[[-1,4,1],[2,8,2]].map(([x,z,size])=>{const m=MeshBuilder.CreatePlane('plate-'+z,{size},scene);m.position.set(x,1,z);return m;});
+ const geometry=planes.map(m=>m.geometry),positions=planes.map(m=>m.position.clone());
+ for(const [distance,expected] of [[0,[.21650635094610965,.21650635094610965]],[4,[.10825317547305483,.14433756729740643]]]){
+  c.position.z=-distance;c.setTarget(new Vector3(0,1,1));
+  const result=planes.map((m,i)=>projectedPlane(c,m,i+1));
+  result.forEach((v,i)=>{near(v.fraction,expected[i]);assert.ok(v.left>-1&&v.right<1&&v.bottom>-1&&v.top<1);});
+  near(result[1].fraction/result[0].fraction,distance===0?1:4/3);
+  planes.forEach((m,i)=>{assert.equal(m.geometry,geometry[i]);cameraPoint(m.position,positions[i].asArray());});
+ }
+}));
+
+test('Cameras transfer: orthographic bounds fit or crop the same plates without stretching',()=>withScene(scene=>{
+ const c=new UniversalCamera('observer',new Vector3(0,1,0),scene);c.setTarget(new Vector3(0,1,1));c.mode=Camera.ORTHOGRAPHIC_CAMERA;c.minZ=.1;c.maxZ=30;
+ const plates=[[-1,4,1],[2,8,2]].map(([x,z,size])=>{const m=MeshBuilder.CreatePlane('plate-'+z,{size},scene);m.position.set(x,1,z);return m;});
+ for(const [w,h,span,expectedWidth,fit] of [[900,600,5,7.5,true],[600,800,5,3.75,false],[600,800,9,6.75,true]]){
+  const b=orthoBounds(span,w/h);
+  c.orthoLeft=b.left;c.orthoRight=b.right;c.orthoBottom=b.bottom;c.orthoTop=b.top;
+  near(b.right-b.left,expectedWidth);
+  const projected=plates.map((m,i)=>projectedPlane(c,m,i+1));
+  assert.equal(projected.every(p=>p.left>=-1&&p.right<=1&&p.bottom>=-1&&p.top<=1),fit);
+  // Apply the nominated viewport dimensions to actual projected coordinates.
+  // This is a matrix test, not a physical resize or a raster measurement.
+  projected.forEach((p,i)=>{
+   const height=p.fraction*h,width=(p.right-p.left)*w/2;
+   near(height,(i+1)*h/span);near(width,height);
+  });
+  near(projected[1].fraction/projected[0].fraction,2);
+ }
+}));
+
+test('Cameras transfer: inverse FOV frames a desired fraction and lateral margin is separate',()=>withScene(scene=>{
+ const c=new UniversalCamera('observer',new Vector3(0,1,0),scene);
+ c.setTarget(new Vector3(0,1,1));c.fovMode=Camera.FOVMODE_VERTICAL_FIXED;c.minZ=.1;c.maxZ=30;
+ const plates=[[-1,5],[2,10]].map(([x,z])=>{const m=MeshBuilder.CreatePlane('plate-'+z,{size:1},scene);m.position.set(x,1,z);return m;});
+ c.fov=2*Math.atan(1/(2*5*.25));
+ const p=c.getProjectionMatrix(true);
+ near(c.fov*180/Math.PI,43.60281897270362);
+ near(projectedPlane(c,plates[0],1).fraction,.25);near(projectedPlane(c,plates[1],1).fraction,.125);
+ near(p.asArray()[5],2.5);
+ const halfWidth=(depth,aspect)=>depth*aspect/c.getProjectionMatrix(true).asArray()[5];
+ near(halfWidth(5,4/3),8/3);near(halfWidth(5,.75),1.5);near(halfWidth(10,.75),3);
+ assert.ok(halfWidth(5,.7)<1.5);
+ c.fov=50*Math.PI/180;
+ assert.ok(halfWidth(5,.75)>1.5);near(projectedPlane(c,plates[0],1).fraction,.21445069205095585);
+ near(projectedPlane(c,plates[1],1).fraction,.10722534602547792);
+}));
+
+test('Cameras transfer: rotated view classifies actual cube corner depths at near and far',()=>withScene(scene=>{
+ const c=new UniversalCamera('observer',new Vector3(0,1,0),scene);
+ c.setTarget(new Vector3(3,1,4));c.fov=Math.PI/3;c.fovMode=Camera.FOVMODE_VERTICAL_FIXED;
+ const boxes=[[1,3],[7,6]].map(([x,z])=>{const m=MeshBuilder.CreateBox('box-'+z,{size:1},scene);m.position.set(x,1,z);m.computeWorldMatrix(true);return m;});
+ const geometry=boxes.map(m=>m.geometry),positions=boxes.map(m=>m.position.clone());
+ const view=c.getViewMatrix(true);
+ cameraPoint(c.getForwardRay().direction,[.6,0,.8]);
+ const ranges=boxes.map(m=>{
+  const ds=m.getBoundingInfo().boundingBox.vectorsWorld.map(p=>Vector3.TransformCoordinates(p,view).z);
+  return [Math.min(...ds),Math.max(...ds)];
+ });
+ ranges.forEach((r,i)=>r.forEach((v,j)=>near(v,[[2.3,3.7],[8.3,9.7]][i][j])));
+ const classify=([lo,hi],n,f)=>hi<n?'before-near':lo>f?'after-far':lo<n||hi>f?'intersects':'inside';
+ for(const [n,f,expected] of [[2.5,9,['intersects','intersects']],[4,10,['before-near','inside']],[.1,8,['inside','after-far']]]){
+  c.minZ=n;c.maxZ=f;c.getProjectionMatrix(true);
+  assert.deepEqual(ranges.map(r=>classify(r,c.minZ,c.maxZ)),expected);
+  boxes.forEach((m,i)=>{assert.equal(m.geometry,geometry[i]);cameraPoint(m.position,positions[i].asArray());});
+ }
+}));

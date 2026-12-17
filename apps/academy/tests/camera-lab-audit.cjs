@@ -166,6 +166,17 @@ async function auditNavigation(args){
  await drag();await wheel(-240);const offAfter=await record('orbit-detached-input','orbit',[false,false]);vec(offAfter.orbit.angles,off.orbit.angles);vec(offAfter.orbit.target,off.orbit.target);
  await choose('Universal');const freeOff=await record('free-detached','free',[false,false]);vec(freeOff.free.position,[0,2,-8]);
  await forward();const freeOffAfter=await record('free-detached-input','free',[false,false]);vec(freeOffAfter.free.position,freeOff.free.position);vec(freeOffAfter.free.rotation,freeOff.free.rotation);
+ // A repeated mode selection while the information panel analogue (input off)
+ // is active must preserve the pose and keep rendering without reattaching input.
+ await choose('Universal');
+ const repeated=await stationary();invariant(repeated,'free',[false,false]);
+ vec(repeated.snapshot.free.position,freeOffAfter.free.position);vec(repeated.snapshot.free.rotation,freeOffAfter.free.rotation);
+ vec(repeated.snapshot.orbit.angles,offAfter.orbit.angles);
+ const nextDetached=await waitFrame(args);
+ invariant(nextDetached,'free',[false,false]);assert.ok(nextDetached.frames>repeated.frames);
+ vec(nextDetached.snapshot.free.position,repeated.snapshot.free.position);
+ vec(nextDetached.snapshot.free.rotation,repeated.snapshot.free.rotation);
+ const detachedRepeat={repeated,nextDetached};
  await controls.check();const freeStart=await record('free-attached','free',[false,true]);
  await forward();const freeMoved=await record('free-keyboard','free',[false,true]);assert.ok(changed(freeMoved.free.position,freeStart.free.position));vec(freeMoved.orbit.angles,off.orbit.angles);
  await drag();const freeLook=await record('free-look','free',[false,true]);assert.ok(changed(freeLook.free.rotation,freeMoved.free.rotation));vec(freeLook.orbit.angles,off.orbit.angles);
@@ -174,6 +185,6 @@ async function auditNavigation(args){
  await choose('ArcRotate');const switched=await record('orbit-return','orbit',[true,false]);vec(switched.orbit.angles,off.orbit.angles);vec(switched.free.position,resized.free.position,.01);
  await lab.getByRole('button',{name:'Сброс',exact:true}).click();
  const final=await record('reset','orbit',[true,false]);vec(final.orbit.angles,start.orbit.angles);vec(final.free.position,[0,2,-8]);
- return {states,resize};
+ return {states,resize,detachedRepeat};
 }
 module.exports={auditProjection,auditNavigation,validateProjection};
