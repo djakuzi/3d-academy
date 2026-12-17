@@ -125,7 +125,7 @@
 | transformations | 7 | Содержательно переработаны 7/7 | 43d8f28–bfefdf8 и текущий срез composition; CI/v2 открыты |
 | cameras | 9 | Содержательно переработаны 9/9 | 2748118–190d8ea и текущий срез camera-controls; CI/v2 открыты |
 | lighting | 7 | Содержательно переработаны 7/7 | fe0286c–a3b4ca1 и текущий срез light-combination; CI/v2 открыты |
-| materials | 8 | Переработаны первые четыре урока, включая Diffuse (4/8) | c209b6e–f67b469 и текущий срез; CI/v2 открыты |
+| materials | 8 | Переработаны первые пять уроков, включая Specular (5/8) | c209b6e–fefff2d и текущий срез; CI/v2 открыты |
 | debugging | 5 | Ожидает | — |
 | practice | 4 | Ожидает | — |
 | final-project | 3 | Ожидает | — |
