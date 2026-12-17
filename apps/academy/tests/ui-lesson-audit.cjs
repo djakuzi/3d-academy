@@ -138,8 +138,8 @@ async function auditUiLessons(browser,address,output){
    const groups=quiz.locator('fieldset');assert.equal(await groups.count(),2);
    assert.equal(await submit.isDisabled(),true);
    const choose=async(i,text)=>{const radio=groups.nth(i).getByRole('radio',{name:text,exact:true});await focus(radio);await radio.press('Space');assert.equal(await radio.isChecked(),true);};
-   await choose(0,'Координаты всех вершин');assert.equal(await submit.isDisabled(),true);
-   await choose(1,'Описания трёх точек');assert.equal(await submit.isEnabled(),true);
+   await choose(0,'Координаты всех вершин изменились');assert.equal(await submit.isDisabled(),true);
+   await choose(1,'Исходные вершины и связи между ними, включая скрытые части');assert.equal(await submit.isEnabled(),true);
    row.contrast.push(await measure(quiz.locator('.academy-option').first(),'quiz option'),await measure(submit,'enabled quiz submit'));
    await activate(submit);
    const result=quiz.getByRole('status').filter({hasText:'Результат:'});
@@ -156,7 +156,7 @@ async function auditUiLessons(browser,address,output){
    await page.waitForFunction(()=>document.activeElement===document.querySelector('[aria-label="Самопроверка"] input[type=radio]'));
    assert.equal(await quiz.locator('input:checked').count(),0);assert.equal(await result.count(),0);assert.equal(await submit.isDisabled(),true);
    await capture(page,'quiz-retry',groups.first());
-   await choose(0,'Количество образцов изображения');await choose(1,'Описания трёх точек');await activate(submit);
+   await choose(0,'Количество образцов изображения выросло, а модель сохранилась');await choose(1,'Исходные вершины и связи между ними, включая скрытые части');await activate(submit);
    await result.filter({hasText:'Результат: 2 из 2'}).waitFor();await capture(page,'quiz-correct',result);
    assert.deepEqual(await read(page),{},'Quiz must not grant progress');
    await page.reload();await quiz.waitFor();assert.equal(await quiz.locator('input:checked').count(),0);assert.equal(await result.count(),0);
