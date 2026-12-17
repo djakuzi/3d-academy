@@ -125,7 +125,7 @@
 | transformations | 7 | Содержательно переработаны 7/7 | 43d8f28–bfefdf8 и текущий срез composition; CI/v2 открыты |
 | cameras | 9 | Содержательно переработаны 9/9 | 2748118–190d8ea и текущий срез camera-controls; CI/v2 открыты |
 | lighting | 7 | Содержательно переработаны 7/7 | fe0286c–a3b4ca1 и текущий срез light-combination; CI/v2 открыты |
-| materials | 8 | Переработаны первые шесть уроков, включая Emissive (6/8) | c209b6e–4c92b65 и текущий срез; CI/v2 открыты |
+| materials | 8 | Переработаны первые семь уроков, включая Alpha (7/8) | c209b6e–9de6659 и текущий срез; CI/v2 открыты |
 | debugging | 5 | Ожидает | — |
 | practice | 4 | Ожидает | — |
 | final-project | 3 | Ожидает | — |
@@ -204,6 +204,8 @@ Documentation / Verify 50065939195 на 13c04b8 завершился success. Н
 На d78690e verify 154383485034 (run 50075904319) завершился success: 582 tests, 582 pass, 0 fail; все восемь Cameras transfer (#65–72) прошли, включая исправленные #68 и #70. Foundation и Multi-course success. Браузерные jobs продолжаются, visuals skipped; полная приёмка не подтверждена.
 
 Добавлены семь регрессий Lighting на NullEngine: мировые нормали после поворота Mesh и независимость от камеры; интерполяция полусфер и одинаковые цвета; инвариант направления и позиций; независимые множители PointLight; обратный угол конуса, range и exponent SpotLight; RGB-продукты и состояние включения; три режима света с повторным применением и локальным акцентом. Тесты используют реальные объекты Babylon.js и векторные/цветовые операции, но аналитические модели вкладов, не исполняют пиксельные шейдеры. Новые тесты ещё не исполнены. Существующие браузерные проверки сохранены.
+
+На f75aed7 verify 154403556201 (Documentation / Verify 50077907152) завершился success: 589 tests, 589 pass, 0 fail; Lighting transfer #73–79 прошли. Foundation и Multi-course success; routes, compose-preview, composed-browser и laboratories (mobile-light) success, desktop-dark и browser ещё выполняются, visuals skipped. Это подтверждает регрессии, не полную визуальную приёмку.
 
 ### E05 — Learning Experience Upgrade
 
