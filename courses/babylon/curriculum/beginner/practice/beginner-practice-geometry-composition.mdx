@@ -6,7 +6,6 @@ sidebar_position: 1
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import RelayWorkshop from '@site/src/generated/babylon-runtime/demonstrations/practice/RelayWorkshop';
 
 # Геометрическая композиция
@@ -99,8 +98,6 @@ mast.position.set(mastX, deckHeight + mastHeight / 2, 0);
 - Проверены вид сбоку и сверху; приложены два снимка и расчёт. Для обеих высот запишите мировые границы по Y и зазор до корпуса/края платформы, сравните с допуском 0,00001. Отдельно отметьте, что касание по габаритам в данной осевой композиции не доказывает механическую устойчивость.
 
 <details><summary>Контрольные значения</summary>При X = 1,75 и высоте 2,5 центр мачты (1,75; 1,65; 0), центр маяка (1,75; 3,1; 0). Зазор до корпуса 0,25; запас до края платформы 0,95. Допустима зеркальная конфигурация слева при выполнении тех же геометрических требований.</details>
-
-<KnowledgeCheck questions={[{prompt:"На какой высоте находится центр мачты высотой 2,5 на платформе высотой 0,4?",options:["1,65","2,9","1,25"],answer:0,explanation:"К высоте платформы добавляется половина высоты мачты."},{prompt:"Как проверить, что мачта не выходит за край платформы?",options:["Учесть её радиус и положение центра","Проверить только position.x"],answer:0,explanation:"Центр внутри платформы не гарантирует, что вся форма внутри."}]} />
 
 ### Что сохранить для следующей практики
 
