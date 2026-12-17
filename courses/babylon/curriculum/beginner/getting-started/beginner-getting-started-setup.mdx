@@ -6,7 +6,6 @@ sidebar_position: 1
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 
 
 # Подготовка TypeScript-проекта
@@ -158,8 +157,6 @@ npm install -D --save-exact typescript@5.9.3 vite@7.3.8
 В отдельной копии примера сначала проверьте, что npm ci и npm run build проходят. Затем временно измените в package.json версию @babylonjs/core на 9.38.0, не изменяя lock-файл, и запустите npm ci. Предскажите результат до запуска. Не используйте npm install для исправления этого намеренно созданного несоответствия. Верните исходную версию 9.39.0, снова выполните npm ci и npm run build. Запишите код завершения и характер сообщения каждого запуска. Не выполняйте этот эксперимент в рабочей копии с несохранёнными изменениями.
 
 <details><summary>Критерии</summary>При несогласованности точной версии непосредственной зависимости с lock-файлом npm ci должен завершиться ошибкой установки. Это не ошибка TypeScript или WebGL. После восстановления исходного package.json установка и сборка должны снова пройти в том же окружении; если мешает сеть или другой внешний фактор, зафиксируйте его отдельно. Содержимое исходного lock-файла должно остаться прежним. Задание проверяет понимание воспроизводимости, а не необходимость использовать более старую версию Babylon.js.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что проверяет tsc --noEmit?",options:["Типы без генерации JS","Поддержку WebGL","Частоту кадров"],answer:0,explanation:"Компилятор проверяет типы; Vite отдельно собирает браузерные файлы."},{prompt:"Зачем dev-сервер?",options:["Создаёт GPU","Обслуживает модули и ресурсы","Заменяет Scene"],answer:1,explanation:"Сервер обеспечивает загрузку приложения, а не графические вычисления."}]} />
 
 ## Главное
 
