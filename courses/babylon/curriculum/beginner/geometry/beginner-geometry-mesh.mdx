@@ -6,7 +6,6 @@ sidebar_position: 1
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import GeometryExplorer from '@site/src/generated/babylon-runtime/demonstrations/geometry/GeometryExplorer';
 
 # Mesh и Geometry
@@ -76,8 +75,6 @@ if (copy) {
 Создайте два куба со стороной 2 через clone. Оставьте первый в O, второй поместите в X = 4. До изменения масштаба вычислите мировые X-границы обоих объектов и зазор между ними. Затем задайте копии равномерный масштаб 3. Предскажите новые границы, число вершинных записей и результат сравнения ссылок Geometry. Назначьте общий материал до клонирования и затем разделите только Geometry копии. Проверьте, что мировые границы не изменились и материал остался общим.
 
 <details><summary>Критерии</summary>Исходные интервалы X: [−1; 1] и [3; 5], зазор 2. После масштаба 3 копия занимает [1; 7], зазор 0; грани касаются. Оригинал сохраняет интервал [−1; 1]. Оба Mesh имеют по 24 вершинные записи, а локальные координаты вершин остаются прежними. До makeGeometryUnique() Geometry общая, после — разная; material остаётся общей ссылкой. Перед чтением мировых границ обновите мировую матрицу через computeWorldMatrix(true). Не интерпретируйте сумму двух счётчиков как объём GPU-памяти.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что описывает Geometry?",options:["Форму и данные вершин","Положение наблюдателя","Правила интерфейса"],answer:0,explanation:"Geometry хранит геометрические данные."},{prompt:"Изменяет ли position копии координаты оригинального Mesh?",options:["Всегда","Нет, отдельные Mesh имеют свои трансформации"],answer:1,explanation:"Общая Geometry не делает трансформации общими."}]} />
 
 ## Главное
 
