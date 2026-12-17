@@ -124,7 +124,7 @@
 | geometry | 6 | Содержательно переработаны 6/6 | 89fe84f–d9da890 и текущий срез meshbuilder; CI/v2 открыты |
 | transformations | 7 | Содержательно переработаны 7/7 | 43d8f28–bfefdf8 и текущий срез composition; CI/v2 открыты |
 | cameras | 9 | Содержательно переработаны 9/9 | 2748118–190d8ea и текущий срез camera-controls; CI/v2 открыты |
-| lighting | 7 | Переработаны освещение поверхности, HemisphericLight, DirectionalLight (3/7) | fe0286c / 3a2534e и текущий срез; CI/v2 открыты |
+| lighting | 7 | Переработаны первые четыре урока, включая PointLight (4/7) | fe0286c–872e1a2 и текущий срез; CI/v2 открыты |
 | materials | 8 | Ожидает | — |
 | debugging | 5 | Ожидает | — |
 | practice | 4 | Ожидает | — |
