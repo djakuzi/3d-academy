@@ -98,3 +98,28 @@ test('educational rubrics retain independent normalized weights and acceptance t
  assert.match(source,/Существенный пробел — P1/);
  assert.match(source,/требует оценки всех уроков по v2/);
 });
+
+test('vertical competency boundaries cover every level and route to the theory standard',()=>{
+ const roadmap=read('docs/courses/babylon/sections/advanced-roadmap.md');
+ const levels=json('courses/babylon/curriculum/levels.json').levels;
+ const section=roadmap.split('## Вертикальные траектории компетенций\n')[1]?.split('\n## ')[0];
+ assert.ok(section,'Missing vertical competency boundaries');
+ const rows=section.split('\n').filter(line=>line.startsWith('| '));
+ assert.deepEqual(rows[0].split('|').slice(1,-1).map(cell=>cell.trim()),['Область',...levels.map(level=>level.title)]);
+ assert.ok(rows.length>=9,'Missing fundamental competency trajectories');
+ for(const row of rows.slice(2)){
+  const cells=row.split('|').slice(1,-1).map(cell=>cell.trim());
+  assert.equal(cells.length,levels.length+1,row);
+  assert.ok(cells.every(Boolean),row+' has an empty level boundary');
+ }
+ for(const level of levels){
+  const profile=read('docs/courses/babylon/levels/'+level.id+'.md');
+  const skill=read('.ai-core/courses/babylon/skills/babylon-'+level.id+'/SKILL.md');
+  assert.match(profile,/\*\*Обязательная основа\.\*\*/);
+  assert.ok(profile.includes('advanced-roadmap.md#вертикальные-траектории-компетенций'));
+  assert.ok(profile.includes('education/lessons/rules/lesson-standard.md'));
+  assert.ok(skill.includes('docs/courses/babylon/sections/advanced-roadmap.md'));
+  assert.ok(skill.includes('docs/education/lessons/rules/lesson-standard.md'));
+  assert.match(skill,/gate достаточности теории/);
+ }
+});
