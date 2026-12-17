@@ -319,7 +319,11 @@ test('Cameras transfer: explicit free-camera movement follows current forward di
   c.getViewMatrix(true);c.position.addInPlace(c.getForwardRay().direction.scale(distance));c.getViewMatrix(true);
  };
  reset();move(2.5);cameraPoint(c.position,[2.5,1.7,-2]);cameraPoint(c.getForwardRay().direction,[.6,0,.8]);
- c.setTarget(c.position.add(new Vector3(1,0,0)));c.getViewMatrix(true);
+ // A pure yaw is deterministic here. TargetCamera.setTarget can adjust Z
+ // when the target and position have the same Z in this Babylon version.
+ const turnPosition=c.position.clone();
+ c.rotation.set(0,Math.PI/2,0);c.getViewMatrix(true);
+ cameraPoint(c.position,turnPosition.asArray());
  move(2);cameraPoint(c.position,[4.5,1.7,-2]);cameraPoint(c.getForwardRay().direction,[1,0,0]);
  for(let i=0;i<2;i++){
   reset();cameraPoint(c.position,start.asArray());cameraPoint(c.getForwardRay().direction,[.6,0,.8]);
@@ -354,7 +358,9 @@ test('Cameras transfer: orthographic bounds fit or crop the same plates without 
   // This is a matrix test, not a physical resize or a raster measurement.
   projected.forEach((p,i)=>{
    const height=p.fraction*h,width=(p.right-p.left)*w/2;
-   near(height,(i+1)*h/span);near(width,height);
+   // Compare in world units: float32 projection coefficients are multiplied
+   // by hundreds of pixels. Preserve the existing 1e-5 world-unit tolerance.
+   near(height*span/h,i+1);near(width*span/h,i+1);near((width-height)*span/h,0);
   });
   near(projected[1].fraction/projected[0].fraction,2);
  }
