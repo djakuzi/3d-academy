@@ -207,7 +207,7 @@ async function auditLabs(browser,address,output){
      }
      await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,mode.theme);
      if(id==='camera-projection'){
-      const diagram=page.getByRole('img',{name:'Перспективная проекция: высота сечения H на глубине d и 2H на глубине 2d',exact:true});
+      const diagram=page.getByRole('img',{name:'Вертикальное поле зрения 60 градусов между крайними лучами, по 30 градусов от оси камеры; высоты H и 2H на глубинах d и 2d',exact:true});
       await diagram.waitFor({state:'visible'});
       assert.equal(await diagram.count(),1);
       row.projectionDiagramVisible=true;
