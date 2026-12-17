@@ -212,3 +212,22 @@ test('metrics: per-mesh geometry totals count shared records repeatedly',()=>wit
  assert.deepEqual(totals(),[3,72,108,1]);a.setEnabled(false);assert.deepEqual(totals(),[3,72,108,1]);
  a.dispose();assert.deepEqual(totals(),[2,48,72,1]);
 }));
+
+test('StandardMaterial worked finish presets retain mesh link, diffuse color and resource count',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('panel',{},scene);
+ const material=new StandardMaterial('panel',scene);
+ material.diffuseColor=new Color3(.25,.65,.6);
+ mesh.material=material;
+ const count=scene.materials.length;
+ function applyFinish(material,polished){
+  material.specularColor=polished?new Color3(.8,.8,.8):new Color3(.15,.15,.15);
+  material.specularPower=polished?96:12;
+ }
+ for(const polished of [true,false,true,false]){
+  applyFinish(material,polished);
+  assert.equal(mesh.material,material);assert.equal(scene.materials.length,count);
+  assert.deepEqual(material.diffuseColor.asArray(),[.25,.65,.6]);
+  assert.deepEqual(material.specularColor.asArray(),Array(3).fill(polished?.8:.15));
+  assert.equal(material.specularPower,polished?96:12);
+ }
+}));

@@ -78,3 +78,4 @@ Canonical test data for visual-audit.cjs and visual-inventory.test.mjs. The orig
 | BEG-V072 | final-project/brief | 18 | OutpostLab | Эталон, композиция и day/night |
 | BEG-V073 | final-project/build | 83 | OutpostLab | Соответствие этапам сборки и эталону |
 | BEG-V074 | final-project/review | 35 | ProjectRubric | Понятность критериев, состояния и локальный черновик |
+| BEG-V075 | geometry/normals | 55 | Inline SVG | Сечение XY при Z=1: общий угол, отдельные +X/+Y нормали, третья +Z вне плоскости |

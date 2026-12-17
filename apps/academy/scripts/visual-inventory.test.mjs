@@ -6,9 +6,9 @@ import {loadRouteManifest} from './routes/route-manifest.mjs';
 const source=readFileSync(new URL('../tests/fixtures/beginner-visual-placements.md',import.meta.url),'utf8');
 test('visual capture inventory has stable unique placement IDs and valid source routes',()=>{
  const entries=parseInventory(source);
- assert.equal(entries.length,74);
+ assert.equal(entries.length,75);
  assert.equal(entries.filter(x=>x.kind==='mermaid').length,0);
- assert.deepEqual(entries.filter(x=>x.kind==='inline').map(x=>x.id),['BEG-V002','BEG-V003','BEG-V005','BEG-V007','BEG-V008','BEG-V017','BEG-V018','BEG-V041','BEG-V064','BEG-V065','BEG-V068']);
+ assert.deepEqual(entries.filter(x=>x.kind==='inline').map(x=>x.id),['BEG-V002','BEG-V003','BEG-V005','BEG-V007','BEG-V008','BEG-V017','BEG-V018','BEG-V041','BEG-V064','BEG-V065','BEG-V068','BEG-V075']);
  assert.equal(entries.filter(x=>x.kind==='component').length,63);
  const routes=new Set(loadRouteManifest().filter(r=>r.source?.endsWith('.mdx')&&!r.redirectTo).map(r=>r.url));
  for(const entry of entries)assert.ok(routes.has(entry.route),entry.id+' must reference a canonical lesson route: '+entry.route);
@@ -23,5 +23,6 @@ test('visual capture inventory has stable unique placement IDs and valid source 
 });
 test('malformed or missing inventory rows fail instead of silently reducing coverage',()=>{
  assert.throws(()=>parseInventory(source.replace('| BEG-V001 |','| BEG-V001 | invalid |')),/Unrecognized inventory row/);
- assert.throws(()=>parseInventory(source.replace(/^\| BEG-V002 \|.*$/m,'')),/Missing inventory placements/);
+ assert.throws(()=>parseInventory(source.replace(/^\| BEG-V002 \|.*$/m,'')),/Missing or reordered placement ID/);
+ assert.throws(()=>parseInventory(source.replace(/^\| BEG-V00[23] \|.*$/gm,'')),/Missing inventory placements/);
 });

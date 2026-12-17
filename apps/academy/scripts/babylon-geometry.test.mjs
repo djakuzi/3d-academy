@@ -413,3 +413,16 @@ test('rotation lesson: multi-axis Euler rotation applies fixed Z, X, Y and is re
   }
  }
 }));
+
+test('normals transfer task: horizontal triangle yields only a unit Y direction, reversed by winding',()=>{
+ const positions=[0,0,0,2,0,0,0,0,1],original=positions.slice(),forward=[],reverse=[];
+ VertexData.ComputeNormals(positions,[0,1,2],forward);
+ VertexData.ComputeNormals(positions,[0,2,1],reverse);
+ assert.equal(forward.length,9);assert.equal(reverse.length,9);
+ for(let i=0;i<9;i+=3){
+  near(forward[i],0);near(Math.abs(forward[i+1]),1);near(forward[i+2],0);
+  near(forward[i+1],forward[1]);
+  for(let j=0;j<3;j++)near(forward[i+j],-reverse[i+j]);
+ }
+ assert.deepEqual(positions,original);
+});

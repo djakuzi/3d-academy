@@ -27,3 +27,15 @@ test('graphics lesson: explained sample counts and single changed cell match the
  assert.deepEqual(a.flatMap((value,i)=>value===b[i]?[]:[i]),[26]);
  assert.equal(b[26],true);
 });
+
+test('graphics transfer task: new positive-offset intervals preserve or change the predicted cell',()=>{
+ const at=x=>coverage(triangleAt(x),6);
+ assert.deepEqual(at(.07),at(.08));
+ assert.deepEqual(at(.08),at(.09));
+ assert.equal(at(.07).filter(Boolean).length,7);
+ const diff=(a,b)=>a.flatMap((v,i)=>v===b[i]?[]:[i]);
+ assert.deepEqual(diff(at(.11),at(.12)),[20]);
+ assert.equal(at(.11)[20],true);assert.equal(at(.12)[20],false);
+ assert.deepEqual(diff(at(.14),at(.15)),[27]);
+ assert.equal(at(.14)[27],false);assert.equal(at(.15)[27],true);
+});
