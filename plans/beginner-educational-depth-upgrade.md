@@ -123,7 +123,7 @@
 | mathematics | 8 | Содержательно переработаны 8/8 | 7b66cc0–26b4535 и текущий срез angles; CI/v2 открыты |
 | geometry | 6 | Содержательно переработаны 6/6 | 89fe84f–d9da890 и текущий срез meshbuilder; CI/v2 открыты |
 | transformations | 7 | Содержательно переработаны 7/7 | 43d8f28–bfefdf8 и текущий срез composition; CI/v2 открыты |
-| cameras | 9 | Переработаны Назначение камеры, position/target, ArcRotateCamera, UniversalCamera (4/9) | 2748118–d9b628d и текущий срез; CI/v2 открыты |
+| cameras | 9 | Переработаны первые пять уроков, включая повторную проверку Perspective из E03 (5/9) | 2748118–7ae9389 и текущий срез; CI/v2 открыты |
 | lighting | 7 | Ожидает | — |
 | materials | 8 | Ожидает | — |
 | debugging | 5 | Ожидает | — |
