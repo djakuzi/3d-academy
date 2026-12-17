@@ -6,7 +6,6 @@ sidebar_position: 3
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import TransformLab from '@site/src/generated/babylon-runtime/demonstrations/transform/TransformLab';
 
 # Scaling
@@ -94,8 +93,6 @@ function setWidth(width: number, floorY = 0) {
 Сохраните ссылку Geometry, копию массива PositionKind и число вершинных записей перед преобразованиями. После каждого состояния обновите мировую матрицу и сравните фактические границы с расчётом. Проверьте повторяемость последнего присваивания.
 
 <details><summary>Критерии</summary>Для ширины 3 масштаб 1,5, высота 1,8, глубина 1,2, Y центра 1,3; вертикальный интервал [0,4; 2,2]. Для ширины 1 масштаб 0,5, высота 0,6, глубина 0,4, Y центра 0,7; интервал [0,4; 1]. Повторное назначение ширины 1 сохраняет эти значения. Ссылка Geometry, локальные позиции и 24 вершинные записи неизменны. Мировые размеры проверяются с допуском, например 0,00001. Формулы верны для центрированной осевой коробки без родителя и со стандартным pivot; при иной ориентации или форме нужно учитывать фактические границы.</details>
-
-<KnowledgeCheck questions={[{prompt:"Какой масштаб даёт сторону 6 для исходной стороны 3?",options:["2","6","0,5"],answer:0,explanation:"Итоговый размер = исходный размер × коэффициент."},{prompt:"Что происходит с числом вершин при scaling?",options:["Обычно остаётся прежним","Удваивается вместе с размером"],answer:0,explanation:"Scaling меняет трансформацию, а не геометрические данные."}]} />
 
 ## Главное
 

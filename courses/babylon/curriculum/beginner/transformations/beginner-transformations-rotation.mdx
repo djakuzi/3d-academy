@@ -6,7 +6,6 @@ sidebar_position: 2
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import TransformLab from '@site/src/generated/babylon-runtime/demonstrations/transform/TransformLab';
 
 # Rotation
@@ -83,8 +82,6 @@ mesh.rotation.y = degrees * Math.PI / 180;
 Для отдельной математической проверки вычислите положение при гипотетическом обратном порядке поворотов вокруг фиксированных осей: сначала Y, затем X. Этот результат не нужно получать изменением очередности присваиваний свойств. Сравните с фактическим результатом Babylon.js для установленного соглашения.
 
 <details><summary>Критерии</summary>Исходная мировая позиция маркера (3, 1, −1). После установленной композиции Z → X → Y, где Z равен нулю, локальное смещение (0, 0, −1), мировая позиция (2, 1, −2). Присваивание той же тройки в обратной последовательности не меняет результат. При гипотетическом порядке Y → X смещение (0, 1, 0), мировая позиция (2, 2, −1). Центр коробки остаётся (2, 1, −1). Обновите мировые матрицы перед чтением getAbsolutePosition() и сравните с допуском. Для этих расчётов не требуется менять локальные вершинные данные или вводить кватернионы.</details>
-
-<KnowledgeCheck questions={[{prompt:"Как задать четверть оборота вокруг Y?",options:["rotation.y = Math.PI / 2","rotation.y = 90","rotation.x = Math.PI"],answer:0,explanation:"Свойство принимает радианы."},{prompt:"Гарантируют ли одинаковые значения углов одинаковый результат при произвольной смене порядка вращений?",options:["Да","Нет"],answer:1,explanation:"Вращения вокруг разных осей в общем случае не коммутируют."}]} />
 
 ## Главное
 

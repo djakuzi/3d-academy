@@ -6,7 +6,6 @@ sidebar_position: 4
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import TransformLab from '@site/src/generated/babylon-runtime/demonstrations/transform/TransformLab';
 
 # Неравномерный масштаб
@@ -84,8 +83,6 @@ mesh.scaling.set(2, 0.5, 1);
 В отдельном проекте сохраните ссылку Geometry и копию PositionKind, затем задайте scaling, position и rotation. После computeWorldMatrix(true) проверьте границы и размеры boundingBox. Повторите при 0°, 90° и снова 30°. Не меняйте scaling между измерениями.
 
 <details><summary>Критерии</summary>Коэффициенты (1,5; 0,4; 1,6), Y центра 0,4, границы Y от 0,2 до 0,6. При 30° ширина AABB равна 3 × cos(π/6) + 2,4 × sin(π/6) ≈ 3,79808, глубина 3 × sin(π/6) + 2,4 × cos(π/6) ≈ 3,57846. При 0° горизонтальные габариты 3 и 2,4, при 90° — 2,4 и 3. Повторное присваивание 30° возвращает прежние мировые габариты с числовым допуском. Локальные позиции и ссылка Geometry сохраняются; исходный массив не превращается в новые размеры. Контакт с горизонтальной поверхностью проверяется по нижней границе Y, а не по изображению.</details>
-
-<KnowledgeCheck questions={[{prompt:"Как превратить куб 1×1×1 в объект 4×0,5×2?",options:["scaling.set(4, 0.5, 2)","scaling.setAll(4)"],answer:0,explanation:"Каждая ось получает собственный коэффициент."},{prompt:"Сохраняет ли неравномерный масштаб пропорции произвольного объекта?",options:["Нет","Всегда"],answer:0,explanation:"Разные коэффициенты изменяют отношения размеров."}]} />
 
 ## Главное
 

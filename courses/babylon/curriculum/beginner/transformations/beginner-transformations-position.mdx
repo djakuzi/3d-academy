@@ -6,7 +6,6 @@ sidebar_position: 1
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import TransformLab from '@site/src/generated/babylon-runtime/demonstrations/transform/TransformLab';
 
 # Position
@@ -75,8 +74,6 @@ function setPlacement(x: number, z: number) {
 До запуска вычислите три координаты центров и интервалы по X. Затем реализуйте функцию, которая задаёт абсолютные позиции через set. Повторный вызов с теми же размерами и промежутком должен сохранить результат. Проверьте мировые границы и зазоры, используя computeWorldMatrix(true) и boundingBox. Смена ракурса не должна менять данные.
 
 <details><summary>Критерии</summary>Центры по X: −2; −0,2; 1,85. Интервалы: [−2,5; −1,5], [−1,2; 0,8], [1,1; 2,6]. Зазоры равны 0,3. У всех Y = 0,1, Z = 0; нижняя граница Y = −0,5, верхняя — 0,7. Проверяйте дробные значения с допуском, например 0,00001. Повторное выполнение функции не накапливает смещение и не меняет Geometry.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что происходит при двух одинаковых вызовах position.set?",options:["Положение задаётся повторно","Смещение удваивается"],answer:0,explanation:"set записывает значения, а не прибавляет их."},{prompt:"Как получить нижнюю грань центрированного куба высотой 2 на Y = 0?",options:["position.y = 1","position.y = 2","position.y = 0"],answer:0,explanation:"Половина высоты равна 1."}]} />
 
 ## Главное
 
