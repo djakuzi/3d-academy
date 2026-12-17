@@ -402,3 +402,185 @@ test('Cameras transfer: rotated view classifies actual cube corner depths at nea
   boxes.forEach((m,i)=>{assert.equal(m.geometry,geometry[i]);cameraPoint(m.position,positions[i].asArray());});
  }
 }));
+
+// These are analytic diffuse-response checks using actual Babylon objects and
+ // vector/color operations, not shader execution or framebuffer RGB measurements.
+const lightColorNear=(actual,expected)=>actual.asArray().forEach((value,i)=>near(value,expected[i]));
+const directFacing=(normal,direction)=>Math.max(0,Vector3.Dot(normal.normalizeToNew(),direction.normalizeToNew().negate()));
+const hemisphereRGB=(light,normal)=>light.isEnabled()
+ ? Color3.Lerp(light.groundColor,light.diffuse,(1+Vector3.Dot(normal.normalizeToNew(),light.direction.normalizeToNew()))/2).scale(light.intensity)
+ : Color3.Black();
+const localFactors=(light,point,normal)=>{
+ const offset=light.position.subtract(point),distance=offset.length();
+ assert.ok(distance>0&&light.range>0);
+ const toLight=offset.scale(1/distance);
+ const facing=Math.max(0,Vector3.Dot(normal.normalizeToNew(),toLight));
+ const attenuation=Math.max(0,1-distance/light.range);
+ return {distance,facing,attenuation,toLight};
+};
+const spotFactors=(light,point,normal)=>{
+ const local=localFactors(light,point,normal);
+ const cosine=Vector3.Dot(light.direction.normalizeToNew(),local.toLight.negate());
+ const inside=cosine>=Math.cos(light.angle/2);
+ const angular=inside?Math.pow(Math.min(1,Math.max(0,cosine)),light.exponent):0;
+ return {...local,cosine,inside,angular,total:light.isEnabled()?light.intensity*local.facing*local.attenuation*angular:0};
+};
+
+test('Lighting transfer: rotating a mesh changes its world normal while orbiting a camera does not',()=>withScene(scene=>{
+ const box=MeshBuilder.CreateBox('panel',{size:2},scene);
+ const material=new StandardMaterial('neutral',scene);box.material=material;
+ material.diffuseColor=new Color3(.7,.7,.7);material.specularColor=Color3.Black();
+ const light=new DirectionalLight('key',new Vector3(1,-1,0).normalize(),scene);
+ const camera=new ArcRotateCamera('orbit',-Math.PI/2,Math.PI/3,8,Vector3.Zero(),scene);
+ const geometry=box.geometry,ray=light.direction.clone();
+ const locals=[new Vector3(1,0,0),new Vector3(-1,0,0),Vector3.Up(),new Vector3(0,0,-1)];
+ const factors=()=>locals.map(n=>directFacing(Vector3.TransformNormal(n,box.computeWorldMatrix(true)),light.direction));
+ const verify=expected=>factors().forEach((v,i)=>near(v,expected[i]));
+ verify([0,Math.SQRT1_2,Math.SQRT1_2,0]);
+ box.rotation.y=Math.PI/2;
+ const world=box.computeWorldMatrix(true);
+ cameraPoint(Vector3.TransformNormal(locals[0],world),[0,0,-1]);
+ cameraPoint(Vector3.TransformNormal(locals[1],world),[0,0,1]);
+ verify([0,0,Math.SQRT1_2,Math.SQRT1_2]);
+ camera.alpha+=Math.PI;camera.getViewMatrix(true);
+ verify([0,0,Math.SQRT1_2,Math.SQRT1_2]);
+ assert.equal(box.geometry,geometry);assert.equal(box.material,material);cameraPoint(light.direction,ray.asArray());
+}));
+
+test('Lighting transfer: hemispheric interpolation changes with tilted sky and vanishes for equal colors',()=>withScene(scene=>{
+ const light=new HemisphericLight('sky',Vector3.Up(),scene);
+ light.diffuse=new Color3(1,.6,.2);light.groundColor=new Color3(.2,.4,.8);light.intensity=.5;
+ const normals=[Vector3.Up(),new Vector3(1,0,0),new Vector3(-1,0,0)];
+ const original=[[.5,.3,.1],[.3,.25,.25],[.3,.25,.25]];
+ normals.forEach((n,i)=>lightColorNear(hemisphereRGB(light,n),original[i]));
+ light.direction.copyFrom(new Vector3(1,1,0).normalize());
+ const tilted=[[.441421356,.285355339,.143933983],[.441421356,.285355339,.143933983],[.158578644,.214644661,.356066017]];
+ normals.forEach((n,i)=>lightColorNear(hemisphereRGB(light,n),tilted[i]));
+ light.groundColor=light.diffuse.clone();
+ for(const direction of [Vector3.Up(),new Vector3(1,1,0).normalize(),new Vector3(0,0,-1)]){
+  light.direction.copyFrom(direction);
+  normals.forEach(n=>lightColorNear(hemisphereRGB(light,n),[.5,.3,.1]));
+ }
+ assert.equal(scene.lights.length,1);assert.equal(scene.lights[0],light);
+ lightColorNear(light.diffuse,[1,.6,.2]);
+}));
+
+test('Lighting transfer: directional aiming is invariant under translated control points and mesh positions',()=>withScene(scene=>{
+ const light=new DirectionalLight('sun',new Vector3(0,-1,0),scene);
+ const material=new StandardMaterial('neutral',scene);
+ const meshes=[-2,2].map(x=>{const m=MeshBuilder.CreateBox('module',{size:1},scene);m.position.set(x,.5,0);m.material=material;return m;});
+ const geometries=meshes.map(m=>m.geometry);
+ const aim=(from,to)=>light.direction.copyFrom(to.subtract(from).normalize());
+ const a=new Vector3(3,4,0),b=Vector3.Zero();
+ const normals=[new Vector3(1,0,0),Vector3.Up(),new Vector3(0,0,1),new Vector3(-1,0,0)];
+ const verify=expected=>meshes.forEach((mesh,i)=>{
+  const world=mesh.computeWorldMatrix(true);
+  normals.forEach((n,j)=>near(directFacing(Vector3.TransformNormal(n,world),light.direction),expected[j]));
+  assert.equal(mesh.geometry,geometries[i]);assert.equal(mesh.material,material);
+ });
+ aim(a,b);cameraPoint(light.direction,[-.6,-.8,0]);verify([.6,.8,0,0]);
+ const delta=new Vector3(2,-3,4);
+ aim(a.add(delta),b.add(delta));cameraPoint(light.direction,[-.6,-.8,0]);
+ meshes[1].position.z=4;light.position.set(-10,8,3);verify([.6,.8,0,0]);
+ aim(a,new Vector3(6,0,0));cameraPoint(light.direction,[.6,-.8,0]);verify([0,.8,0,.6]);
+ assert.equal(scene.lights[0],light);cameraPoint(a,[3,4,0]);cameraPoint(b,[0,0,0]);
+}));
+
+test('Lighting transfer: point source orientation, range and intensity are independent at top-face points',()=>withScene(scene=>{
+ const lamp=new PointLight('lamp',new Vector3(0,4,0),scene);
+ const material=new StandardMaterial('neutral',scene);
+ const cubes=[0,4].map(x=>{const m=MeshBuilder.CreateBox('module',{size:1},scene);m.position.set(x,.5,0);m.material=material;return m;});
+ const geometry=cubes.map(m=>m.geometry),normal=Vector3.Up();
+ const points=cubes.map(m=>Vector3.TransformCoordinates(new Vector3(0,.5,0),m.computeWorldMatrix(true)));
+ for(const [x,range,intensity,distances,facing,attenuation,totals] of [
+  [0,6,1,[3,5],[1,.6],[.5,1/6],[.5,.1]],
+  [4,6,1,[5,3],[.6,1],[1/6,.5],[.1,.5]],
+  [4,4,1,[5,3],[.6,1],[0,.25],[0,.25]],
+  [4,4,2,[5,3],[.6,1],[0,.25],[0,.5]],
+ ]){
+  lamp.position.x=x;lamp.range=range;lamp.intensity=intensity;
+  points.forEach((p,i)=>{
+   const f=localFactors(lamp,p,normal);
+   near(f.distance,distances[i]);near(f.facing,facing[i]);near(f.attenuation,attenuation[i]);
+   near(lamp.intensity*f.facing*f.attenuation,totals[i]);
+   assert.equal(cubes[i].geometry,geometry[i]);assert.equal(cubes[i].material,material);
+  });
+  assert.equal(scene.lights[0],lamp);assert.equal(scene.lights.length,1);
+ }
+ near(localFactors(lamp,points[1],normal.negate()).facing,0);
+}));
+
+test('Lighting transfer: inverse spot angle, range sphere and exponent distinguish three floor points',()=>withScene(scene=>{
+ const light=new SpotLight('accent',new Vector3(0,4,0),new Vector3(0,-1,0),2*Math.atan(.5),2,scene);
+ light.intensity=1;
+ const floor=MeshBuilder.CreateGround('floor',{width:10,height:10},scene);
+ const geometry=floor.geometry,normal=Vector3.Up(),points=[0,1.5,2.5].map(x=>new Vector3(x,0,0));
+ near(light.angle*180/Math.PI,53.13010235415598);
+ for(const [range,exponent,expected] of [[10,2,[.6,.47020640225231314,0]],[4.2,2,[.04761904761904767,0,0]],[10,8,[.6,.3168545002198629,0]]]){
+  light.range=range;light.exponent=exponent;
+  const results=points.map(p=>spotFactors(light,p,normal));
+  assert.deepEqual(results.map(f=>f.inside),[true,true,false]);
+  results.forEach((f,i)=>near(f.total,expected[i]));
+  near(results[0].angular,1);near(results[1].distance,Math.sqrt(18.25));
+  near(results[1].angular,(4/Math.sqrt(18.25))**exponent);
+  assert.ok(results[2].distance<10);
+  near(4*Math.tan(light.angle/2),2);
+  if(range===4.2)near(Math.sqrt(light.range**2-16),1.28062484748657);
+  assert.equal(floor.geometry,geometry);assert.equal(scene.lights[0],light);
+  cameraPoint(light.position,[0,4,0]);cameraPoint(light.direction,[0,-1,0]);
+ }
+}));
+
+test('Lighting transfer: RGB products preserve material values and enabled state across intensity changes',()=>withScene(scene=>{
+ const light=new DirectionalLight('key',new Vector3(0,-1,0),scene);
+ const materials=[[.8,.5,.25],[.2,.6,1]].map((rgb,i)=>{const m=new StandardMaterial('material-'+i,scene);m.diffuseColor=new Color3(...rgb);return m;});
+ const colors=materials.map(m=>m.diffuseColor.clone());
+ const steps=[
+  [[1,1,1],.5,true,[[.4,.25,.125],[.1,.3,.5]]],
+  [[1,.4,.2],.5,true,[[.4,.1,.025],[.1,.12,.1]]],
+  [[1,.4,.2],2,true,[[1.6,.4,.1],[.4,.48,.4]]],
+  [[1,.4,.2],2,false,[[0,0,0],[0,0,0]]],
+  [[1,1,1],2,false,[[0,0,0],[0,0,0]]],
+  [[1,1,1],.5,true,[[.4,.25,.125],[.1,.3,.5]]],
+ ];
+ for(const [rgb,intensity,enabled,expected] of steps){
+  light.setEnabled(enabled);light.diffuse=new Color3(...rgb);light.intensity=intensity;
+  assert.equal(light.isEnabled(),enabled);
+  materials.forEach((m,i)=>{
+   const factor=light.isEnabled()?light.intensity*directFacing(Vector3.Up(),light.direction):0;
+   lightColorNear(m.diffuseColor.multiply(light.diffuse).scale(factor),expected[i]);
+   lightColorNear(m.diffuseColor,colors[i].asArray());
+  });
+  assert.equal(scene.lights[0],light);
+ }
+ lightColorNear(Color3.FromHexString('#ff8040'),[1,128/255,64/255]);
+ light.intensity=0;assert.equal(light.isEnabled(),true);
+}));
+
+test('Lighting transfer: explicit three-light modes preserve identities and isolate the local entrance accent',()=>withScene(scene=>{
+ const key=new DirectionalLight('key',new Vector3(0,-1,0),scene);key.intensity=.6;
+ const fill=new HemisphericLight('fill',Vector3.Up(),scene);fill.diffuse=new Color3(.4,.6,1);fill.groundColor=new Color3(.1,.1,.1);fill.intensity=.2;
+ const accent=new SpotLight('accent',new Vector3(0,4,0),new Vector3(0,-1,0),Math.PI/3,2,scene);accent.range=8;accent.intensity=.8;
+ const lights=[key,fill,accent],mat=new StandardMaterial('neutral',scene);mat.diffuseColor=new Color3(.5,.5,.5);
+ const plates=[0,4].map(x=>{const m=MeshBuilder.CreateGround('plate',{width:1,height:1},scene);m.position.x=x;m.material=mat;return m;});
+ const geometry=plates.map(m=>m.geometry),normal=Vector3.Up();
+ const apply=mode=>{key.setEnabled(mode!=='off');fill.setEnabled(mode==='key-fill'||mode==='all');accent.setEnabled(mode==='all');};
+ const contribution=p=>{
+  const e=key.diffuse.scale(key.isEnabled()?key.intensity*directFacing(normal,key.direction):0);
+  e.addInPlace(hemisphereRGB(fill,normal));
+  e.addInPlace(accent.diffuse.scale(spotFactors(accent,p,normal).total));
+  return mat.diffuseColor.multiply(e);
+ };
+ const both=[.34,.36,.4],all=[.54,.56,.6];
+ for(const [mode,count,p,q] of [
+  ['off',0,[0,0,0],[0,0,0]],['key',1,[.3,.3,.3],[.3,.3,.3]],['key-fill',2,both,both],
+  ['all',3,all,both],['all',3,all,both],['key-fill',2,both,both],
+ ]){
+  apply(mode);assert.equal(scene.lights.length,3);assert.equal(lights.filter(l=>l.isEnabled()).length,count);
+  lights.forEach((l,i)=>assert.equal(scene.lights[i],l));
+  lightColorNear(contribution(plates[0].position),p);lightColorNear(contribution(plates[1].position),q);
+  const local=spotFactors(accent,plates[1].position,normal);assert.ok(local.distance<accent.range);assert.equal(local.inside,false);
+  plates.forEach((m,i)=>{assert.equal(m.geometry,geometry[i]);assert.equal(m.material,mat);});
+ }
+ near(mat.maxSimultaneousLights,4);
+}));
