@@ -167,3 +167,82 @@ test('plan projects actual centers and footprints at equal X/Z scale',()=>{
   assert.ok(y-b.depth*7>=0&&y+b.depth*7<=236);
  }
 });
+
+test('Capstone transfer: full rover envelope includes rotated wheels and facade dimensions',()=>withOutpost(({scene})=>{
+ const parts=scene.meshes.filter(m=>m.name.startsWith('wheel-')||m.name.startsWith('rover-'));
+ assert.equal(parts.length,6);
+ const boxes=parts.map(bounds);
+ const min=[0,1,2].map(i=>Math.min(...boxes.map(b=>b.minimumWorld.asArray()[i])));
+ const max=[0,1,2].map(i=>Math.max(...boxes.map(b=>b.maximumWorld.asArray()[i])));
+ point(new Vector3(...min),[3.975,.4,-4.32]);
+ point(new Vector3(...max),[6.025,1.875,-2.68]);
+ assert.ok(min[0]>=-9&&max[0]<=9&&min[2]>=-6&&max[2]<=6);
+ const left=bounds(meshNamed(scene,'habitat-facade--1')),right=bounds(meshNamed(scene,'habitat-facade-1')),lintel=bounds(meshNamed(scene,'habitat-lintel'));
+ close(left.maximumWorld.x-left.minimumWorld.x,1.55);
+ close(right.maximumWorld.x-right.minimumWorld.x,1.55);
+ close(lintel.maximumWorld.y-lintel.minimumWorld.y,.8);
+ close(lintel.minimumWorld.y,2.2);close(lintel.centerWorld.y,2.6);
+}));
+
+test('Capstone transfer: local mast height change retains support, dependent parts and resource identities',()=>withOutpost(world=>{
+ const {scene}=world,mast=meshNamed(scene,'mast'),beacon=meshNamed(scene,'beacon'),antenna=meshNamed(scene,'antenna');
+ const initialHeight=layout.mast.height,base=layout.platform.height;
+ const initialAntennaOffset=antenna.position.y-(base+initialHeight);
+ close(initialAntennaOffset,-.65);
+ const meshes=[...scene.meshes],materials=[...scene.materials],lights=[...scene.lights],cameras=[...scene.cameras];
+ const geometry=meshes.map(m=>m.geometry),assigned=meshes.map(m=>m.material),positions=meshes.map(m=>m.position.asArray());
+ const modified=new Set([mast,beacon,antenna]);
+ const same=(actual,expected)=>{assert.equal(actual.length,expected.length);actual.forEach((v,i)=>assert.equal(v,expected[i]));};
+ const apply=height=>{mast.scaling.y=height/initialHeight;mast.position.y=base+height/2;beacon.position.y=base+height+.25;antenna.position.y=base+height+initialAntennaOffset;};
+ for(const [height,center,top,beaconY,scale] of [[4.8,2.8,5.2,5.45,1.2],[4.8,2.8,5.2,5.45,1.2],[4,2.4,4.4,4.65,1],[4.8,2.8,5.2,5.45,1.2],[4,2.4,4.4,4.65,1]]){
+  apply(height);close(mast.scaling.y,scale);close(mast.position.y,center);
+  close(bounds(mast).minimumWorld.y,.4);close(bounds(mast).maximumWorld.y,top);
+  close(beacon.position.y,beaconY);close(bounds(beacon).minimumWorld.y,top);
+  close(antenna.position.y,top-.65);
+  for(const m of modified){close(m.position.x,6);close(m.position.z,3);}
+  same(scene.meshes,meshes);same(scene.materials,materials);same(scene.lights,lights);same(scene.cameras,cameras);
+  meshes.forEach((m,i)=>{assert.equal(m.geometry,geometry[i]);assert.equal(m.material,assigned[i]);if(!modified.has(m))assert.deepEqual(m.position.asArray(),positions[i]);});
+  assert.equal(world.auditSnapshot().identities,true);
+ }
+}));
+
+test('Capstone transfer: spot direction and range are separately verified with positive and negative controls',()=>withOutpost(({scene})=>{
+ const spot=scene.getLightByName('entrance');assert.ok(spot);
+ const target=new Vector3(-3,.4,-3.7),offset=target.subtract(spot.position),distance=offset.length(),direction=offset.normalize();
+ close(distance,3.9446165846632035);point(direction,[0,-.8619342151577696,-.5070201265633939]);
+ const original={direction:spot.direction.clone(),angle:spot.angle,range:spot.range};
+ const inside=()=>Vector3.Dot(spot.direction.normalizeToNew(),direction)>=Math.cos(spot.angle/2)&&distance<spot.range;
+ assert.ok(inside(),'canonical direction reaches approach point');
+ spot.direction.copyFrom(direction);spot.angle=Math.PI/3;spot.range=8;assert.ok(inside());
+ spot.direction.copyFrom(direction.negate());assert.equal(inside(),false);
+ spot.direction.copyFrom(direction);spot.range=3;assert.equal(inside(),false);
+ spot.direction.copyFrom(original.direction);spot.angle=original.angle;spot.range=original.range;assert.ok(inside());
+}));
+
+test('Capstone transfer: accumulating door angle is detected even with an invariant hinge; updates retain manual camera pose',()=>withOutpost(world=>{
+ const {scene}=world,door=meshNamed(scene,'airlock'),camera=scene.activeCamera,beacon=meshNamed(scene,'beacon');
+ const hinge=new Vector3(-.45,0,0),edge=new Vector3(.45,0,0),expectedHinge=[-3.45,1.3,-1.6];
+ const read=v=>Vector3.TransformCoordinates(v,door.computeWorldMatrix(true));
+ const geometry=door.geometry,material=door.material,meshes=[...scene.meshes];
+ const refs=()=>{assert.equal(door.geometry,geometry);assert.equal(door.material,material);assert.equal(scene.meshes.length,meshes.length);scene.meshes.forEach((m,i)=>assert.equal(m,meshes[i]));assert.ok(world.auditSnapshot().identities);};
+ // Deliberate negative control in the disposable scene, not a production change.
+ door.rotation.y=0;
+ for(const [angle,expected] of [[Math.PI/2,[-3.45,1.3,-2.5]],[Math.PI,[-4.35,1.3,-1.6]]]){
+  door.rotation.y+=Math.PI/2;close(door.rotation.y,angle);point(read(hinge),expectedHinge);point(read(edge),expected);refs();
+ }
+ world.update(defaults());camera.alpha=-.9;camera.beta=.85;camera.radius=26;
+ const pose=[camera.alpha,camera.beta,camera.radius];
+ let settings={...defaults()};
+ for(const [patch,angle,expected] of [[{lighting:'night'},0,[-2.55,1.3,-1.6]],[{doorOpen:true},Math.PI/2,[-3.45,1.3,-2.5]],[{doorOpen:true},Math.PI/2,[-3.45,1.3,-2.5]],[{beacon:false},Math.PI/2,[-3.45,1.3,-2.5]],[{wireframe:true},Math.PI/2,[-3.45,1.3,-2.5]],[{lighting:'day'},Math.PI/2,[-3.45,1.3,-2.5]],[{doorOpen:false},0,[-2.55,1.3,-1.6]],[{doorOpen:false},0,[-2.55,1.3,-1.6]]]){
+  settings={...settings,...patch};world.update(settings);
+  close(door.rotation.y,angle);point(read(hinge),expectedHinge);point(read(edge),expected);refs();
+  [camera.alpha,camera.beta,camera.radius].forEach((v,i)=>close(v,pose[i]));
+  assert.equal(beacon.isEnabled(),settings.beacon);
+  assert.equal(material.wireframe,settings.wireframe);
+  close(scene.getLightByName('sun').intensity,lighting[settings.lighting].key);
+ }
+ camera.inertialAlphaOffset=.25;camera.inertialPanningX=.2;
+ world.resetView();
+ close(camera.alpha,views.overview.alpha*Math.PI/180);close(camera.inertialAlphaOffset,0);close(camera.inertialPanningX,0);
+ assert.equal(beacon.isEnabled(),false);assert.equal(material.wireframe,true);close(door.rotation.y,0);refs();
+}));
