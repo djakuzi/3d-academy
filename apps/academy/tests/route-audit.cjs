@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const {deployment}=require('../../../scripts/platform/deployment.cjs');
+const formativeChecks=require('./beginner-formative-checks.json');
 const {auditUiNavigation}=require('./ui-navigation-audit.cjs');
 const {auditUiLessons,auditLessonLinks}=require('./ui-lesson-audit.cjs');
 const {auditUiLabs}=require('./ui-lab-audit.cjs');
@@ -103,7 +104,50 @@ async function auditRoutes(browser,address,output){
       row.editHref=await edit.getAttribute('href',{timeout:10000});
       row.editValid=row.editHref===deployment.repositoryUrl+'/edit/main/courses/babylon/curriculum/'+route.source;
      }
-     if(route.id.startsWith('beginner-')&&route.source?.endsWith('.mdx'))row.lessonNavigation=await auditLessonLinks(page,route.id,address);
+     if(route.id.startsWith('beginner-')&&route.source?.endsWith('.mdx')){
+      row.lessonNavigation=await auditLessonLinks(page,route.id,address);
+      const expected=formativeChecks[route.id]??0;
+      const quiz=page.getByRole('region',{name:'Самопроверка',exact:true});
+      assert.equal(await quiz.count(),expected?1:0,route.id+' formative form count');
+      row.formativeQuestions=expected;
+      if(expected){
+       await quiz.waitFor({state:'visible'});
+       const groups=quiz.locator('fieldset');
+       assert.equal(await groups.count(),expected,route.id+' question count');
+       for(let i=0;i<expected;i++){
+        const group=groups.nth(i);
+        assert.ok((await group.locator('legend').innerText()).trim(),route.id+' missing question label');
+        assert.ok(await group.getByRole('radio').count()>=2,route.id+' missing choices');
+       }
+       const submit=quiz.getByRole('button',{name:'Проверить ответы',exact:true});
+       assert.equal(await submit.isDisabled(),true);
+       // Exercise the longest concluding form at both viewport sizes.
+       if(route.id==='beginner-materials-wireframe'){
+        const snapshot=()=>page.evaluate(()=>localStorage.getItem('3d-academy:progress:v2:babylon'));
+        const before=await snapshot();
+        for(let i=0;i<expected;i++){
+         const radio=groups.nth(i).getByRole('radio').first();
+         await radio.focus();await radio.press('Space');assert.equal(await radio.isChecked(),true);
+        }
+        assert.equal(await submit.isEnabled(),true);
+        await submit.focus();await submit.press('Enter');
+        const result=quiz.getByRole('status').filter({hasText:'Результат:'});
+        await result.waitFor();
+        await page.waitForFunction(()=>document.activeElement?.textContent?.includes('Результат:'));
+        assert.equal(await quiz.locator('.academy-quiz-feedback').count(),expected);
+        assert.equal(await snapshot(),before,'Form must not grant progress');
+        await result.scrollIntoViewIfNeeded();
+        await page.screenshot({path:path.join(output,mode.name+'-formative-long-result.png'),animations:'disabled'});
+        const retry=quiz.getByRole('button',{name:'Заново',exact:true});
+        await retry.focus();await retry.press('Enter');
+        await page.waitForFunction(()=>document.activeElement===document.querySelector('[aria-label="Самопроверка"] input[type=radio]'));
+        assert.equal(await quiz.locator('input:checked').count(),0);
+        assert.equal(await result.count(),0);
+        assert.equal(await submit.isDisabled(),true);
+        row.formativeInteraction='submit-feedback-focus-retry-no-progress';
+       }
+      }
+     }
      row.errors=[...errors];
      if(screenshots.has(route.id)||row.overflow||row.errors.length||row.http!==200){
       if(screenshots.has(route.id)){const experiment=page.locator('.academy-lab,.academy-experiment').first();if(await experiment.count())await experiment.scrollIntoViewIfNeeded();}

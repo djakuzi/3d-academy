@@ -1,0 +1,15 @@
+{
+  "beginner-introduction-graphics": 2,
+  "beginner-introduction-babylon": 2,
+  "beginner-getting-started-minimal-app": 2,
+  "beginner-engine-scene-dispose": 3,
+  "beginner-mathematics-angles": 4,
+  "beginner-geometry-meshbuilder": 4,
+  "beginner-transformations-composition": 5,
+  "beginner-cameras-camera-controls": 6,
+  "beginner-lighting-light-combination": 6,
+  "beginner-materials-wireframe": 7,
+  "beginner-debugging-basic-metrics": 5,
+  "beginner-practice-reproduce": 4,
+  "beginner-final-project-review": 3
+}
