@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {mkdtempSync,mkdirSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
-import {releaseErrors,publicationErrors,releasePolicy,loadReleaseCourses} from './release-gate.mjs';
+import {releaseErrors,publicationErrors,releasePolicy,loadReleaseCourses,temporaryPlanErrors} from './release-gate.mjs';
 const babylon=loadRegisteredCourse('babylon');
 // The gate consumes descriptor and curriculum only. Do not clone the loader's
 // URL object (curriculumRoot), which Node 22 does not structured-clone.
@@ -82,4 +85,18 @@ test('invalid course identity, extra, duplicate, planned and missing release ent
  f.courses[0].descriptor.status='planned';
  assert.match(releaseErrors(f.courses,f.policy).join('\n'),/Invalid or duplicate available course/);
  assert.match(releaseErrors([],f.policy).join('\n'),/Missing available course set/);
+});
+
+test('temporary work must be removed before publication, not before content verification',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'academy-plan-gate-'));
+ try{
+  const plans=join(dir,'plans');
+  assert.deepEqual(temporaryPlanErrors(plans),[]);
+  mkdirSync(plans);
+  writeFileSync(join(plans,'working.md'),'Temporary evidence');
+  assert.match(temporaryPlanErrors(plans).join('\n'),/archived and removed before publication/);
+  assert.deepEqual(releaseErrors([babylon]),[]);
+  rmSync(plans,{recursive:true});
+  assert.deepEqual(temporaryPlanErrors(plans),[]);
+ }finally{rmSync(dir,{recursive:true,force:true});}
 });

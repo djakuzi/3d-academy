@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {validateAcademy} from '../../../packages/learning-core/core.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
@@ -64,6 +64,11 @@ export function publicationErrors(courses,policy=releasePolicy){
  return errors;
 }
 
+// Temporary work is allowed during verification but never in a publication candidate.
+export function temporaryPlanErrors(planPath=new URL('../../../plans',import.meta.url)){
+ return existsSync(planPath)?['Temporary working plans must be archived and removed before publication: plans/']:[];
+}
+
 // Production verification adapters are explicit; no synthetic registrations
 // or fallback verifier may grant release approval.
 const releaseVersionAdapters=Object.freeze([
@@ -81,7 +86,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   if(args.length>1||(args.length===1&&args[0]!=='--content-only'))throw Error('Expected no arguments (publication gate) or --content-only');
   const courses=loadReleaseCourses();
   const contentOnly=args[0]==='--content-only';
-  const errors=contentOnly?releaseErrors(courses):publicationErrors(courses);
+  const errors=contentOnly?releaseErrors(courses):[...publicationErrors(courses),...temporaryPlanErrors()];
   if(errors.length)throw Error(errors.join('\n'));
   console.log('Release '+(contentOnly?'content':'publication')+' gate: '+releasePolicy.target+'; '+courses.map(course=>course.descriptor.id).join(', ')+(contentOnly?' (no publication authorization).':' approved.'));
  }catch(error){console.error(error.message);process.exitCode=1;}
