@@ -122,7 +122,7 @@
 | engine-scene | 6 | Содержательно переработаны 6/6 | be876b8 / 410d8cf / eadd7ad и текущий срез; CI/v2 открыты |
 | mathematics | 8 | Содержательно переработаны 8/8 | 7b66cc0–26b4535 и текущий срез angles; CI/v2 открыты |
 | geometry | 6 | Содержательно переработаны 6/6 | 89fe84f–d9da890 и текущий срез meshbuilder; CI/v2 открыты |
-| transformations | 7 | Переработаны Position, Rotation, Scaling, nonuniform (4/7) | 43d8f28 / 8657e7c / 519f491 и текущий срез; CI/v2 открыты |
+| transformations | 7 | Переработаны Position, Rotation, Scaling, nonuniform, spaces (5/7) | 43d8f28–4d6c625 и текущий срез; CI/v2 открыты |
 | cameras | 9 | Ожидает | — |
 | lighting | 7 | Ожидает | — |
 | materials | 8 | Ожидает | — |
