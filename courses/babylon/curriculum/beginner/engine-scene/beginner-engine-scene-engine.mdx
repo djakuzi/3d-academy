@@ -6,7 +6,6 @@ sidebar_position: 1
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 
 
 # Engine
@@ -125,8 +124,6 @@ console.log('context antialias:', gl?.getContextAttributes()?.antialias);
 Представьте, что в первом проекте обработчик выбора цвета каждый раз создаёт ещё один Engine и новую Scene для того же canvas. Предложите исправление, сохраняющее существующие ресурсы. Затем определите, что нужно проверить, если после исправления цвет не меняется на экране, хотя свойство материала получает новое значение. Отделите настройку графического контекста, данные сцены и формирование кадров.
 
 <details><summary>Критерии</summary>Engine и Scene создаются один раз для данного экземпляра приложения, обработчик меняет материал существующего Mesh. Проверяем, что сцена связана с исходным Engine, число сцен и активных callbacks не увеличивается, а следующий render использует изменённый материал. Если кадры не формируются, исследуем render loop, а если свойство записано не тому материалу — связь Mesh и Material. Менять настройки контекста или пересоздавать Engine для смены цвета не нужно. Если контекст потерян или инициализация не удалась, это отдельная проблема жизненного цикла.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что является ответственностью Engine?",options:["Хранение товарной корзины","Управление графическим backend","Определение всех объектов мира"],answer:1,explanation:"Engine предоставляет графическую инфраструктуру; мир описывает Scene."},{prompt:"Нужно ли пересоздавать Engine при смене цвета материала?",options:["Да","Нет","Только при 60 FPS"],answer:1,explanation:"Меняется состояние материала, а не владелец графического контекста."}]} />
 
 ## Главное
 

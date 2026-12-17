@@ -6,7 +6,6 @@ sidebar_position: 2
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 
 
 # Scene
@@ -92,8 +91,6 @@ Dispose не равен hide. Если объект нужен позже, ег�
 После проверки отключения и включения в основной задаче сохраните ссылку на small. В отдельной временной копии приложения выполните один раз small.dispose() после того, как убедились, что оба куба видны. До вызова предскажите результат поиска по имени, количество объектов и состояние исходной ссылки. После вызова проверьте число scene.meshes, результат getMeshByName('small'), small.isDisposed() и следующий кадр. Не вызывайте методы изменения уничтоженного объекта и не используйте повторно его ресурсы. Удалите экспериментальный код и восстановите исходный проект.
 
 <details><summary>Критерии</summary>До удаления два Mesh, после удаления один. Поиск по уникальному в данном примере имени small возвращает null; сохранённая ссылка всё ещё существует в JavaScript, но isDisposed() возвращает true. После нового кадра виден только первый куб. Отдельно объясните, почему это отличается от setEnabled(false): при отключении объект остаётся зарегистрированным и может быть снова включён. Не делайте вывод об освобождении всех материалов или всей GPU-памяти по одному счётчику Mesh.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что показывает scene.meshes.length?",options:["Число зарегистрированных Mesh","Число пикселей","Число draw calls"],answer:0,explanation:"Коллекция сцены не является счётчиком команд отрисовки."},{prompt:"Уничтожает ли setEnabled(false) объект?",options:["Да","Нет"],answer:1,explanation:"Отключение обратимо и не является освобождением ресурса."}]} />
 
 ## Главное
 

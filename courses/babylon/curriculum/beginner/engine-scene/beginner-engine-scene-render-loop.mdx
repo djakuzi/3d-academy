@@ -6,7 +6,6 @@ sidebar_position: 3
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import FrameLoopLab from '@site/src/generated/babylon-runtime/demonstrations/engine-scene/FrameLoopLab';
 
 # Render loop
@@ -80,8 +79,6 @@ stopRenderLoop останавливает указанный callback, но не
 Представьте, что обработчик Resume каждый раз передаёт новую стрелочную функцию, вызывающую scene.render(), а Pause передаёт ещё одну новую функцию с тем же телом. Объясните, почему этот код может продолжать рисовать после Pause. Предскажите результат исправления для последовательности Pause → Pause → Resume → Resume → Pause. Запишите ожидаемое количество зарегистрированных callbacks после каждого действия, затем проверьте его на своём решении. Между первым и последним действием измените положение куба на паузе, не вызывая scene.render() вручную.
 
 <details><summary>Критерии</summary>Функции с одинаковым текстом имеют разные ссылки. Правильный вариант использует исходный render и флаг running. В последовательности ожидаются 0, 0, 1, 1, 0 активных callbacks. Состояние куба может измениться при нуле callbacks; после возобновления новая позиция участвует в отрисовке. Scene и Engine остаются прежними. Повторный запуск после dispose не входит в эту задачу: освобождённый экземпляр нельзя считать готовым к возобновлению.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что делает stopRenderLoop(render)?",options:["Уничтожает Scene","Останавливает указанный callback","Удаляет canvas"],answer:1,explanation:"Это управление кадрами, а не освобождение мира."},{prompt:"Почему нельзя передать новую стрелочную функцию вместо прежней?",options:["У функций разная идентичность","TypeScript запрещает стрелочные функции","GPU не поддерживает числа"],answer:0,explanation:"Отмена использует ссылку на зарегистрированную функцию."}]} />
 
 ## Главное
 

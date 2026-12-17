@@ -6,7 +6,6 @@ sidebar_position: 5
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import ResizeLab from '@site/src/generated/babylon-runtime/demonstrations/engine-scene/ResizeLab';
 
 # Resize и Canvas
@@ -103,8 +102,6 @@ engine.resize();
 В интерфейсе просмотрщика canvas имеет размер 960 × 540 CSS-пикселей, буфер — 1920 × 1080. После открытия панели CSS-размер становится 640 × 540, а буфер остаётся прежним. Определите, что произошло с пропорциями вывода, и предложите проверку, не меняя размеры Mesh или камеру вручную. Затем рассчитайте целевой буфер при сохранении эффективного отношения 2 пикселя буфера на один CSS-пиксель и число пикселей в нём.
 
 <details><summary>Критерии</summary>Прежний буфер имеет aspect 16:9, новая CSS-область — 32:27. Если прежнее изображение растягивается на новую область, оно искажается. Проверяем уведомление ResizeObserver, вызов engine.resize() и фактические размеры после кадра. При эффективном отношении 2 ожидаем 1280 × 1080, то есть 1 382 400 пикселей. Это расчёт для выбранного отношения, а не гарантия фактической конфигурации. Не пересоздаём Engine и не меняем геометрию куба для исправления несогласованных размеров.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что определяет canvas.clientWidth?",options:["CSS-размер элемента","Число вершин","Размер GPU-буфера во всех случаях"],answer:0,explanation:"clientWidth — размер layout."},{prompt:"Как обнаружить изменение размера контейнера без window resize?",options:["ResizeObserver","MeshBuilder","Light"],answer:0,explanation:"ResizeObserver наблюдает размер элемента."}]} />
 
 ## Главное
 
