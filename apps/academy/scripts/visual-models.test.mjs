@@ -17,6 +17,16 @@ test('projection uses the same three vertices and preserves ray direction',()=>{
  assert.equal(raster.length,144);
  assert.ok(raster.some(Boolean)&&raster.some(x=>!x));
 });
+test('Introduction frame: worked vertices, exact coverage and a new pair on the same ray',()=>{
+ const projected=frameProjection();
+ const expected=[[.25,.25],[.8,.325],[.5-.35/3,.5+1/3]];
+ for(let i=0;i<3;i++)for(let axis=0;axis<2;axis++)close(projected[i][axis],expected[i][axis]);
+ assert.equal(coverage(projected,frameResolution).filter(Boolean).length,23);
+ const p=projectPoint([.6,.3,2]),q=projectPoint([1.2,.6,4]);
+ for(const point of [p,q]){close(point[0],.8);close(point[1],.35);}
+ // Identical projected positions do not encode which original depth was smaller.
+ assert.deepEqual(p,q);
+});
 test('handedness reverses Z coordinates and axis, not physical P',()=>{
  for(let z=-3;z<=3;z++){
   const lh=handednessPoint(z,false),rh=handednessPoint(z,true);
