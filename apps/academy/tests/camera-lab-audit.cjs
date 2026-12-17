@@ -56,6 +56,27 @@ async function auditProjection(args){
  const slider=async(key,label,value)=>{await setSlider(lab,label,value);expected[key]=value;};
  const projection=async(name)=>{await lab.getByRole('button',{name:name==='perspective'?'Perspective':'Orthographic',exact:true}).click();expected.projection=name;};
  const start=await record('initial');
+ // Exercise the perspective lesson's actual Distance 7 → 12 comparison.
+ // Keep this paired evidence separate from the existing 12-state audit.
+ await slider('distance','Расстояние камеры',12);
+ const perspectiveFar=await waitFrame(args);
+ validateProjection(perspectiveFar,expected,first);
+ vec(perspectiveFar.snapshot.matrix,start.snapshot.matrix);
+ const flatHeights=frame=>{
+  const {snapshot}=frame;
+  const scale=snapshot.matrix[5]/2;
+  return ['near','far'].map(name=>{
+   const [min,max]=snapshot.objects.find(o=>o.name===name).depth;
+   return 1.5*scale/((min+max)/2);
+  });
+ };
+ const initialHeights=flatHeights(start),distantHeights=flatHeights(perspectiveFar);
+ near(initialHeights[0]/initialHeights[1],11/7);
+ near(distantHeights[0]/distantHeights[1],16/12);
+ assert.ok(distantHeights.every((h,i)=>h<initialHeights[i]));
+ assert.ok(distantHeights[0]/distantHeights[1]<initialHeights[0]/initialHeights[1]);
+ const perspectiveDistance={initialHeights,distantHeights,expected:{...expected},frame:perspectiveFar,file:await capture(args,'camera-projection-perspective-distance12')};
+ await slider('distance','Расстояние камеры',7);
  await slider('target','Target X',2);await record('target-right');
  await slider('target','Target X',-2);await record('target-left');
  await slider('target','Target X',0);
@@ -83,7 +104,7 @@ async function auditProjection(args){
  await lab.getByRole('button',{name:'Сброс',exact:true}).click();
  Object.assign(expected,{projection:'perspective',distance:7,target:0,fov:55,span:6,nearZ:.1,farZ:30});
  const reset=await record('reset');vec(reset.snapshot.matrix,start.snapshot.matrix);
- return {states,resize:{...resize,smaller,restored}};
+ return {states,perspectiveDistance,resize:{...resize,smaller,restored}};
 }
 async function auditNavigation(args){
  const {lab,canvas,positionCanvas}=args,page=canvas.page(),states=[];
