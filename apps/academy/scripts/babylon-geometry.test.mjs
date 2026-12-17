@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {NullEngine,Scene,MeshBuilder,VertexBuffer,VertexData,Vector3,Axis,Space,StandardMaterial} from '@babylonjs/core';
+import {NullEngine,Scene,MeshBuilder,VertexBuffer,VertexData,Vector3,Axis,Space,StandardMaterial,ArcRotateCamera} from '@babylonjs/core';
 function withScene(run){const engine=new NullEngine();const scene=new Scene(engine);try{return run(scene);}finally{try{scene.dispose();}finally{engine.dispose();}}}
 const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-5,`${actual} != ${expected}`);
 const point=(actual,expected)=>actual.asArray().forEach((v,i)=>near(v,expected[i]));
@@ -85,6 +85,26 @@ test('first mesh lesson: source dimensions, world dimensions and separation',()=
  const left=dimensions(one),right=dimensions(two);
  point(left.local,[1,1,1]);point(left.world,[2,2,2]);point(right.world,[2,2,2]);
  near(right.min-left.max,2);
+ // Repeated assignment is absolute, and changing the observer does not change world dimensions.
+ const camera=new ArcRotateCamera('observer',-Math.PI/2,Math.PI/3,10,Vector3.Zero(),scene);
+ const count=scene.meshes.length,geometry=one.geometry;
+ const positions=Array.from(one.getVerticesData(VertexBuffer.PositionKind));
+ one.scaling.setAll(2);
+ point(dimensions(one).world,[2,2,2]);
+ point(one.scaling,[2,2,2]);
+ camera.radius=20;camera.getViewMatrix(true);
+ point(dimensions(one).world,[2,2,2]);
+ point(dimensions(two).world,[2,2,2]);
+ near(dimensions(two).min-dimensions(one).max,2);
+ assert.equal(scene.meshes.length,count);
+ assert.equal(one.geometry,geometry);
+ assert.deepEqual(Array.from(one.getVerticesData(VertexBuffer.PositionKind)),positions);
+ // Non-uniform scale changes the dimensions of the existing box, not the source geometry.
+ const source=large.geometry;
+ large.scaling.set(2,1,.5);
+ point(dimensions(large).local,[1.5,1.5,1.5]);
+ point(dimensions(large).world,[3,1.5,.75]);
+ assert.equal(large.geometry,source);
 }));
 
 
