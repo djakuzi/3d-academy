@@ -179,6 +179,29 @@ async function auditScratchSetup({root,browser,preview,report}){
  assert.deepEqual(evidence.versions,{'@babylonjs/core':core,typescript:ts,vite});
  evidence.cleanInstall=npm(['ci']);
  evidence.initialBuild=npm(['run','build']);
+ // Exercise the lesson's controlled manifest/lock mismatch only in the scratch project.
+ const manifestPath=path.join(dir,'package.json'),lockPath=path.join(dir,'package-lock.json');
+ const originalManifest=await fs.readFile(manifestPath,'utf8'),originalLock=await fs.readFile(lockPath,'utf8');
+ const mismatched=JSON.parse(originalManifest);
+ assert.equal(mismatched.dependencies['@babylonjs/core'],'9.39.0');
+ mismatched.dependencies['@babylonjs/core']='9.38.0';
+ try{
+  await fs.writeFile(manifestPath,JSON.stringify(mismatched,null,2)+'\n');
+  let failure;
+  try{npm(['ci']);}catch(error){failure=error;}
+  assert.ok(failure&&Number.isInteger(failure.status)&&failure.status!==0,'Expected npm ci to reject manifest/lock mismatch');
+  const diagnostic=String(failure.stdout||'')+String(failure.stderr||'');
+  assert.match(diagnostic,/EUSAGE/i);
+  assert.match(diagnostic,/lock file|lockfile|in sync/i);
+  assert.match(diagnostic,/@babylonjs\/core@9\.39\.0/);
+  assert.match(diagnostic,/@babylonjs\/core@9\.38\.0/);
+  evidence.expectedLockFailure={status:failure.status,output:diagnostic};
+  assert.equal(await fs.readFile(lockPath,'utf8'),originalLock,'Failed npm ci must not rewrite lock');
+ }finally{await fs.writeFile(manifestPath,originalManifest);}
+ evidence.restoredInstall=npm(['ci']);
+ assert.equal(await fs.readFile(lockPath,'utf8'),originalLock,'Restored npm ci must not rewrite lock');
+ assert.equal(JSON.parse(await fs.readFile(path.join(dir,'node_modules/@babylonjs/core/package.json'),'utf8')).version,core);
+ evidence.lockUnchanged=true;
  const entry=path.join(dir,'src/main.ts'),original=await fs.readFile(entry,'utf8');
  try{
   await fs.writeFile(entry,original+"\nconst typeProbe: number = 'text';\n");
