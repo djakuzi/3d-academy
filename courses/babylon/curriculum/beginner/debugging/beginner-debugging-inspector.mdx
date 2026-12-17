@@ -6,7 +6,6 @@ sidebar_position: 1
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 
 
 # Babylon.js Inspector
@@ -190,8 +189,6 @@ function dispose(): Promise<void> {
 Закройте Inspector отдельно от приложения, убедитесь в продолжении кадров и реакции камеры. Перезагрузите страницу без изменения исходника. Предскажите, какое значение Scaling X восстановится. Затем устраните ошибку в src/world.ts, снова запустите проект и проверьте, что правильная ширина сохраняется после перезагрузки.
 
 <details><summary>Критерии</summary>До временного исправления scaling = (2; 1; 1), расчётная мировая ширина куба 3. После редактирования Inspector scaling = (1; 1; 1), ширина 1,5. Исходная геометрия, 24 записи вершин, 36 индексов, ссылка на surface, position и параметры камеры не меняются во время изменения Scaling X. Перезагрузка неизменённого исходника восстанавливает scaling.x = 2. После удаления ошибочной строки из исходника и новой загрузки scaling.x = 1. При закрытии только Inspector Scene и Engine остаются живыми; при явном завершении приложения освобождение токена ожидается до Scene и Engine. Сохраните версию пакетов, значения до и после, краткое объяснение причины, результат npm run build и наблюдение после перезагрузки. Если проверен только Playground, не засчитывайте локальную установку и освобождение токена как проверенные.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что следует проверить первым при исчезновении одного Mesh?",options:["Наличие и состояние объекта в Scene Explorer","Переустановить все зависимости"],answer:0,explanation:"Сначала локализуйте проблему."},{prompt:"Как закрыть Inspector V2, созданный через ShowInspector?",options:["await inspector.dispose()","engine.dispose() обязательно"],answer:0,explanation:"Токен Inspector управляет собственным жизненным циклом."}]} />
 
 ## Главное
 

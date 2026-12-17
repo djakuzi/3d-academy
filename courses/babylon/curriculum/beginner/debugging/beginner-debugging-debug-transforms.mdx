@@ -6,7 +6,6 @@ sidebar_position: 4
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import BrokenScene from '@site/src/generated/babylon-runtime/demonstrations/debugging/BrokenScene';
 
 # Диагностика трансформаций
@@ -113,8 +112,6 @@ function inspectPoint(mesh: Mesh, local: Vector3, expected: Vector3) {
 После исправления pivot создайте вторую неисправность: задайте rotation.y = 90 вместо π/2. Проверьте обе точки. Исправьте только угол, затем повторите правильную настройку дважды. Не меняйте камеру, размер двери или position для компенсации ошибки. Сравните результаты с исходной Geometry и ссылками ресурсов.
 
 <details><summary>Критерии</summary>При неправильном центральном pivot и π/2 абсолютный pivot остаётся (4; 1; −2), физическая петля находится в (4; 1; −0,5), свободный край — в (4; 1; −3,5). После установки правильного pivot H = (2,5; 1; −2) остаётся неизменной во всех проверках. Свободный край при 0° равен (5,5; 1; −2), при 45° — (2,5 + 3/√2; 1; −2 − 3/√2), при 90° — (2,5; 1; −5), при −90° — (2,5; 1; 1). При ошибочном угле 90 радианов свободный край приблизительно (1,155779; 1; −4,681990), петля по-прежнему неподвижна. Это позволяет отличить ошибку угла от ошибки pivot. При правильном угле обе точки совпадают с ожидаемыми с допуском 0,00001. Ссылки Mesh, Geometry и Material и данные вершин и индексов сохраняются; изменение угла не создаёт новый ресурс. Не считайте изменение геометрического центра при повороте вокруг смещённой петли ошибкой само по себе.</details>
-
-<KnowledgeCheck questions={[{prompt:"Какой угол соответствует 90°?",options:["Math.PI / 2","90","Math.PI"],answer:0,explanation:"Babylon.js ожидает радианы."},{prompt:"Как проверить мировой pivot?",options:["getAbsolutePivotPoint()","getTotalIndices()"],answer:0,explanation:"Метод возвращает точку в мировом пространстве."}]} />
 
 ## Главное
 
