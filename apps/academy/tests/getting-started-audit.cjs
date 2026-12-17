@@ -26,7 +26,7 @@ async function prepare(root,data){
   const dir=path.join(root,c.id);await fs.mkdir(path.join(dir,'src'),{recursive:true});
   await Promise.all([
    fs.writeFile(path.join(dir,'index.html'),substitute(c.html,'src="/src/main.ts"','src="./src/main.ts"')),
-   fs.writeFile(path.join(dir,'src/main.ts'),c.main+'\n'+data.probe+'\n'),
+   fs.writeFile(path.join(dir,'src/main.ts'),c.main+'\n'+data.probe+'\n'+(c.extraProbe||'')+'\n'),
    fs.writeFile(path.join(dir,'src/world.ts'),c.world),
    fs.writeFile(path.join(dir,'src/style.css'),data.css),
    fs.writeFile(path.join(dir,'tsconfig.json'),data.tsconfig),
@@ -287,7 +287,8 @@ async function main(){
     }
     await page.waitForFunction(()=>typeof window.__qaReadScene==='function',undefined,{timeout:60000});
     const read=()=>page.evaluate(()=>window.__qaReadScene());
-    if(c.id!=='no-loop')await page.waitForFunction(()=>window.__qaReadScene().frames>=2,undefined,{timeout:60000});
+    const withoutLoop=c.id==='no-loop'||c.id==='second-mesh-no-loop';
+    if(!withoutLoop)await page.waitForFunction(()=>window.__qaReadScene().frames>=2,undefined,{timeout:60000});
     // A completed render loop can still contain only clearColor while its
     // material effects compile. CI #348 captured that state in materials-emissive.
     // Wait for actual scene readiness and subsequent frames, not a pixel-based retry.
@@ -300,8 +301,14 @@ async function main(){
     const state=await read();row.state=state;row.title=await page.title();row.browser=await page.evaluate(()=>navigator.userAgent);
     assert.equal(state.camera,'camera');assert.ok(state.css.every(v=>v>0)&&state.buffer.every(v=>v>0));
     const canvas=page.locator('#renderCanvas');
-    if(c.id==='no-loop'){
-     await page.waitForTimeout(500);assert.equal((await read()).frames,0);assert.equal(state.meshes.length,1);
+    if(withoutLoop){
+     await page.waitForTimeout(500);assert.equal((await read()).frames,0);assert.equal(state.meshes.length,c.id==='no-loop'?1:2);
+     if(c.id==='second-mesh-no-loop'){
+      const m=await page.evaluate(()=>window.__qaMinimal());
+      assert.equal(m.frames,0);assert.equal(m.loops,0);assert.equal(m.scenes,1);assert.equal(m.meshes,2);
+      assert.equal(m.separate,true);assert.equal(m.identities,true);
+      row.minimalApp={withoutLoop:m};
+     }
     }else{
      const bg=state.clear.slice(0,3).map(v=>Math.round(v*255));
      const shot=await sample(page,canvas,c.id+'.png',bg);row.files.push(shot);
@@ -365,6 +372,21 @@ async function main(){
       await drag(page,canvas);await page.waitForTimeout(500);vector((await read()).orbit,state.orbit);
      }else if(c.id==='second-mesh'){
       assert.equal(state.meshes.length,2);assert.equal(c.main,data.cases[0].main);
+      const readMinimal=()=>page.evaluate(()=>window.__qaMinimal());
+      const initial=await readMinimal();
+      assert.equal(initial.loops,1);assert.equal(initial.scenes,1);assert.equal(initial.meshes,2);
+      assert.equal(initial.separate,true);assert.equal(initial.identities,true);
+      vector(initial.firstColor,[.22,.72,.63]);vector(initial.secondColor,[1,.35,.08]);
+      assert.ok(shot.orange>10&&shot.teal>20,'Both independently colored meshes must be visible');
+      await page.evaluate(()=>window.__qaChangeSecondColor());
+      await page.waitForFunction(frame=>window.__qaMinimal().frames>frame,initial.frames);
+      const after=await readMinimal();
+      vector(after.firstColor,initial.firstColor);vector(after.secondColor,[.2,.3,.9]);
+      assert.equal(after.loops,1);assert.equal(after.scenes,1);assert.equal(after.meshes,2);
+      assert.equal(after.identities,true);assert.equal(after.separate,true);
+      assert.deepEqual((await read()).meshes,state.meshes);
+      row.minimalApp={initial,after};
+      row.files.push(await sample(page,canvas,'second-mesh-independent-color.png',bg));
      }else if(c.id==='engine-aa-off'){
       assert.equal(state.engine.scenes,1);assert.equal(state.engine.antialias,false);
       assert.equal(state.engine.webGL,baseline.engine.webGL);assert.deepEqual(state.buffer,baseline.buffer);assert.deepEqual(state.orbit,baseline.orbit);

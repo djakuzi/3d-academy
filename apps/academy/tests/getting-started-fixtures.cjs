@@ -41,6 +41,26 @@ async function variants(){
  ].join('\n'));
  const insertBeforeReturn=extra=>substitute(world,'    return { scene, camera, light, mesh, material };',extra+'\n    return { scene, camera, light, mesh, material };');
  const base={main,world,html};
+ const secondWorld=insertBeforeReturn([
+  "    const second = MeshBuilder.CreateBox('second', { size: .75 }, scene);",
+  "    second.position.x = -2;",
+  "    const secondMaterial = new StandardMaterial('second-surface', scene);",
+  "    secondMaterial.diffuseColor = new Color3(1,.35,.08);",
+  "    second.material = secondMaterial;",
+  "    camera.alpha = -Math.PI / 2; camera.radius = 7;"
+ ].join('\n'));
+ const minimalProbe=[
+  "import { StandardMaterial } from '@babylonjs/core';",
+  "const qaFirst = world.mesh, qaSecond = scene.getMeshByName('second');",
+  "if (!qaSecond || !(qaSecond.material instanceof StandardMaterial)) throw Error('Second mesh/material missing');",
+  "const qaFirstMaterial = world.material, qaSecondMaterial = qaSecond.material;",
+  "Object.assign(window, { __qaMinimal: () => ({",
+  "  frames: qaFrames, loops: engine.activeRenderLoops.length, scenes: engine.scenes.length, meshes: scene.meshes.length,",
+  "  separate: qaFirst.material !== qaSecond.material,",
+  "  identities: qaFirst.material === qaFirstMaterial && qaSecond.material === qaSecondMaterial && scene.meshes.includes(qaFirst) && scene.meshes.includes(qaSecond),",
+  "  firstColor: qaFirstMaterial.diffuseColor.asArray(), secondColor: qaSecondMaterial.diffuseColor.asArray()",
+  "}), __qaChangeSecondColor: () => qaSecondMaterial.diffuseColor.set(.2,.3,.9) });"
+ ].join('\n');
  const cases=[
   {id:'dev-baseline',...base},
   {id:'dev-title',...base,html:substitute(html,'<title>'+firstSceneTitle+'</title>','<title>QA — Geometry Lab</title>')},
@@ -62,7 +82,8 @@ async function variants(){
   {id:'no-loop',...base,main:substitute(main,'  engine.runRenderLoop(render);','  // Intentional exercise: no render loop.')},
   {id:'no-input',...base,world:substitute(world,'    camera.attachControl(canvas, true);','    // Intentional exercise: camera input disconnected.')},
   {id:'no-resize',...base,main:substitute(substitute(main,'const resize = () => { if (!disposed) engine.resize(); };','let resizeEntries = 0;\nconst resize = () => { resizeEntries++; if (!disposed) engine.resize(); };'),"  window.addEventListener('resize', resize);","  // Intentional exercise: omit the application resize subscription.\n  Object.assign(window,{__qaResize:()=>({entries:resizeEntries,loops:engine.activeRenderLoops.length}),__qaRestoreResize:()=>window.addEventListener('resize',resize)});")},
-  {id:'second-mesh',...base,world:insertBeforeReturn("    const second = MeshBuilder.CreateBox('second', { size: .75 }, scene); second.position.x = -2; second.material = material; camera.radius = 7;")}
+  {id:'second-mesh',...base,world:secondWorld,extraProbe:minimalProbe},
+  {id:'second-mesh-no-loop',...base,world:secondWorld,extraProbe:minimalProbe,main:substitute(main,'  engine.runRenderLoop(render);','  // Intentional exercise: no render loop.')}
  ];
  // A read-only probe; it does not change application state or draw additional frames.
  const probe=[
