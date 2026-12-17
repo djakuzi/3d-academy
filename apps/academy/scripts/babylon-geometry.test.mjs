@@ -545,3 +545,110 @@ test('Geometry transfer: cylinder detail changes topology while scaling preserve
  const a=mesh.getBoundingInfo().boundingBox,b=rebuilt.getBoundingInfo().boundingBox;
  point(a.minimumWorld,b.minimumWorld.asArray());point(a.maximumWorld,b.maximumWorld.asArray());
 }));
+
+test('Transformations transfer: unequal container widths preserve a constant gap and floor elevation',()=>withScene(scene=>{
+ const widths=[1,2,1.5],boxes=widths.map((width,i)=>MeshBuilder.CreateBox('container-'+i,{width,height:1.2,depth:.9},scene));
+ const geometries=boxes.map(m=>m.geometry);
+ const expected=[[-2.5,-1.5],[-1.2,.8],[1.1,2.6]];
+ for(let repeat=0;repeat<2;repeat++){
+  let x=-2;
+  for(let i=0;i<boxes.length;i++){
+   if(i>0)x+=widths[i-1]/2+.3+widths[i]/2;
+   const mesh=boxes[i];mesh.position.set(x,.1,0);mesh.computeWorldMatrix(true);
+   const b=mesh.getBoundingInfo().boundingBox;
+   near(b.minimumWorld.x,expected[i][0]);near(b.maximumWorld.x,expected[i][1]);
+   near(b.minimumWorld.y,-.5);near(b.maximumWorld.y,.7);
+   assert.equal(mesh.geometry,geometries[i]);
+   if(i>0)near(b.minimumWorld.x-boxes[i-1].getBoundingInfo().boundingBox.maximumWorld.x,.3);
+  }
+ }
+}));
+
+test('Transformations transfer: fixed-axis Euler composition is not property assignment order',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('box',{size:2},scene);
+ mesh.position.set(2,1,-1);
+ const marker=new Vector3(1,0,0);
+ point(Vector3.TransformCoordinates(marker,mesh.computeWorldMatrix(true)),[3,1,-1]);
+ mesh.rotation.set(Math.PI/2,Math.PI/2,0);
+ const world=mesh.computeWorldMatrix(true).clone();
+ point(Vector3.TransformCoordinates(marker,world),[2,1,-2]);
+ mesh.rotation.setAll(0);mesh.rotation.y=Math.PI/2;mesh.rotation.x=Math.PI/2;
+ const again=mesh.computeWorldMatrix(true);
+ world.asArray().forEach((v,i)=>near(v,again.asArray()[i]));
+ point(Vector3.TransformCoordinates(marker,again),[2,1,-2]);
+ point(Vector3.TransformCoordinates(Vector3.Zero(),again),[2,1,-1]);
+ // Hypothetical Y then X, around fixed axes: distinct from property assignment.
+ const afterY=new Vector3(0,0,-1),afterX=new Vector3(afterY.x,-afterY.z,afterY.y);
+ const alternate=afterX.add(mesh.position);
+ point(alternate,[2,2,-1]);assert.ok(Vector3.Distance(alternate,Vector3.TransformCoordinates(marker,again))>1);
+}));
+
+test('Transformations transfer: absolute scaling keeps contact with raised platform',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('box',{width:2,height:1.2,depth:.8},scene);
+ const geometry=mesh.geometry,positions=Array.from(mesh.getVerticesData(VertexBuffer.PositionKind));
+ mesh.position.set(2,0,-1);
+ for(const [width,height,depth,y] of [[3,1.8,1.2,1.3],[1,.6,.4,.7],[1,.6,.4,.7]]){
+  mesh.scaling.setAll(width/2);mesh.position.y=.4+1.2*(width/2)/2;
+  mesh.computeWorldMatrix(true);const b=mesh.getBoundingInfo().boundingBox;
+  point(mesh.position,[2,y,-1]);point(b.maximumWorld.subtract(b.minimumWorld),[width,height,depth]);
+  near(b.minimumWorld.y,.4);near(b.maximumWorld.y,.4+height);
+  assert.equal(mesh.geometry,geometry);assert.equal(mesh.getTotalVertices(),24);
+  assert.deepEqual(Array.from(mesh.getVerticesData(VertexBuffer.PositionKind)),positions);
+ }
+}));
+
+test('Transformations transfer: nonuniform platform retains local geometry across 30 degree world bounds',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('platform',{width:2,height:1,depth:1.5},scene);
+ const geometry=mesh.geometry,positions=Array.from(mesh.getVerticesData(VertexBuffer.PositionKind));
+ mesh.scaling.set(1.5,.4,1.6);mesh.position.y=.4;
+ for(const [angle,x,z] of [[30,3.7980762113533157,3.578460969082653],[0,3,2.4],[90,2.4,3],[30,3.7980762113533157,3.578460969082653]]){
+  mesh.rotation.y=angle*Math.PI/180;mesh.computeWorldMatrix(true);
+  const b=mesh.getBoundingInfo().boundingBox;
+  point(b.maximumWorld.subtract(b.minimumWorld),[x,.4,z]);near(b.minimumWorld.y,.2);near(b.maximumWorld.y,.6);
+  assert.equal(mesh.geometry,geometry);assert.deepEqual(Array.from(mesh.getVerticesData(VertexBuffer.PositionKind)),positions);
+ }
+}));
+
+test('Transformations transfer: local diagonal motion from nonzero start retains displacement length',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('transport',{},scene);
+ const start=new Vector3(1,0,2);
+ for(const [space,d,expected] of [[Space.WORLD,2,[3,0,2]],[Space.LOCAL,2,[1+Math.sqrt(3),0,1]],[Space.LOCAL,-2,[1-Math.sqrt(3),0,3]],[Space.LOCAL,2,[1+Math.sqrt(3),0,1]]]){
+  mesh.position.copyFrom(start);mesh.rotation.set(0,Math.PI/6,0);mesh.computeWorldMatrix(true);
+  mesh.translate(Axis.X,d,space);mesh.computeWorldMatrix(true);
+  point(mesh.getAbsolutePosition(),expected);near(Vector3.Distance(mesh.getAbsolutePosition(),start),2);
+ }
+}));
+
+test('Transformations transfer: opposite door hinge retains its world point under both quarter turns',()=>withScene(scene=>{
+ const door=MeshBuilder.CreateBox('door',{width:3,height:2,depth:.2},scene);
+ const geometry=door.geometry,positions=Array.from(door.getVerticesData(VertexBuffer.PositionKind));
+ door.position.set(4,1,-2);door.rotation.setAll(0);
+ const q=new Vector3(1.5,0,0);
+ door.setPivotPoint(q,Space.LOCAL);
+ for(const [angle,center,edge] of [[0,[4,1,-2],[2.5,1,-2]],[90,[5.5,1,-.5],[5.5,1,1]],[-90,[5.5,1,-3.5],[5.5,1,-5]],[0,[4,1,-2],[2.5,1,-2]]]){
+  door.rotation.y=angle*Math.PI/180;const world=door.computeWorldMatrix(true);
+  point(door.getPivotPoint(),[1.5,0,0]);point(door.getAbsolutePivotPoint(),[5.5,1,-2]);
+  point(Vector3.TransformCoordinates(q,world),[5.5,1,-2]);
+  const c=Vector3.TransformCoordinates(Vector3.Zero(),world),e=Vector3.TransformCoordinates(new Vector3(-1.5,0,0),world);
+  point(c,center);point(e,edge);near(Vector3.Distance(c,door.getAbsolutePivotPoint()),1.5);near(Vector3.Distance(e,door.getAbsolutePivotPoint()),3);
+  assert.equal(door.geometry,geometry);assert.deepEqual(Array.from(door.getVerticesData(VertexBuffer.PositionKind)),positions);
+ }
+}));
+
+test('Transformations transfer: TRS maps a corner and world bounds consistently across property assignments',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('box',{width:2,height:1,depth:2},scene);
+ const geometry=mesh.geometry,positions=Array.from(mesh.getVerticesData(VertexBuffer.PositionKind)),corner=new Vector3(1,.5,1);
+ for(const reverse of [false,true]){
+  mesh.position.setAll(0);mesh.rotation.setAll(0);mesh.scaling.setAll(1);
+  if(reverse){mesh.position.set(-2,.25,3);mesh.rotation.y=Math.PI/2;mesh.scaling.set(1.5,.5,2);}
+  else{mesh.scaling.set(1.5,.5,2);mesh.rotation.y=Math.PI/2;mesh.position.set(-2,.25,3);}
+  const world=mesh.computeWorldMatrix(true),b=mesh.getBoundingInfo().boundingBox;
+  point(Vector3.TransformCoordinates(corner,world),[0,.5,1.5]);
+  point(Vector3.TransformCoordinates(Vector3.Zero(),world),[-2,.25,3]);
+  point(b.minimumWorld,[-4,0,1.5]);point(b.maximumWorld,[0,.5,4.5]);
+  assert.equal(mesh.geometry,geometry);assert.deepEqual(Array.from(mesh.getVerticesData(VertexBuffer.PositionKind)),positions);
+  // Independent scalar calculation: hypothetical rotate, then fixed-world scale, then translate.
+  const alternate=new Vector3(corner.z*1.5-2,corner.y*.5+.25,-corner.x*2+3);
+  point(alternate,[-.5,.5,1]);assert.ok(Vector3.Distance(alternate,Vector3.TransformCoordinates(corner,world))>.5);
+ }
+}));
