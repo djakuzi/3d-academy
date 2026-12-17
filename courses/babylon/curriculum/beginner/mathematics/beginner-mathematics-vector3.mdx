@@ -140,7 +140,7 @@ mesh.position.copyFrom(initialPosition);
 
 <details><summary>Решение</summary>Используйте spawn.clone(), затем copy.z = -3; второму mesh назначьте компоненты через mesh.position.copyFrom(copy). Проверьте spawn.z === 2. Сохраните ссылку на position второго объекта до copyFrom и убедитесь, что она осталась прежней. После копирования измените copy.z на 0: position второго объекта должна сохранить Z = −3, поскольку copyFrom копирует компоненты, а не ссылку.</details>
 
-<KnowledgeCheck questions={[{prompt:"Что создаёт a.clone()?",options:["Независимую копию вектора","Ещё одно имя той же ссылки","Материал"],answer:0,explanation:"clone создаёт новый объект с теми же компонентами."},{prompt:"Какие компоненты у Vector3.Zero()?",options:["(1, 1, 1)","(0, 0, 0)"],answer:1,explanation:"Все три компонента равны нулю."}]} />
+<KnowledgeCheck questions={[{prompt:"Исходный вектор spawn = (1, 0, 2) скопирован через clone(). Копии задали X = 4, затем вызвали mesh.position.copyFrom(copy) и изменили copy.x на 7. Что сохраняется?",options:["spawn.x = 1, mesh.position.x = 4, ссылка position прежняя","spawn.x = 7, mesh.position.x = 7, обе ссылки общие","spawn.x = 1, mesh.position.x = 7, ссылка position заменена"],answer:0,explanation:"clone создаёт независимый экземпляр, copyFrom копирует компоненты в уже существующий вектор. Дальнейшее изменение копии не меняет spawn или position."}]} />
 
 ## Главное
 
