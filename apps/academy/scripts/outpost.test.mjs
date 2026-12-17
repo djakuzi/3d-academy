@@ -75,7 +75,7 @@ test('capstone: generated state fragments reflect all 48 independent settings co
 });
 
 
-import {NullEngine,Vector3} from '@babylonjs/core';
+import {MeshBuilder,NullEngine,Vector3} from '@babylonjs/core';
 import {createOutpost} from '../src/generated/reference/lunar-outpost/outpostWorld.ts';
 
 function withOutpost(run){
@@ -166,4 +166,84 @@ test('plan projects actual centers and footprints at equal X/Z scale',()=>{
   assert.ok(x-b.width*7>=0&&x+b.width*7<=320);
   assert.ok(y-b.depth*7>=0&&y+b.depth*7<=236);
  }
+});
+
+test('Final Project transfer: wider panel requires full bounds and specified edge clearance',()=>withOutpost(({scene})=>{
+ const deck=bounds(meshNamed(scene,'platform'));
+ const panel=MeshBuilder.CreateBox('transfer-panel',{width:5,height:.15,depth:2},scene);
+ panel.position.set(-6.5,1.475,-3.7);
+ const leftLimit=deck.minimumWorld.x+.5,rightLimit=deck.maximumWorld.x-.5;
+ const valid=()=>{const b=bounds(panel);return b.minimumWorld.x>=leftLimit-1e-5&&b.maximumWorld.x<=rightLimit+1e-5;};
+ close(bounds(panel).minimumWorld.x,-9);
+ assert.equal(valid(),false);
+ for(const x of [-6.01,-6,0,6,6.01]){
+  panel.position.x=x;assert.equal(valid(),x>=-6&&x<=6,'center '+x);
+ }
+ panel.position.x=-6;const b=bounds(panel);
+ close(b.minimumWorld.x-deck.minimumWorld.x,.5);
+ close(b.minimumWorld.z,-4.7);close(b.maximumWorld.z,-2.7);
+ // This deliberately checks horizontal bounds only, not support or intersections.
+}));
+
+test('Final Project transfer: facade spans and roof clearance follow independent dimensions',()=>withOutpost(({scene})=>{
+ const left=bounds(meshNamed(scene,'habitat-facade--1')),right=bounds(meshNamed(scene,'habitat-facade-1'));
+ const lintel=bounds(meshNamed(scene,'habitat-lintel'));
+ for(const b of [left,right]){close(b.maximumWorld.x-b.minimumWorld.x,1.55);close(b.minimumWorld.y,.4);close(b.maximumWorld.y,3);}
+ close((left.minimumWorld.x+left.maximumWorld.x)/2,-4.225);
+ close((right.minimumWorld.x+right.maximumWorld.x)/2,-1.775);
+ close(right.minimumWorld.x-left.maximumWorld.x,.9);
+ close(lintel.maximumWorld.y-lintel.minimumWorld.y,.8);
+ close((lintel.maximumWorld.y+lintel.minimumWorld.y)/2,2.6);
+ const habitatRoof=bounds(meshNamed(scene,'habitat-roof')),labRoof=bounds(meshNamed(scene,'laboratory-roof'));
+ close(habitatRoof.maximumWorld.x,-.85);close(labRoof.minimumWorld.x,-.15);
+ close(labRoof.minimumWorld.x-habitatRoof.maximumWorld.x,.7);
+ close(bounds(meshNamed(scene,'connection')).maximumWorld.x-bounds(meshNamed(scene,'connection')).minimumWorld.x,1);
+}));
+
+test('Final Project transfer: interleaved repeated states preserve resources and reset same camera preset',()=>withOutpost(world=>{
+ const {scene}=world,camera=scene.activeCamera;
+ const meshes=[...scene.meshes],geometries=meshes.map(m=>m.geometry),materialRefs=meshes.map(m=>m.material),lights=[...scene.lights];
+ const signal=scene.getMaterialByName('signal'),glass=scene.getMaterialByName('glass');
+ const originalSignal=signal.emissiveColor.asArray(),alpha=glass.alpha;
+ let p=defaults();
+ const transitions=[
+  [{wireframe:true},[false,false,true,true]],
+  [{beacon:false},[false,false,false,true]],
+  [{doorOpen:true},[false,true,false,true]],
+  [{lighting:'night'},[true,true,false,true]],
+  [{wireframe:false},[true,true,false,false]],
+  [{lighting:'day'},[false,true,false,false]],
+  [{beacon:true},[false,true,true,false]],
+  [{doorOpen:false},[false,false,true,false]]
+ ];
+ for(const [patch,[night,open,lit,wire]] of transitions){
+  p={...p,...patch};
+  for(let repetition=0;repetition<2;repetition++){
+   world.update(p);const snapshot=world.auditSnapshot();
+   assert.equal(snapshot.identities,true);
+   close(snapshot.doorAngle,open?Math.PI/2:0);assert.equal(snapshot.beacon,lit);
+   snapshot.light.forEach((v,i)=>close(v,Object.values(lighting[night?'night':'day'])[i]));
+   assert.ok(snapshot.wire.every(v=>v===wire));
+   point(signal.emissiveColor,originalSignal);close(glass.alpha,alpha);
+   assert.equal(scene.meshes.length,meshes.length);assert.equal(scene.lights.length,lights.length);
+   meshes.forEach((m,i)=>{assert.equal(scene.meshes[i],m);assert.equal(m.geometry,geometries[i]);assert.equal(m.material,materialRefs[i]);});
+   lights.forEach((l,i)=>assert.equal(scene.lights[i],l));
+  }
+ }
+ camera.setTarget(new Vector3(3,2,1));camera.alpha=0;camera.beta=.5;camera.radius=20;
+ camera.inertialAlphaOffset=.2;camera.inertialBetaOffset=.1;camera.inertialRadiusOffset=1;
+ camera.inertialPanningX=.3;camera.inertialPanningY=.4;
+ world.update(p);world.resetView();
+ point(camera.target,[0,1.1,0]);close(camera.alpha,views.overview.alpha*Math.PI/180);
+ close(camera.beta,views.overview.beta*Math.PI/180);close(camera.radius,views.overview.radius);
+ for(const key of ['inertialAlphaOffset','inertialBetaOffset','inertialRadiusOffset','inertialPanningX','inertialPanningY'])close(camera[key],0);
+}));
+
+test('Final Project transfer: 95-point self-assessment does not establish technical acceptance',()=>{
+ const ratings=Object.fromEntries(rubric.map(c=>[c.id,c.id==='material'?1:2]));
+ assert.deepEqual(evaluate(ratings),{score:95,missing:[],pass:true});
+ const report=reportFor({ratings,evidence:'Независимое изменение alpha не проверено'});
+ assert.match(report,/Баллы: 95\/100/);
+ assert.match(report,/числовой порог не подтверждает завершение проекта/);
+ assert.match(report,/Независимое изменение alpha не проверено/);
 });
