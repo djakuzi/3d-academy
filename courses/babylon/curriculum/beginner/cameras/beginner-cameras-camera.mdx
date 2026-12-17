@@ -6,7 +6,6 @@ sidebar_position: 1
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import CameraSimulator from '@site/src/generated/babylon-runtime/demonstrations/cameras/CameraSimulator';
 
 # Назначение камеры
@@ -93,8 +92,6 @@ scene.activeCamera = camera;
 После этого выберите вторую камеру и измените только её target на (2, 1, 0). Объясните, почему при неподвижной камере могут измениться глубины и положение объектов в кадре. Верните исходную цель. Не требуется получать точный размер проекции по пикселям.
 
 <details><summary>Критерии</summary>Для первой камеры глубины центров 6 и 10, для второй — 10 и 14. После смены activeCamera обе позиции Mesh, их локальные данные и ссылки Geometry сохраняются; число камер остаётся 2. При смене цели у второй камеры её position остаётся (0, 1, −10), но направление взгляда поворачивается. Это изменение view, не перенос Mesh. При исходной цели обе коробки находятся на одной линии взгляда и могут перекрывать друг друга; глубины всё равно различны. Проверяйте фактические координаты и активную камеру независимо от изображения. Отключите управление на время сравнения; снимайте кадры после рендера, а при завершении освобождайте созданные ресурсы.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что изменяется при переключении activeCamera?",options:["Точка наблюдения и параметры отображения","Вершины каждого Mesh","Число материалов"],answer:0,explanation:"Камера определяет наблюдение, не изменяя геометрию."},{prompt:"Может ли существующий Mesh отсутствовать в изображении?",options:["Да, например вне области видимости","Нет"],answer:0,explanation:"Наличие объекта в сцене не гарантирует его попадание в кадр."}]} />
 
 ## Главное
 

@@ -6,7 +6,6 @@ sidebar_position: 7
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import CameraSimulator from '@site/src/generated/babylon-runtime/demonstrations/cameras/CameraSimulator';
 
 # Field of View
@@ -102,8 +101,6 @@ function verticalFovForHeight(height: number, depth: number, fraction: number) {
 Сначала используйте буфер 800×600, затем 600×800. Проверьте, помещаются ли обе таблички в горизонтальную область на своих глубинах. Если нет, увеличьте вертикальный FOV до 50° и повторите расчёт. Не меняйте position или target камеры, не масштабируйте Mesh. Зафиксируйте фактические границы видимой области и высоты полностью видимых табличек на кадрах.
 
 <details><summary>Критерии</summary>Подобранный угол ≈ 43,60°, высоты отрезков занимают 25% и 12,5% кадра. На глубинах 5 и 10 высоты сечений равны 4 и 8. При aspect 4/3 горизонтальные полуширины равны 8/3 и 16/3, таблички полностью помещаются. При aspect 3/4 полуширины 1,5 и 3: ближняя табличка достигает левой границы, поэтому математически помещается, но не имеет запаса. Дальняя тоже помещается. При FOV 50° полуширины становятся примерно 1,749 и 3,497; появляется запас, а доли высоты уменьшаются примерно до 21,45% и 10,72%. Не утверждайте, что при узком буфере обязательно будет отсечение: сначала проверьте экстремальные X каждой таблички. При дополнительном сужении aspect до 0,7 ближняя табличка действительно пересечёт левую границу при исходном FOV. Сравните результаты с числовым допуском и учитывайте дискретизацию при измерении кадров.</details>
-
-<KnowledgeCheck questions={[{prompt:"Какие единицы принимает camera.fov?",options:["Радианы","Пиксели","Метры"],answer:0,explanation:"Угол задаётся в радианах."},{prompt:"Эквивалентно ли изменение FOV перемещению камеры для всех объектов?",options:["Нет","Да"],answer:0,explanation:"Перемещение меняет относительные глубины."}]} />
 
 ## Главное
 

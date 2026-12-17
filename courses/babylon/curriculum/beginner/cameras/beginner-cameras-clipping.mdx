@@ -6,7 +6,6 @@ sidebar_position: 8
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import CameraSimulator from '@site/src/generated/babylon-runtime/demonstrations/cameras/CameraSimulator';
 
 # Clipping Planes
@@ -118,8 +117,6 @@ console.log(Math.min(...depths), Math.max(...depths));
 Вычислите единичное направление взгляда, глубины центров и диапазоны глубин крайних точек. Для проверки используйте vectorsWorld и матрицу вида. Затем предскажите результат для near/far: 2,5/9; 4/10; 0,1/8. Выполните эти три состояния, сохраняя position, target, FOV и Mesh. Сопоставьте числовую классификацию с изображением после рендера; при частичном отсечении силуэт не обязан меняться.
 
 <details><summary>Критерии</summary>Направление (0,6; 0; 0,8), глубины центров 3 и 9. У куба со стороной 1 максимальное отклонение глубины от центра равно 0,5 × (0,6 + 0,8) = 0,7; диапазоны 2,3…3,7 и 8,3…9,7. При near/far 2,5/9 первый куб пересекает Near, второй Far. При 4/10 первый полностью перед Near, второй внутри диапазона. При 0,1/8 первый внутри, второй полностью за Far. Проверьте координаты с допуском 0,00001. Исходные Geometry, позиции и число Mesh неизменны. Для классификации использованы глубины относительно взгляда, а не мировая Z или расстояние по прямой.</details>
-
-<KnowledgeCheck questions={[{prompt:"Может ли плоскость far отсечь часть одного треугольника?",options:["Да, если треугольник её пересекает","Нет, только целые Mesh"],answer:0,explanation:"Отсечение работает с геометрией относительно границы видимого объёма."},{prompt:"Какой диапазон допустим для обычной перспективы?",options:["0.1…30","30…0.1","0…0"],answer:0,explanation:"Near положителен, far больше near."}]} />
 
 ## Главное
 

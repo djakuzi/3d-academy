@@ -6,7 +6,6 @@ sidebar_position: 4
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import NavigationLab from '@site/src/generated/babylon-runtime/demonstrations/cameras/NavigationLab';
 
 # UniversalCamera
@@ -116,8 +115,6 @@ function resetWalkView() {
 После перемещения задайте точный горизонтальный поворот вдоль +X: в этой LH-конфигурации без rotationQuaternion используйте camera.rotation.set(0, Math.PI / 2, 0), затем camera.getViewMatrix(true). Сохраните позицию до поворота и проверьте, что она не изменилась. Примените ещё одно смещение на 2 единицы вперёд. Для этого опыта не используйте setTarget с целью на той же Z: в используемой версии Babylon.js такой вызов может немного изменить position.z. Здесь проверяем чистое изменение ориентации. Затем дважды восстановите исходную позицию и target. Сохраните ссылку камеры, копии координат ориентиров и число объектов сцены.
 
 <details><summary>Критерии</summary>Исходное смещение до цели (3, 0, 4), длина 5, единичное направление (0,6; 0; 0,8). Первое смещение (1,5; 0; 2), конечная позиция (2,5; 1,7; −2). Поворот вокруг Y на π/2 задаёт направление +X без изменения позиции. После второго смещения позиция (4,5; 1,7; −2). Сброс возвращает (1; 1,7; −4) и направление (0,6; 0; 0,8), повторный сброс не накапливает движение. Сравнивайте с допуском 0,00001 после getViewMatrix(true). Камера и ориентиры остаются теми же объектами. Это тест явных перемещений, а не измерение скорости клавиатурной навигации.</details>
-
-<KnowledgeCheck questions={[{prompt:"Какая камера подходит для свободного осмотра интерьера?",options:["UniversalCamera","Только ArcRotateCamera"],answer:0,explanation:"Свободная камера не привязана к орбите вокруг цели."},{prompt:"Появляются ли столкновения только из-за создания стен MeshBuilder?",options:["Нет","Да"],answer:0,explanation:"Геометрия сама по себе не включает систему столкновений."}]} />
 
 ## Главное
 

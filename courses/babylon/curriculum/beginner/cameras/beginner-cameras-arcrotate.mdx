@@ -6,7 +6,6 @@ sidebar_position: 3
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import NavigationLab from '@site/src/generated/babylon-runtime/demonstrations/cameras/NavigationLab';
 
 # ArcRotateCamera
@@ -108,8 +107,6 @@ function resetOrbit(target = Vector3.Zero()) {
 Проверьте position после getViewMatrix(true), расстояние между position и target, сохранение ссылок камеры и объектов сцены. Проведите два одинаковых сброса после ручного движения. Не меняйте FOV между измерениями.
 
 <details><summary>Критерии</summary>При alpha = 0° горизонтальное смещение равно 2√3, вертикальное — 2; позиция (1 + 2√3; 4; −3), приблизительно (4,464102; 4; −3). При alpha = 90° позиция (1; 4; −3 + 2√3), приблизительно (1; 4; 0,464102). Возврат alpha = 0° восстанавливает первое положение. После смены target и восстановления параметров позиция (−2 + 2√3; 3; 3), приблизительно (1,464102; 3; 3). Расстояние до цели равно 4 во всех состояниях. Сравнивайте с допуском 0,00001. Сброс обнуляет инерционные приращения; исходный Mesh и камера не пересоздаются. Числовые критерии предполагают стандартную Y-up конфигурацию.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что задаёт radius?",options:["Расстояние от камеры до центра орбиты","FOV","Радиус Mesh"],answer:0,explanation:"Это параметр положения орбитальной камеры."},{prompt:"Что изменяет beta?",options:["Вертикальный угол орбиты","Материал"],answer:0,explanation:"Beta задаёт полярный угол."}]} />
 
 ## Главное
 

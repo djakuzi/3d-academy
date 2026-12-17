@@ -6,7 +6,6 @@ sidebar_position: 2
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import CameraSimulator from '@site/src/generated/babylon-runtime/demonstrations/cameras/CameraSimulator';
 
 # Положение камеры и target
@@ -86,8 +85,6 @@ console.log(camera.getForwardRay().direction.asArray());
 Сохраните положение цели и ссылки камеры и Scene. Выполните три состояния отдельными действиями с отключённым управлением, обновляйте view перед чтением направления. В этом опыте нет lockedTarget и родительских преобразований.
 
 <details><summary>Критерии</summary>Первоначальное смещение (3, 0, 4), расстояние 5, единичное направление (0,6; 0; 0,8). После переноса без изменения ориентации направление прежнее; на плоскости Z = −2 луч проходит через (5, 2, −2), а не T. После повторного setTarget смещение (2, 0, 4), расстояние √20 ≈ 4,472, единичное направление (0,447214; 0; 0,894427). Луч снова проходит через T. Позиция камеры остаётся (2, 2, −6). Сравните результаты с допуском 0,00001. Смена ориентации не требует создания новой камеры или изменения геометрии цели.</details>
-
-<KnowledgeCheck questions={[{prompt:"Как получить смещение от камеры к цели?",options:["target.subtract(position)","position.subtract(target)"],answer:0,explanation:"Из конечной точки вычитается начальная."},{prompt:"Гарантирует ли setTarget у UniversalCamera постоянное слежение?",options:["Нет, вызов задаёт текущую ориентацию","Да, всегда"],answer:0,explanation:"Для слежения нужна отдельная логика обновления."}]} />
 
 ## Главное
 

@@ -6,7 +6,6 @@ sidebar_position: 5
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import CameraSimulator from '@site/src/generated/babylon-runtime/demonstrations/cameras/CameraSimulator';
 
 # Perspective Projection
@@ -156,8 +155,6 @@ measureMaterial.backFaceCulling = false;
 Затем переместите только камеру в (0, 1, −4), направив её снова вдоль +Z. Найдите новые глубины, доли высоты и отношение высоты второй таблички к первой. Проверьте числа аналитически и сравните с кадром после рендера. Не меняйте FOV, размеры и позиции табличек; измеряйте их высоту относительно полного буфера.
 
 <details><summary>Критерии</summary>Исходно отношение мировой высоты к глубине у обеих табличек равно 1/4: доля высоты кадра одинакова, около 21,65%. После переноса камеры глубины 8 и 12, доли около 10,83% и 14,43%. Отношение второй высоты к первой равно 4/3, хотя мировая высота второй всё ещё вдвое больше. При буфере высотой 600 px ожидаемые непрерывные высоты около 129,9 px у обеих исходно, затем 65,0 и 86,6 px. Сравнивайте при полной видимости и учитывайте дискретизацию. Проверьте неизменность мировых позиций, размеров и ссылок Geometry. Это дополнительный опыт с разными мировыми размерами, а не повторение задачи с одинаковыми табличками.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что происходит с высотой сечения при удвоении глубины и постоянном FOV?",options:["Удваивается","Остаётся неизменной","Уменьшается вдвое"],answer:0,explanation:"H пропорциональна d."},{prompt:"Меняет ли Perspective размер геометрии?",options:["Нет, меняется её проекция","Да"],answer:0,explanation:"Мировые данные объекта сохраняются."}]} />
 
 ## Главное
 
