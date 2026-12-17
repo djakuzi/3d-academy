@@ -6,7 +6,6 @@ sidebar_position: 2
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import OutpostLab from '@site/src/generated/babylon-runtime/demonstrations/final-project/OutpostLab';
 
 # Самостоятельная реализация Lunar Outpost
@@ -141,8 +140,5 @@ npm run preview
 <OutpostLab />
 
 Сравните решения. Не требуется совпадение каждого пикселя: объясните различия в геометрии, цвете и ракурсе. Если эталон выявил ошибку, внесите исправление в свой код и запишите причину.
-
-<KnowledgeCheck questions={[{prompt:"Что должно произойти при переключении дня и ночи?",options:["Изменятся параметры существующих источников","Создастся новый Engine"],answer:0,explanation:"Состояние можно менять без пересоздания ресурсов."},{prompt:"Что подтверждает корректный pivot двери?",options:["Мировая точка петли не смещается при вращении","Дверь всегда в центре экрана"],answer:0,explanation:"Поворот вокруг петли сохраняет её положение."}]} />
-
 
 <LessonProgress id="beginner-final-project-build" />
