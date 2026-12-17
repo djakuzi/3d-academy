@@ -91,4 +91,10 @@ test('educational rubrics retain independent normalized weights and acceptance t
  }
  assert.match(source,/90\/100/);
  assert.match(source,/фактические ошибки недопустимы независимо от балла/);
+ const lesson=tables[0][1];
+ assert.match(lesson,/^\| Глубина и полнота теории \| 25 \|$/m);
+ assert.match(source,/не менее 23\/25/);
+ assert.match(source,/Рубрика урока v2/);
+ assert.match(source,/Существенный пробел — P1/);
+ assert.match(source,/требует оценки всех уроков по v2/);
 });

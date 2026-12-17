@@ -36,7 +36,7 @@ sidebar_position: 3
 
 ## Открытые ограничения
 
-Авторизованные сценарии Codex и Claude Code отслеживаются в [Issue #3](https://github.com/djakuzi/babylon-js-ai/issues/3); автоматизированная проверка manifests не заменяет фактическое выполнение. Остаточные advisory и их область воздействия — [Issue #4](https://github.com/djakuzi/babylon-js-ai/issues/4). Визуальная приёмка Chromium в desktop/mobile не является доказательством работы на всех браузерах, физических устройствах или полной доступности.
+Исторические материалы об авторизованных сценариях Codex и Claude Code сохранены в административно закрытом [Issue #3](https://github.com/djakuzi/babylon-js-ai/issues/3); автоматизированная проверка manifests не заменяет фактическое выполнение. Остаточные advisory и их область воздействия — административно закрытый [Issue #4](https://github.com/djakuzi/babylon-js-ai/issues/4). Визуальная приёмка Chromium в desktop/mobile не является доказательством работы на всех браузерах, физических устройствах или полной доступности.
 
 [Все релизы](https://github.com/djakuzi/babylon-js-ai/releases) · [Changelog](https://github.com/djakuzi/babylon-js-ai/blob/main/CHANGELOG.md)
 
@@ -112,3 +112,9 @@ A01–A10 технически приняты без публикации. [По
 ### Архив инструментов миграции платформы
 
 Одноразовый [migration-inventory.mjs](https://github.com/djakuzi/3d-academy/blob/d97e7835631365fa64a5b819ee3ed42659b54429/scripts/platform/migration-inventory.mjs) и [его тесты](https://github.com/djakuzi/3d-academy/blob/d97e7835631365fa64a5b819ee3ed42659b54429/scripts/platform/migration-inventory.test.mjs) сохраняются в релизном снимке. После завершения миграции они не участвуют в обычном CI. Постоянные architecture inventory, проверки границ, legacy redirects, PWA и security сохранены.
+
+## Beginner Quality Upgrade — v4.2.0
+
+Стабильный [v4.2.0](https://github.com/djakuzi/3d-academy/releases/tag/v4.2.0) опубликован 16 декабря 2026 UTC, SHA 99d9cf9af0bf2720e4ad786952b65166e5d2516c. [Релизный CI](https://github.com/djakuzi/3d-academy/actions/runs/49927594874) — 19/19 задач success. [Public Check](https://github.com/djakuzi/3d-academy/actions/runs/49927594874/job/153896182441) подтвердил точный SHA, 157 учебных и 42 технических маршрута, 208 записей технического поиска и 90 удалённых ресурсов. Два предыдущих сбоя HTTP 503 устранены на уровне ограниченного повторного запроса без ослабления проверки точных байтов. Протоколы приёмки сохранены в [Issue #8](https://github.com/djakuzi/3d-academy/issues/8); административное закрытие задач #3, #4 и #8 само по себе не подтверждает устранение их ограничений.
+
+Оценки уроков этого выпуска относятся к прежней рубрике; отсутствие дефектов при такой приёмке не доказывает полноту фундаментальной теории по новой рубрике v2. Технические и визуальные доказательства переиспользуются только по правилам регрессии. Авторизованные AI-клиенты, независимая человеческая учебная приёмка, Safari и физические устройства отдельно не подтверждены.

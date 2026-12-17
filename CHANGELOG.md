@@ -1,11 +1,11 @@
 # Changelog
 
-## 4.2.0 — Babylon.js Beginner (кандидат)
+## [4.2.0 — Babylon.js Beginner](https://github.com/djakuzi/3d-academy/releases/tag/v4.2.0) — 2026-12-16 (UTC)
 
 - Углублены уроки, практические задания, лаборатории и проверка переноса знаний; сохранены 12 модулей и 72 урока Beginner.
 - Усилены воспроизводимые самостоятельные упражнения, диагностика, контроль владения ресурсами и критерии итогового проекта Lunar Outpost.
 - Предрелизный SHA ea1961c: [Verify №629](https://github.com/djakuzi/3d-academy/actions/runs/49592798387) и [Multi-course №110](https://github.com/djakuzi/3d-academy/actions/runs/49592798182) успешны. Проверка полного релизного SHA и F10 обязательны.
-- Публикация пока не разрешена; Junior–Boss planned, Engine не зарегистрирован. Ограничения реальных устройств, Safari и авторизованных AI-сценариев сохраняются.
+- Опубликован SHA 99d9cf9af0bf2720e4ad786952b65166e5d2516c: [полный release CI](https://github.com/djakuzi/3d-academy/actions/runs/49927594874) — 19/19 задач, Public Check — 157 учебных и 42 технических маршрута, 90 удалённых ресурсов. Junior–Boss planned, Engine не зарегистрирован. Ограничения реальных устройств, Safari и авторизованных AI-сценариев сохраняются.
 
 ## 4.1.0 — Academy Evolution
 
