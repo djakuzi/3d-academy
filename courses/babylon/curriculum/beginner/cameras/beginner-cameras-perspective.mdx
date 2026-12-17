@@ -59,9 +59,10 @@ const height = 2 * d * Math.tan(fov / 2);
 При удвоении глубины сечение удваивается, а доля кадра уменьшается вдвое. Формула предполагает симметричную перспективную проекцию и полностью видимую плоскую табличку, перпендикулярную направлению взгляда. Прочитайте на схеме ниже одну ось камеры и два сечения: одинаковый объект занимает меньшую часть более широкого сечения.
 
 <figure style={{margin: '1.5rem 0', textAlign: 'center'}}>
-  <svg viewBox="0 0 275 240" width="100%" role="img" aria-label="Перспективная проекция: высота сечения H на глубине d и 2H на глубине 2d" style={{maxWidth: 640, height: 'auto', display: 'block', margin: '0 auto'}}>
+  <svg viewBox="0 0 275 240" width="100%" role="img" aria-label="Вертикальное поле зрения 60 градусов между крайними лучами, по 30 градусов от оси камеры; высоты H и 2H на глубинах d и 2d" style={{maxWidth: 640, height: 'auto', display: 'block', margin: '0 auto'}}>
     <path d="M70 120 L220 33.3975 L220 206.6025 Z" fill="currentColor" fillOpacity="0.05" stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.5" />
-    <path d="M70 120 H245" stroke="currentColor" strokeDasharray="5 5" strokeOpacity="0.6" />
+    <path d="M70 120 H104 M138 120 H245" stroke="currentColor" strokeDasharray="5 5" strokeOpacity="0.6" />
+    <path d="M97.7128 104 A32 32 0 0 1 97.7128 136" fill="none" stroke="currentColor" strokeWidth="1.5" />
     <path d="M145 76.6987 V163.3013 M220 33.3975 V206.6025" stroke="currentColor" strokeWidth="3" />
     <circle cx="70" cy="120" r="5" fill="currentColor" />
     <g fill="currentColor" fontSize="16" textAnchor="middle">
@@ -70,11 +71,11 @@ const height = 2 * d * Math.tan(fov / 2);
       <text x="220" y="24.3975">2H</text>
       <text x="145" y="230">d</text>
       <text x="220" y="230">2d</text>
-      <text x="99" y="115" fontSize="12">60°</text>
+      <text x="121" y="124" fontSize="12">60°</text>
     </g>
     <path d="M145 166.3013 V220 M220 209.6025 V220" stroke="currentColor" strokeDasharray="3 4" strokeOpacity="0.5" />
   </svg>
-  <figcaption>Сечение в вертикальной плоскости при FOV 60°: масштаб по обеим осям одинаков, при удвоении глубины высота удваивается.</figcaption>
+  <figcaption>Вертикальное сечение при FOV 60°: дуга соединяет оба крайних луча, пунктирная ось делит угол на две части по 30°. Масштаб по обеим осям одинаков; при удвоении глубины высота удваивается.</figcaption>
 </figure>
 
 ## Реальный эксперимент
