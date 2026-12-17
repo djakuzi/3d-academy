@@ -122,3 +122,48 @@ test('Vector3 lesson: worked copyFrom example retains receiver and independent s
  assert.deepEqual(a.asArray(),[9,2,3]);
  assert.deepEqual(copy.asArray(),[9,0,3]);
 });
+
+test('vector-add lesson: preview composition preserves live position until confirmation',()=>{
+ const position=new Vector3(-2,1,2),reference=position,start=position.clone();
+ const first=new Vector3(3,0,-1),second=new Vector3(-1,2,-2);
+ const intermediate=position.add(first),candidate=intermediate.add(second);
+ assert.deepEqual(intermediate.asArray(),[1,1,1]);
+ assert.deepEqual(candidate.asArray(),[0,3,-1]);
+ assert.deepEqual(position.asArray(),[-2,1,2]);
+ const total=first.add(second);
+ assert.deepEqual(total.asArray(),[2,2,-3]);
+ assert.deepEqual(position.add(total).asArray(),candidate.asArray());
+ position.copyFrom(candidate);
+ assert.equal(position,reference);
+ assert.deepEqual(position.asArray(),[0,3,-1]);
+ assert.deepEqual(position.subtract(total).asArray(),start.asArray());
+ assert.deepEqual(position.asArray(),[0,3,-1]);
+});
+
+test('distance lesson: horizontal and spatial interaction metrics differ when heights differ',()=>{
+ const station=new Vector3(1,2,-1);
+ for(const [coordinates,delta,squared,expected] of [
+  [[4,6,3],[3,4,4],41,false],
+  [[4,2,3],[3,0,4],25,true],
+ ]){
+  const player=new Vector3(...coordinates),d=player.subtract(station);
+  assert.deepEqual(d.asArray(),delta);
+  assert.equal(Vector3.DistanceSquared(station,player),squared);
+  assert.ok(Math.abs(Vector3.Distance(station,player)-Math.sqrt(squared))<1e-10);
+  assert.equal(Vector3.Distance(station,player)<=6,expected);
+  assert.equal(Math.hypot(d.x,d.z),5);
+ }
+ assert.deepEqual(station.asArray(),[1,2,-1]);
+});
+
+test('angle lesson: repeated absolute input differs from incremental button input',()=>{
+ let angle=radians(-120);
+ angle=radians(-120);
+ assert.ok(Math.abs(angle+2*Math.PI/3)<1e-10);
+ for(const expected of [-90,-60,-30]){
+  angle+=radians(30);
+  assert.ok(Math.abs(angle-radians(expected))<1e-10);
+ }
+ assert.ok(Math.abs(3*radians(30)-Math.PI/2)<1e-10);
+ assert.ok(Math.abs(degrees(90)%360-116.62015617740872)<1e-9);
+});

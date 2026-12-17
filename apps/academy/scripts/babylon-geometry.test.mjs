@@ -261,8 +261,10 @@ test('handedness lesson: selecting RH does not rewrite a Vector3 or its mesh coo
  const pLH=new Vector3(2,1,3);
  const pRH=new Vector3(pLH.x,pLH.y,-pLH.z);
  assert.deepEqual(pLH.asArray(),[2,1,3]);assert.deepEqual(pRH.asArray(),[2,1,-3]);
- scene.useRightHandedSystem=true;
  const mesh=MeshBuilder.CreateBox('point',{},scene);
+ mesh.position.copyFrom(pLH);
+ scene.useRightHandedSystem=true;
+ assert.deepEqual(mesh.position.asArray(),[2,1,3]);
  mesh.position.copyFrom(pRH);
  mesh.computeWorldMatrix(true);
  assert.equal(scene.useRightHandedSystem,true);
