@@ -18,3 +18,12 @@ test('equal coverage counts can hide different raster patterns',()=>{
  assert.equal(a.filter(Boolean).length,6);assert.equal(b.filter(Boolean).length,6);
  assert.equal(a.filter((value,i)=>value!==b[i]).length,2);
 });
+
+test('graphics lesson: explained sample counts and single changed cell match the lab',()=>{
+ const small=coverage(triangleAt(0),6),large=coverage(triangleAt(0),36);
+ assert.equal(small.length,36);assert.equal(large.length,1296);
+ assert.equal(small.filter(Boolean).length,6);assert.equal(large.filter(Boolean).length,240);
+ const a=coverage(triangleAt(-.03),6),b=coverage(triangleAt(-.02),6);
+ assert.deepEqual(a.flatMap((value,i)=>value===b[i]?[]:[i]),[26]);
+ assert.equal(b[26],true);
+});

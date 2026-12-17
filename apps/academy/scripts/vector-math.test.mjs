@@ -105,3 +105,20 @@ test('angle lesson: round trip and equivalent orientations retain numeric angle'
  assert.ok(Math.abs(Math.cos(a)-Math.cos(b))<1e-10);
  assert.ok(Math.abs(Math.sin(a)-Math.sin(b))<1e-10);
 });
+
+test('Vector3 lesson: worked copyFrom example retains receiver and independent source',()=>{
+ const position=Vector3.Zero(),reference=position,goal=new Vector3(2,1,-3);
+ position.copyFrom(goal);
+ assert.equal(position,reference);
+ assert.notEqual(position,goal);
+ assert.deepEqual(position.asArray(),[2,1,-3]);
+ goal.z=5;
+ assert.equal(position.z,-3);
+ assert.equal(goal.z,5);
+ const a=new Vector3(1,2,3),alias=a;
+ alias.x=9;
+ const copy=a.clone();copy.y=0;
+ assert.equal(alias,a);assert.notEqual(copy,a);
+ assert.deepEqual(a.asArray(),[9,2,3]);
+ assert.deepEqual(copy.asArray(),[9,0,3]);
+});
