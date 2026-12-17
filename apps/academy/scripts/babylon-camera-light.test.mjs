@@ -225,3 +225,22 @@ test('lighting presets keep registered identities and disabled lights remain dis
  key.setEnabled(false);key.intensity=1;assert.equal(key.isEnabled(),false);
  key.setEnabled(true);assert.equal(key.isEnabled(),true);
 }));
+
+test('perspective lesson: worked planar heights, lateral offset and camera/FOV changes',()=>withScene(scene=>{
+ const camera=new UniversalCamera('observer',Vector3.Zero(),scene);
+ camera.setTarget(new Vector3(0,0,1));camera.minZ=.1;camera.maxZ=30;
+ camera.mode=Camera.PERSPECTIVE_CAMERA;camera.fovMode=Camera.FOVMODE_VERTICAL_FIXED;camera.fov=Math.PI/3;
+ const fraction=(x,z)=>{
+  const view=camera.getViewMatrix(true),projection=camera.getProjectionMatrix(true);
+  const y=height=>Vector3.TransformCoordinates(Vector3.TransformCoordinates(new Vector3(x,height,z),view),projection).y;
+  return Math.abs(y(.5)-y(-.5))/2;
+ };
+ for(const [z,expected] of [[5,.17320508075688773],[10,.08660254037844387],[15,.05773502691896258]]){
+  near(fraction(0,z),expected);near(fraction(1,z),expected);
+ }
+ near(fraction(0,5)/fraction(0,10),2);
+ camera.fov=Math.PI/4;
+ near(fraction(0,5)/fraction(0,10),2);
+ camera.position.z=-5;camera.setTarget(new Vector3(0,0,1));
+ near(fraction(0,5)/fraction(0,10),1.5);
+}));
