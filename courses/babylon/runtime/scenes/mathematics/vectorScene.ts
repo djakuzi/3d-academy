@@ -37,7 +37,7 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
     scene.onBeforeRenderObservable.add(()=>{
       const height=canvas.clientHeight||engine.getRenderHeight();
       const view=camera.getViewMatrix();
-      const projectionY=camera.getProjectionMatrix().m[5];
+      const projectionY=camera.getProjectionMatrix().m[5]??0;
       for(const mesh of labels){
         if(!mesh.isEnabled())continue;
         Vector3.TransformCoordinatesToRef(mesh.position,view,viewPosition);
