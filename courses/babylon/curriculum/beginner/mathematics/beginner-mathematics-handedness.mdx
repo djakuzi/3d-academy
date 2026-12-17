@@ -6,7 +6,6 @@ sidebar_position: 3
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import HandednessLab from '@site/src/generated/babylon-runtime/demonstrations/mathematics/HandednessLab';
 
 # Left-handed и right-handed системы
@@ -91,8 +90,6 @@ const pRH = new Vector3(pLH.x, pLH.y, -pLH.z);
 Представьте условный источник данных с RH, в котором начало, единица длины и направления X/Y совпадают с LH мира приложения, а Z противоположна. Источник передаёт центры двух объектов (−2, 1, 4) и (3, 1, −2). До просмотра подсказки вычислите их координаты в LH, затем объясните, что произойдёт при ошибочном повторном преобразовании. Сравните разность координат второй точки и первой в обеих системах. Здесь мы работаем только с точками, не с импортом готовой геометрии.
 
 <details><summary>Критерии</summary>В LH получаем (−2, 1, −4) и (3, 1, 2). Разность второй и первой в RH равна (5, 0, −6), а в LH — (5, 0, 6). Сумма квадратов разностей равна 61 в обоих случаях. Повторное изменение знака Z вернёт исходные числа, которые уже не соответствуют требуемому описанию в LH. Если штатный загрузчик сам выполнил необходимое преобразование, не нужно повторять его вручную. Полный контракт формата и загрузчика изучим позже.</details>
-
-<KnowledgeCheck questions={[{prompt:"Какая система используется в Babylon.js по умолчанию?",options:["Left-handed","Right-handed"],answer:0,explanation:"Right-handed включается явной настройкой сцены."},{prompt:"Когда следует выбирать handedness сцены?",options:["Перед созданием и загрузкой содержимого","При каждом кадре","После каждого вращения"],answer:0,explanation:"Система координат — базовое соглашение всей сцены."}]} />
 
 ## Главное
 

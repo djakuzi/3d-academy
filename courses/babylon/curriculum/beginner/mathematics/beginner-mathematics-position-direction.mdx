@@ -6,7 +6,6 @@ sidebar_position: 5
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import VectorLab from '@site/src/generated/babylon-runtime/demonstrations/mathematics/VectorLab';
 
 # Положение и направление
@@ -67,8 +66,6 @@ const displacement = b.subtract(a);
 В условном мире объект находится в A = (2, −1, 1), цель B = (−1, 2, 1). Предскажите результат двух операций: прибавить к A координаты B и прибавить к A смещение от A к B. Определите, по каким осям нужно двигаться, и проверьте, как меняется смещение при перестановке A и B. В отдельном фрагменте TypeScript вычислите обе разности через subtract, сохранив исходные точки. Сравните компоненты исходных данных после вычислений.
 
 <details><summary>Критерии</summary>При ошибочном прибавлении цели получается (1, 1, 2). Требуемое смещение равно (−3, 3, 0); его прибавление даёт B = (−1, 2, 1). Движение идёт вдоль отрицательного X и положительного Y, без изменения Z. Обратное смещение равно (3, −3, 0). subtract не меняет A и B. При совпадении начальной и конечной точки смещение было бы нулевым.</details>
-
-<KnowledgeCheck questions={[{prompt:"Как получить смещение из A в B?",options:["a.subtract(b)","b.subtract(a)","a.clone()"],answer:1,explanation:"Конечная точка минус начальная."},{prompt:"Что происходит со смещением при одинаковом переносе обеих точек?",options:["Оно не меняется","Оно всегда удваивается"],answer:0,explanation:"Общий перенос сокращается при вычитании."}]} />
 
 ## Главное
 

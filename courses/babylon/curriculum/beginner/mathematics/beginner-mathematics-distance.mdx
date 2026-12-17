@@ -6,7 +6,6 @@ sidebar_position: 7
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import VectorLab from '@site/src/generated/babylon-runtime/demonstrations/mathematics/VectorLab';
 
 # Длина и расстояние
@@ -95,8 +94,6 @@ const canInteract = distance <= 2;
 Повторите расчёт для игрока в (4, 2, 3), сохранив станцию. Объясните, почему игнорирование Y в первой проверке даёт другой ответ, и проверьте пространственное расстояние через Vector3.Distance. Не меняйте координаты станции при расчёте.
 
 <details><summary>Критерии</summary>В первом случае смещение (3, 4, 4), квадрат длины 41, расстояние √41 ≈ 6,40312: пространственная проверка даёт false. Горизонтальная разность (3, 4) имеет длину 5, поэтому проверка по полу даёт true. Во втором случае смещение (3, 0, 4), пространственное и горизонтальное расстояния равны 5, обе проверки дают true. Выбор метрики зависит от того, измеряем ли мы расстояние по прямой в 3D или между горизонтальными проекциями. Ни одна из метрик не проверяет наличие препятствий.</details>
-
-<KnowledgeCheck questions={[{prompt:"Чему равна длина (2, 3, 6)?",options:["11","7","49"],answer:1,explanation:"Квадратный корень из 49 равен 7."},{prompt:"Что измеряет Distance двух позиций Mesh?",options:["Расстояние между заданными точками","Всегда расстояние между ближайшими поверхностями"],answer:0,explanation:"Метод работает с координатами, а не геометрией объектов."}]} />
 
 ## Главное
 

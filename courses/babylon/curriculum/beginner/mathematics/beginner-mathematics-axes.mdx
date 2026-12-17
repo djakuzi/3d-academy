@@ -6,7 +6,6 @@ sidebar_position: 2
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import VectorLab from '@site/src/generated/babylon-runtime/demonstrations/mathematics/VectorLab';
 
 # Координатные оси
@@ -91,8 +90,6 @@ mesh.position.y = 1;
 Объясните, почему ошибочный вариант position.x = 2 и position.z = −3 не соответствует условию. Не ориентируйтесь только на то, куда тележка движется на экране.
 
 <details><summary>Критерии</summary>После первого шага получаем (−1, 0, 2), после второго — (−1, 0, −1). Центр остаётся в XZ и оказывается в области SW. Присваивание абсолютных значений дало бы (2, 0, −3) вместо требуемой позиции. Смена ракурса не изменяет тройку. В этом примере движение происходит вдоль мировых направлений; локальные оси вращающегося объекта изучим в модуле Transformations.</details>
-
-<KnowledgeCheck questions={[{prompt:"Как поднять объект на две единицы, не меняя X и Z?",options:["position.y += 2","position.z = 2","position.x -= 2"],answer:0,explanation:"Y определяет вертикальную компоненту в принятом базисе."},{prompt:"Может ли положительная X на экране смотреть влево?",options:["Нет","Да, при другом ракурсе"],answer:1,explanation:"Ориентация экрана зависит от камеры."}]} />
 
 ## Главное
 

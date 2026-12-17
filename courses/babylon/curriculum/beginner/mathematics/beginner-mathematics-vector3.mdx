@@ -6,7 +6,6 @@ sidebar_position: 4
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import VectorLab from '@site/src/generated/babylon-runtime/demonstrations/mathematics/VectorLab';
 
 # Vector3
@@ -139,8 +138,6 @@ mesh.position.copyFrom(initialPosition);
 Создайте позицию spawn = (1, 0, 2). Представьте, что это исходная точка появления нескольких объектов, которую нельзя изменить при настройке отдельного объекта. Получите независимую копию, измените её Z на −3 и назначьте копию второму объекту. Исходная позиция должна остаться неизменной. До просмотра решения запишите четыре наблюдения: координаты spawn, координаты копии, координаты position второго объекта и результат сравнения ссылки position с сохранённой ссылкой. После назначения позиции измените только копию ещё раз и проверьте, какие значения остались прежними.
 
 <details><summary>Решение</summary>Используйте spawn.clone(), затем copy.z = -3; второму mesh назначьте компоненты через mesh.position.copyFrom(copy). Проверьте spawn.z === 2. Сохраните ссылку на position второго объекта до copyFrom и убедитесь, что она осталась прежней. После копирования измените copy.z на 0: position второго объекта должна сохранить Z = −3, поскольку copyFrom копирует компоненты, а не ссылку.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что создаёт a.clone()?",options:["Независимую копию вектора","Ещё одно имя той же ссылки","Материал"],answer:0,explanation:"clone создаёт новый объект с теми же компонентами."},{prompt:"Какие компоненты у Vector3.Zero()?",options:["(1, 1, 1)","(0, 0, 0)"],answer:1,explanation:"Все три компонента равны нулю."}]} />
 
 ## Главное
 

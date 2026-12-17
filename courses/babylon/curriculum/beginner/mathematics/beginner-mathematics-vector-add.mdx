@@ -6,7 +6,6 @@ sidebar_position: 6
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import VectorLab from '@site/src/generated/babylon-runtime/demonstrations/mathematics/VectorLab';
 
 # Сложение и вычитание векторов
@@ -87,8 +86,6 @@ mesh.position.copyFrom(candidate);
 Объект начинает движение в (−2, 1, 2). Нужно рассчитать результат смещений (3, 0, −1) и (−1, 2, −2), не изменяя текущую позицию Mesh. Сначала вручную найдите промежуточную позицию, конечную позицию и суммарное смещение. Затем выполните расчёт через add, проверьте неизменность исходной позиции и примените результат через copyFrom. Повторно вычислите исходную позицию вычитанием суммарного смещения. Сохраните ссылку mesh.position до эксперимента и проверьте, что при подтверждении она не заменилась.
 
 <details><summary>Критерии</summary>Промежуточная позиция (1, 1, 1), конечная (0, 3, −1), суммарное смещение (2, 2, −3). До copyFrom исходная позиция равна (−2, 1, 2). После copyFrom она равна конечной, но ссылка position прежняя. Вычитание суммарного смещения возвращает исходную тройку в новом объекте; Mesh пока остаётся в конечной позиции. Не следует сравнивать независимые Vector3 через === для проверки равенства компонентов.</details>
-
-<KnowledgeCheck questions={[{prompt:"Чему равно (1, 2, 3) + (−1, 0, 2)?",options:["(0, 2, 5)","(2, 2, 1)","(0, 0, 0)"],answer:0,explanation:"Компоненты складываются независимо."},{prompt:"Какой метод изменяет исходный объект?",options:["add","addInPlace","clone"],answer:1,explanation:"InPlace означает изменение существующего вектора."}]} />
 
 ## Главное
 
