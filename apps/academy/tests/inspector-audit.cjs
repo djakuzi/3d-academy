@@ -42,7 +42,7 @@ async function main(){
    'engine.onDisposeObservable.add(()=>{engineDisposals++;disposalOrder.push("engine");});',
    'const show=()=>{if(disposed||inspector&&!inspector.isDisposed)return;inspector=ShowInspector(scene,{layoutMode:"overlay"});inspector.onDisposed.add(()=>{inspectorDisposals++;disposalOrder.push("inspector");});};',
    'const hide=async()=>{if(inspector&&!inspector.isDisposed)await inspector.dispose();};',
-   'Object.assign(window,{__qaInspector:()=>({version:Engine.Version,completed,position:world.mesh.position.asArray(),scaling:world.mesh.scaling.asArray(),diffuse:world.material.diffuseColor.asArray(),material:world.mesh.material?.name,mesh:world.mesh.name,camera:scene.activeCamera?.name,near:world.camera.minZ,far:world.camera.maxZ,orbit:[world.camera.alpha,world.camera.beta,world.camera.radius],inspectorDisposed:inspector?.isDisposed??true,inspectorDisposals,sceneDisposals,engineDisposals,disposed,disposalOrder:[...disposalOrder],loops:engine.activeRenderLoops.length})});'
+   'Object.assign(window,{__qaInspector:()=>({version:Engine.Version,completed,position:world.mesh.position.asArray(),scaling:world.mesh.scaling.asArray(),meshId:world.mesh.uniqueId,geometryId:world.mesh.geometry?.uniqueId,materialId:world.mesh.material?.uniqueId,vertices:world.mesh.getTotalVertices(),indices:world.mesh.getTotalIndices(),width:world.mesh.getBoundingInfo().boundingBox.maximumWorld.x-world.mesh.getBoundingInfo().boundingBox.minimumWorld.x,diffuse:world.material.diffuseColor.asArray(),material:world.mesh.material?.name,mesh:world.mesh.name,camera:scene.activeCamera?.name,near:world.camera.minZ,far:world.camera.maxZ,orbit:[world.camera.alpha,world.camera.beta,world.camera.radius],inspectorDisposed:inspector?.isDisposed??true,inspectorDisposals,sceneDisposals,engineDisposals,disposed,disposalOrder:[...disposalOrder],loops:engine.activeRenderLoops.length})});'
   ].join('\n'));
   main=substitute(main,'const render = () => { if (!disposed) scene.render(); };','const render = () => { if (!disposed) {scene.render();completed++;} };');
   // InspectorToken.dispose() is asynchronous; await its full teardown before Scene.
@@ -144,6 +144,48 @@ async function main(){
   await open();await page.locator('#qa-dispose').click();await wait('disposed',true);await wait('sceneDisposals',1);await wait('engineDisposals',1);await item('Scene').waitFor({state:'hidden',timeout:20000});
   const disposed=await capture('app-disposed');assert.equal(disposed.inspectorDisposals,1);assert.equal(disposed.sceneDisposals,1);assert.equal(disposed.engineDisposals,1);assert.equal(disposed.loops,0);assert.deepEqual(disposed.disposalOrder,['inspector','scene','engine']);
   await page.locator('#qa-show').click();await page.locator('#qa-dispose').click();await page.waitForTimeout(300);assert.deepEqual(await read(),disposed);
+  // Separate transfer scenario: reproduce a source fault, repair only through
+  // Inspector, reload unchanged faulty source, then repair and rebuild source.
+  // Never modify tracked files or write Babylon properties through page.evaluate.
+  const worldPath=path.join(root,'src/world.ts');
+  const originalWorld=await fs.readFile(worldPath,'utf8');
+  const faultyWorld=substitute(originalWorld,'    mesh.material = material;', '    mesh.material = material;\n    mesh.scaling.x = 2;');
+  assert.notEqual(faultyWorld,originalWorld);
+  const restartPreview=async()=>{
+   await page.goto('about:blank');
+   await new Promise((resolve,reject)=>server.httpServer.close(error=>error?reject(error):resolve()));
+   server=undefined;
+   server=await preview({root,configFile:false,preview:{host:'127.0.0.1',port:0,strictPort:true}});
+   const address='http://127.0.0.1:'+server.httpServer.address().port+'/';
+   assert.equal((await page.goto(address,{waitUntil:'load'})).status(),200);
+   await ready();
+  };
+  await fs.writeFile(worldPath,faultyWorld);
+  report.transferFaultBuild=npm(['run','build']);
+  await restartPreview();
+  const fault=await capture('transfer-scale-source-fault');
+  vector(fault.scaling,[2,1,1]);vector(fault.position,[0,0,0]);vector([fault.width],[3]);
+  assert.equal(fault.vertices,24);assert.equal(fault.indices,36);assert.equal(fault.loops,1);
+  await open();await select('box');await setComponent(await expand('Scaling'),0,1);await wait('scaling',[1,1,1]);await page.waitForFunction(()=>Math.abs(window.__qaInspector().width-1.5)<1e-5);
+  const temporary=await capture('transfer-scale-temporary-fix');
+  vector([temporary.width],[1.5]);vector(temporary.position,fault.position);vector(temporary.orbit,fault.orbit);
+  for(const key of ['meshId','geometryId','materialId','vertices','indices','material','camera','near','far'])assert.equal(temporary[key],fault[key],key);
+  await page.locator('#qa-hide').click();await wait('inspectorDisposed',true);await item('Scene').waitFor({state:'hidden',timeout:20000});
+  const transferClosed=await read();assert.equal(transferClosed.loops,1);assert.equal(transferClosed.sceneDisposals,0);
+  await page.waitForFunction(n=>window.__qaInspector().completed>n,transferClosed.completed);
+  await page.reload({waitUntil:'load'});await ready();
+  const returned=await capture('transfer-scale-fault-after-reload');vector(returned.scaling,[2,1,1]);vector([returned.width],[3]);
+  assert.equal(await fs.readFile(worldPath,'utf8'),faultyWorld);
+  await page.locator('#qa-dispose').click();await wait('engineDisposals',1);
+  await fs.writeFile(worldPath,originalWorld);
+  report.transferRepairBuild=npm(['run','build']);
+  await restartPreview();await initialCheck();
+  const repaired=await capture('transfer-scale-source-repaired');vector([repaired.width],[1.5]);
+  await page.reload({waitUntil:'load'});await ready();await initialCheck();
+  const persisted=await capture('transfer-scale-repair-after-reload');vector([persisted.width],[1.5]);
+  report.scaleTransfer={fault,temporary,returned,repaired,persisted,sourceRestored:(await fs.readFile(worldPath,'utf8'))===originalWorld};
+  assert.equal(report.scaleTransfer.sourceRestored,true);
+  await page.locator('#qa-dispose').click();await wait('engineDisposals',1);
   assert.deepEqual(report.errors,[]);report.success=true;
  }catch(error){report.success=false;report.failure=String(error);report.stack=error.stack;
   if(page){await page.screenshot({path:path.join(output,'inspector-failure.png')}).catch(()=>{});report.dom=await page.locator('body').innerText().catch(()=>null);report.explorerHtml=await page.locator('[role="treeitem"]').evaluateAll(nodes=>nodes.map(el=>el.outerHTML.slice(0,12000))).catch(()=>null);report.controls=await page.locator('input,button,[role="treeitem"]').evaluateAll(nodes=>nodes.map(el=>({tag:el.tagName,role:el.getAttribute('role'),title:el.getAttribute('title'),aria:el.getAttribute('aria-label'),text:el.textContent?.slice(0,200),value:el.value}))).catch(()=>null);}

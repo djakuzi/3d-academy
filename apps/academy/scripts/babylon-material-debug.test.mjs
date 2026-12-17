@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {NullEngine,Scene,MeshBuilder,StandardMaterial,Color3,Color4,VertexBuffer,Vector3,UniversalCamera,PointLight,Space,Mesh,VertexData,DirectionalLight} from '@babylonjs/core';
+import {NullEngine,Scene,MeshBuilder,StandardMaterial,Color3,Color4,VertexBuffer,Vector3,UniversalCamera,PointLight,Space,Mesh,VertexData,DirectionalLight,Camera} from '@babylonjs/core';
 import {twoLayers} from '../../../courses/babylon/laboratories/materials/materialModel.ts';
 function withScene(run){const engine=new NullEngine();const scene=new Scene(engine);try{return run(scene);}finally{try{scene.dispose();}finally{engine.dispose();}}}
 test('source-over with two layers is order-dependent without intermediate rounding',()=>{
@@ -408,4 +408,94 @@ test('Materials transfer: two triangulations retain different diagonals across w
  }
  assert.notEqual(panels[0].geometry,panels[1].geometry);
  const cube=MeshBuilder.CreateBox('cube',{size:1},scene);assert.equal(edges(cube.getIndices()).size,30);
+}));
+
+import {frameMs,validFps,geometryDelta} from '../../../courses/babylon/laboratories/debugging/debugModel.ts';
+
+test('Debugging transfer: duplicate names and visibility states are distinguished by resource identity',()=>withScene(scene=>{
+ const paint=new StandardMaterial('paint',scene),reference=new StandardMaterial('reference',scene);
+ const meshes=[-3,-1,1,3].map((x,i)=>{const m=MeshBuilder.CreateBox(i<2?'container':'control-'+i,{size:1},scene);m.position.x=x;m.material=i<2?paint:reference;return m;});
+ const states=meshes.map(meshState);
+ const inventory=()=>{const rows=scene.meshes.map(m=>({id:m.uniqueId,name:m.name,enabled:m.isEnabled(),visible:m.isVisible,visibility:m.visibility,alpha:m.material.alpha,materialId:m.material.uniqueId,vertices:m.getTotalVertices(),indices:m.getTotalIndices()}));return {rows,totals:[rows.length,rows.reduce((s,r)=>s+r.vertices,0),rows.reduce((s,r)=>s+r.indices,0),new Set(rows.map(r=>r.materialId)).size]};};
+ const [first,second]=meshes;
+ assert.equal(scene.meshes.filter(m=>m.name==='container').length,2);assert.notEqual(first.uniqueId,second.uniqueId);
+ assert.notEqual(first,second);assert.deepEqual(inventory().totals,[4,96,144,2]);
+ const baseline=inventory().rows;
+ for(const [apply,undo,key,value] of [
+  [()=>second.setEnabled(false),()=>second.setEnabled(true),'enabled',false],
+  [()=>{second.isVisible=false;},()=>{second.isVisible=true;},'visible',false],
+  [()=>{second.visibility=0;},()=>{second.visibility=1;},'visibility',0],
+ ]){
+  apply();const current=inventory();
+  assert.deepEqual(current.totals,[4,96,144,2]);
+  assert.deepEqual(current.rows,baseline.map((row,j)=>j===1?{...row,[key]:value}:row));
+  undo();assert.deepEqual(inventory().rows,baseline);
+ }
+ paint.alpha=0;assert.deepEqual(inventory().rows.map(r=>r.alpha),[0,0,1,1]);
+ paint.alpha=1;const copy=paint.clone('independent');assert.ok(copy);second.material=copy;copy.alpha=0;
+ assert.deepEqual(inventory().totals,[4,96,144,3]);assert.deepEqual(inventory().rows.map(r=>r.alpha),[1,0,1,1]);
+ meshes.forEach((m,j)=>sameMeshState(m,states[j]));copy.alpha=1;second.dispose();
+ assert.deepEqual(inventory().totals,[3,72,108,2]);assert.equal(scene.meshes.filter(m=>m.name==='container').length,1);
+ assert.ok(scene.materials.includes(copy));assert.ok(!scene.meshes.some(m=>m.material===copy));
+ copy.dispose();assert.ok(!scene.materials.includes(copy));assert.ok(scene.materials.includes(paint));assert.ok(scene.materials.includes(reference));
+ assert.equal(first.material,paint);
+}));
+
+test('Debugging transfer: depth clipping and disabled state are independently reversible',()=>withScene(scene=>{
+ const camera=new UniversalCamera('observer',Vector3.Zero(),scene);camera.setTarget(new Vector3(0,0,1));camera.minZ=.1;camera.maxZ=30;
+ camera.mode=Camera.ORTHOGRAPHIC_CAMERA;camera.orthoLeft=-4;camera.orthoRight=4;camera.orthoBottom=-3;camera.orthoTop=3;scene.activeCamera=camera;
+ const container=MeshBuilder.CreateBox('container',{size:2},scene),reference=MeshBuilder.CreateBox('reference',{size:2},scene);
+ container.position.set(-1.5,0,4);reference.position.set(1.5,0,10);
+ const cm=new StandardMaterial('container',scene),rm=new StandardMaterial('reference',scene);container.material=cm;reference.material=rm;rm.emissiveColor=Color3.White();
+ const objects=[container,reference],states=objects.map(meshState),base=materialInventory(scene);
+ function classify(mesh){
+  mesh.computeWorldMatrix(true);const view=camera.getViewMatrix(true);
+  return depthRange(mesh.getBoundingInfo().boundingBox.vectorsWorld.map(v=>Vector3.TransformCoordinates(v,view).z),camera.minZ,camera.maxZ);
+ }
+ let completed=0;
+ for(const [near,enabled,expected] of [[.1,true,'inside-depth'],[6,false,'outside-near'],[6,true,'outside-near'],[.1,true,'inside-depth'],[6,false,'outside-near'],[.1,false,'inside-depth'],[.1,true,'inside-depth']]){
+  camera.minZ=near;container.setEnabled(enabled);
+  const a=classify(container),b=classify(reference);
+  materialNear(a.min,3);materialNear(a.max,5);materialNear(b.min,9);materialNear(b.max,11);
+  assert.equal(a.state,expected);assert.equal(b.state,'inside-depth');assert.equal(container.isEnabled(),enabled);
+  assert.equal(reference.isEnabled(),true);assert.equal(scene.activeCamera,camera);
+  scene.render();completed++;
+  assert.equal(container.material,cm);assert.equal(reference.material,rm);
+  objects.forEach((m,j)=>sameMeshState(m,states[j]));assert.deepEqual(materialInventory(scene),base);
+  assert.equal(scene.meshes.reduce((s,m)=>s+m.getTotalVertices(),0),48);assert.equal(scene.meshes.reduce((s,m)=>s+m.getTotalIndices(),0),72);
+ }
+ assert.equal(completed,7);
+}));
+
+test('Debugging transfer: translated door hinge and free edge distinguish pivot and radian faults',()=>withScene(scene=>{
+ const door=MeshBuilder.CreateBox('door',{width:3,height:2,depth:.2},scene);door.position.set(4,1,-2);
+ const material=new StandardMaterial('door',scene);door.material=material;
+ const state=meshState(door),base=materialInventory(scene),hinge=new Vector3(-1.5,0,0),edge=new Vector3(1.5,0,0);
+ const point=v=>Vector3.TransformCoordinates(v,door.computeWorldMatrix(true));
+ const same=(actual,expected)=>actual.asArray().forEach((v,j)=>materialNear(v,expected[j]));
+ door.rotation.y=Math.PI/2;same(point(hinge),[4,1,-.5]);same(point(edge),[4,1,-3.5]);same(door.getAbsolutePivotPoint(),[4,1,-2]);
+ door.rotation.y=0;door.computeWorldMatrix(true);door.setPivotPoint(hinge,Space.LOCAL);
+ for(const [angle,expected] of [[0,[5.5,1,-2]],[Math.PI/4,[2.5+3/Math.sqrt(2),1,-2-3/Math.sqrt(2)]],[Math.PI/2,[2.5,1,-5]],[-Math.PI/2,[2.5,1,1]],[90,[1.1557791516124896,1,-4.681989990801673]],[Math.PI/2,[2.5,1,-5]],[Math.PI/2,[2.5,1,-5]]]){
+  door.rotation.y=angle;same(point(hinge),[2.5,1,-2]);same(door.getAbsolutePivotPoint(),[2.5,1,-2]);same(point(edge),expected);
+  assert.equal(door.material,material);sameMeshState(door,state);assert.deepEqual(materialInventory(scene),base);
+ }
+}));
+
+test('Debugging transfer: clone inventory and FPS summaries do not imply GPU work',()=>withScene(scene=>{
+ const original=MeshBuilder.CreateBox('original',{size:1},scene),mat=new StandardMaterial('shared',scene);original.material=mat;
+ const geometry=original.geometry,base=scene.materials.length;
+ const inventory=()=>[scene.meshes.length,scene.meshes.reduce((s,m)=>s+m.getTotalVertices(),0),scene.meshes.reduce((s,m)=>s+m.getTotalIndices(),0),new Set(scene.meshes.map(m=>m.geometry).filter(Boolean)).size];
+ const verify=expected=>{assert.deepEqual(inventory(),expected);assert.equal(scene.materials.length,base);assert.equal(original.geometry,geometry);for(const m of scene.meshes){assert.equal(m.geometry,geometry);assert.equal(m.material,mat);}};
+ verify([1,24,36,1]);
+ const copies=Array.from({length:5},(_,j)=>{const m=original.clone('copy-'+j);assert.ok(m);m.position.x=j+1;return m;});
+ verify([6,144,216,1]);copies[0].setEnabled(false);copies[1].setEnabled(false);verify([6,144,216,1]);
+ copies[0].dispose();copies[1].dispose();verify([4,96,144,1]);
+ for(let j=0;j<2;j++){const m=original.clone('replacement-'+j);assert.ok(m);m.position.x=6+j;}
+ verify([6,144,216,1]);
+ const summarize=samples=>{if(samples.length!==3||samples.some(v=>validFps(v)===null))throw new RangeError('Expected three valid FPS samples');const [min,median,max]=[...samples].sort((a,b)=>a-b);return {fps:[min,median,max],interval:[frameMs(max),frameMs(median),frameMs(min)]};};
+ for(const [samples,fps,interval] of [[[60,58,59],[58,59,60],[1000/60,1000/59,1000/58]],[[40,42,41],[40,41,42],[1000/42,1000/41,25]]]){
+  const originalSamples=[...samples],s=summarize(samples);assert.deepEqual(s.fps,fps);assert.deepEqual(s.interval,interval);assert.deepEqual(samples,originalSamples);
+ }
+ for(const samples of [[0,60,60],[NaN,60,60],[Infinity,60,60],[-1,60,60],[Number.MIN_VALUE,60,60],[60,60]])assert.throws(()=>summarize(samples),RangeError);
+ for(const n of [0,100,200])assert.deepEqual(geometryDelta(n),{meshes:n,vertices:n*24,indices:n*36});
 }));
