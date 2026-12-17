@@ -221,6 +221,7 @@ jobs:
   browser:
     needs: verify
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -259,6 +260,7 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/academy/tests/getting-started-audit.cjs
       - name: Official Inspector V2 independent verification
         if: success() || failure()
+        timeout-minutes: 20
         env:
           QA_DIR: ${{ runner.temp }}/academy-qa
         run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/academy/tests/inspector-audit.cjs

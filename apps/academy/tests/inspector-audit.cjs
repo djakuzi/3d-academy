@@ -17,10 +17,29 @@ async function main(){
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-inspector-'));
  const report={sha:process.env.GITHUB_SHA||null,requestedVersion:version,states:[],files:[],errors:[]};
  let browser,page,server;
+ const checkpoint=label=>console.log('[inspector-audit] '+label);
+ // Node's graceful HTTP close can wait for active Chromium connections.
+ // The preview is private to this test, so force-close its sockets after
+ // stopping new connections, and bound the wait rather than stall CI.
+ const closePreview=async()=>{
+  if(!server)return;
+  const active=server.httpServer;server=undefined;
+  checkpoint('closing preview');
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error('Inspector preview close timed out')),10000);
+   active.close(error=>{clearTimeout(timer);if(error)reject(error);else resolve();});
+   active.closeAllConnections();
+  });
+  checkpoint('preview closed');
+ };
  try{
   for(const name of ['package.json','package-lock.json','tsconfig.json','index.html','src'])await fs.cp(path.join(source,name),path.join(root,name),{recursive:true});
   // npm install intentionally updates only this temporary copy's manifest and lock.
-  const npm=(args)=>execFileSync('npm',args,{cwd:root,encoding:'utf8',timeout:300000,maxBuffer:16*1024*1024});
+  const npm=args=>{
+   checkpoint('npm '+args.join(' '));
+   const result=execFileSync('npm',args,{cwd:root,encoding:'utf8',timeout:300000,maxBuffer:16*1024*1024});
+   checkpoint('npm finished: '+args.join(' '));return result;
+  };
   report.install=npm(['install','--save-exact','@babylonjs/inspector@'+version]);
   report.reinstall=npm(['ci']);
   const manifest=JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8'));
@@ -71,7 +90,7 @@ async function main(){
   const url='http://127.0.0.1:'+server.httpServer.address().port+'/';
   const read=()=>page.evaluate(()=>window.__qaInspector());
   const ready=async()=>page.waitForFunction(()=>window.__qaInspector?.().completed>=5,undefined,{timeout:60000});
-  const capture=async(name)=>{const file='inspector-'+name+'.png';await page.screenshot({path:path.join(output,file),animations:'disabled'});report.files.push(file);const state=await read();report.states.push({name,state});return state;};
+  const capture=async(name)=>{checkpoint('capture '+name);const file='inspector-'+name+'.png';await page.screenshot({path:path.join(output,file),animations:'disabled'});report.files.push(file);const state=await read();report.states.push({name,state});return state;};
   const wait=async(key,expected,tolerance=1e-5)=>page.waitForFunction(({key,expected,tolerance})=>{const value=window.__qaInspector()[key];return Array.isArray(expected)?value.every((n,i)=>Math.abs(n-expected[i])<=tolerance):value===expected;},{key,expected,tolerance},{timeout:20000});
   const initialCheck=async()=>{const s=await read();assert.equal(s.version,version);vector(s.position,[0,0,0]);vector(s.scaling,[1,1,1]);vector(s.diffuse,[.22,.72,.63]);assert.equal(s.mesh,'box');assert.equal(s.material,'surface');assert.equal(s.camera,'camera');assert.ok(s.near>0&&s.far>s.near);assert.equal(s.loops,1);return s;};
   assert.equal((await page.goto(url,{waitUntil:'load'})).status(),200);await ready();const baseline=await initialCheck();
@@ -152,9 +171,9 @@ async function main(){
   const faultyWorld=substitute(originalWorld,'    mesh.material = material;', '    mesh.material = material;\n    mesh.scaling.x = 2;');
   assert.notEqual(faultyWorld,originalWorld);
   const restartPreview=async()=>{
+   checkpoint('restart preview');
    await page.goto('about:blank');
-   await new Promise((resolve,reject)=>server.httpServer.close(error=>error?reject(error):resolve()));
-   server=undefined;
+   await closePreview();
    server=await preview({root,configFile:false,preview:{host:'127.0.0.1',port:0,strictPort:true}});
    const address='http://127.0.0.1:'+server.httpServer.address().port+'/';
    assert.equal((await page.goto(address,{waitUntil:'load'})).status(),200);
@@ -190,6 +209,20 @@ async function main(){
  }catch(error){report.success=false;report.failure=String(error);report.stack=error.stack;
   if(page){await page.screenshot({path:path.join(output,'inspector-failure.png')}).catch(()=>{});report.dom=await page.locator('body').innerText().catch(()=>null);report.explorerHtml=await page.locator('[role="treeitem"]').evaluateAll(nodes=>nodes.map(el=>el.outerHTML.slice(0,12000))).catch(()=>null);report.controls=await page.locator('input,button,[role="treeitem"]').evaluateAll(nodes=>nodes.map(el=>({tag:el.tagName,role:el.getAttribute('role'),title:el.getAttribute('title'),aria:el.getAttribute('aria-label'),text:el.textContent?.slice(0,200),value:el.value}))).catch(()=>null);}
   throw error;
- }finally{await browser?.close();if(server)await new Promise(resolve=>server.httpServer.close(resolve));await fs.writeFile(path.join(output,'inspector.json'),JSON.stringify(report,null,2));await fs.rm(root,{recursive:true,force:true});}
+ }finally{
+  checkpoint('cleanup');
+  // Persist the test evidence before teardown, even if a cleanup operation fails.
+  const reportPath=path.join(output,'inspector.json');
+  await fs.writeFile(reportPath,JSON.stringify(report,null,2));
+  try{
+   try{await browser?.close();}finally{await closePreview();}
+  }catch(error){
+   report.success=false;report.cleanupFailure=String(error);throw error;
+  }finally{
+   await fs.writeFile(reportPath,JSON.stringify(report,null,2));
+   await fs.rm(root,{recursive:true,force:true});
+  }
+  checkpoint('cleanup completed');
+ }
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
