@@ -6,7 +6,6 @@ sidebar_position: 3
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import LightStudio from '@site/src/generated/babylon-runtime/demonstrations/lighting/LightStudio';
 
 # DirectionalLight
@@ -103,8 +102,6 @@ subtract создаёт новый вектор, а copyFrom обновляет 
 Сравните вычисления через Vector3.Dot и наблюдения на кадрах. Сохраните ссылки на свет, обе Geometry и материал. Для проверки обратных сторон можно отдельно повернуть камеру, но сравнивайте одну и ту же мировую нормаль, а не экранную левую или правую сторону.
 
 <details><summary>Критерии</summary>Исходно D = (−0,6; −0,8; 0), направление к свету (0,6; 0,8; 0). Коэффициенты +X, +Y и +Z равны 0,6; 0,8; 0 соответственно у обоих кубов. Перенос второго куба и изменение position света при сохранённом direction не меняют эти коэффициенты. После изменения B получаем D = (0,6; −0,8; 0): грань +X получает 0, грань −X — 0,6, верхняя — 0,8. Ссылки на свет, Geometry и материал не изменились; перенос куба меняет только его мировое положение. Допуск числового расчёта 0,00001. Сравнение относится к диффузному вкладу без теней, а не к точному RGB кадра.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что определяет базовое освещение DirectionalLight?",options:["Направление лучей","Расстояние до position"],answer:0,explanation:"Направленный источник моделирует параллельные лучи."},{prompt:"Что означает direction (0, −1, 0)?",options:["Свет распространяется вниз","Свет распространяется вверх"],answer:0,explanation:"Отрицательная Y соответствует направлению вниз."}]} />
 
 ## Главное
 

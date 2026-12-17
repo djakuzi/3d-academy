@@ -6,7 +6,6 @@ sidebar_position: 5
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import LightStudio from '@site/src/generated/babylon-runtime/demonstrations/lighting/LightStudio';
 
 # SpotLight
@@ -113,8 +112,6 @@ function spotDiffuseFactor(point: Vector3, normal: Vector3): number {
 Используйте функцию spotDiffuseFactor, сохраните ссылку на источник и Geometry пола. Сравните кадры при неизменной камере. Не сравнивайте рассчитанные коэффициенты с RGB изображения напрямую.
 
 <details><summary>Критерии</summary>Полный угол ≈ 53,130102°. При range = 10 осевая точка получает множитель 0,6. Вторая точка внутри конуса: расстояние √18,25 ≈ 4,272002, косинус угла и коэффициент ориентации 4/√18,25 ≈ 0,936329; угловой множитель ≈ 0,876712, дистанционный ≈ 0,572800. Произведение ≈ 0,470. Третья точка вне конуса и получает нулевой вклад несмотря на расстояние меньше 10. При range = 4,2 положительный вклад на полу возможен только в радиусе √(4,2² − 4²) ≈ 1,280625; вторая и третья точки получают ноль. Осевая точка получает 1 − 4/4,2 ≈ 0,047619. После возврата range = 10 и установки exponent = 8 геометрический радиус остаётся равным 2, осевой вклад остаётся 0,6, а вклад второй точки уменьшается примерно до 0,317. Числа проверяйте с допуском с учётом округления. Позиция и ось источника, Geometry и материал пола сохраняются; изменение range или exponent не создаёт новый свет.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что задаёт angle?",options:["Полный угол конуса","Координату источника","Диаметр Mesh"],answer:0,explanation:"Это угловой параметр в радианах."},{prompt:"Как направить прожектор из A в B?",options:["B.subtract(A).normalize()","A.subtract(B).normalize()"],answer:0,explanation:"Направление распространения света ведёт от источника к цели."},{prompt:"Что изменится при увеличении exponent при фиксированных angle и range?",options:["Уменьшится угловой вклад вне оси, но геометрическая граница конуса останется прежней","Геометрический угол конуса уменьшится","Увеличится дальность range"],answer:0,explanation:"Exponent меняет угловое распределение вклада внутри конуса, а не его геометрический угол или дистанционное затухание."}]} />
 
 ## Главное
 

@@ -6,7 +6,6 @@ sidebar_position: 4
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import LightStudio from '@site/src/generated/babylon-runtime/demonstrations/lighting/LightStudio';
 
 # PointLight
@@ -118,8 +117,6 @@ subtract и scale создают новые векторы, не перемещ�
 Используйте pointDiffuseFactor для числовой проверки. Сравните с кадрами при фиксированной камере и одинаковом материале. Сохраните ссылки на источник, оба Mesh и их Geometry; не создавайте новый свет при каждом изменении параметра.
 
 <details><summary>Критерии</summary>Исходно расстояния 3 и 5, коэффициенты ориентации 1 и 0,6, дистанционные множители 0,5 и 1/6. Произведения 0,5 и 0,1. После перемещения лампы значения меняются местами. При range = 4 расстояния остаются 5 и 3, ориентационные коэффициенты 0,6 и 1, дистанционные множители 0 и 0,25; произведения 0 и 0,25. При intensity = 2 итоговые множители 0 и 0,5, геометрическая дальность не меняется. Проверьте числа с допуском 0,00001. Положение света изменяется, но ссылки на свет, Mesh, Geometry и материал сохраняются. Не требуйте точного соответствия рассчитанных множителей цвету пикселей; проверяется стандартная диффузная модель одного источника.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что отличает PointLight от DirectionalLight?",options:["У него есть локальная позиция излучения","Он всегда создаёт тени"],answer:0,explanation:"Направление к точечному источнику зависит от положения поверхности."},{prompt:"Что задаёт range?",options:["Дальность действия","Положение лампы"],answer:0,explanation:"Это ограничение расстояния, а не координата."},{prompt:"Какой дистанционный множитель использует StandardMaterial в этой лаборатории при d = range / 2?",options:["0.5 по линейной модели","0.25 по закону обратных квадратов","1 — затухания нет"],answer:0,explanation:"Для стандартного пути StandardMaterial множитель равен max(0, 1 − d / range). Это не PBR falloff."}]} />
 
 ## Главное
 

@@ -6,7 +6,6 @@ sidebar_position: 6
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import LightStudio from '@site/src/generated/babylon-runtime/demonstrations/lighting/LightStudio';
 
 # Цвет и интенсивность света
@@ -132,8 +131,6 @@ light.diffuse = Color3.FromHexString('#ff8040');
 После четвёртого состояния назначьте белый diffuse, не включая источник. Затем включите его, восстановите intensity = 0,5 и сравните с первым состоянием. Проверяйте вычисления через diffuseContribution для включённого источника и отдельно фиксируйте isEnabled(). Сравните кадры при одной камере; сохраняйте ссылки на Mesh, Geometry, материалы и свет.
 
 <details><summary>Критерии</summary>При белом свете с intensity = 0,5 вклады первого и второго материалов равны (0,4; 0,25; 0,125) и (0,1; 0,3; 0,5). При цвете (1; 0,4; 0,2) и intensity = 0,5 — (0,4; 0,1; 0,025) и (0,1; 0,12; 0,1). При intensity = 2 — (1,6; 0,4; 0,1) и (0,4; 0,48; 0,4). При отключении вклад равен нулю, несмотря на сохранённые цвет и интенсивность; смена diffuse не включает свет. После восстановления исходного состояния расчёт совпадает с первым. Значение 1,6 является промежуточным множителем, а не требованием к экранному RGB. Исходные цвета материалов, ссылки на Geometry, Mesh и свет сохраняются. Допуск числового сравнения 0,00001.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что задаёт light.diffuse?",options:["Цвет диффузного вклада света","Цвет геометрических вершин","Положение камеры"],answer:0,explanation:"Это свойство источника."},{prompt:"Гарантирует ли intensity = 2 удвоение воспринимаемой яркости?",options:["Нет","Да"],answer:0,explanation:"Итоговый цвет проходит дополнительные вычисления и преобразования."}]} />
 
 ## Главное
 

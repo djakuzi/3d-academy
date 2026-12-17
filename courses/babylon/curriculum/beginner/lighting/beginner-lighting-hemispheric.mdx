@@ -6,7 +6,6 @@ sidebar_position: 2
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import LightStudio from '@site/src/generated/babylon-runtime/demonstrations/lighting/LightStudio';
 
 # HemisphericLight
@@ -101,8 +100,6 @@ Color3.Lerp возвращает цвет между двумя заданным
 Создайте куб без родителя и вращения с нейтральным StandardMaterial. Оставьте один HemisphericLight, отключите зеркальный вклад и emissiveColor, задайте diffuse = (1; 0,6; 0,2), groundColor = (0,2; 0,4; 0,8), intensity = 0,5. Сначала установите direction = (0, 1, 0), затем направление (1, 1, 0), нормализовав его. Предскажите долю неба и диффузный множитель для граней +Y, +X и −X в обоих состояниях. Сравните с функцией hemisphereContribution и изображением при фиксированном ракурсе. Затем сделайте groundColor копией diffuse и измените direction ещё раз.
 
 <details><summary>Критерии</summary>При +Y доли неба для +Y, +X и −X равны 1, 0,5 и 0,5. Множители соответственно (0,5; 0,3; 0,1), (0,3; 0,25; 0,25) и (0,3; 0,25; 0,25). После наклона direction = (1/√2; 1/√2; 0) доли для +Y и +X около 0,853553, для −X около 0,146447. Первые две грани получают множитель приблизительно (0,441421; 0,285355; 0,143934), третья — (0,158579; 0,214645; 0,356066). При одинаковых цветах обеих полусфер множитель (0,5; 0,3; 0,1) не зависит от нормали. Ссылки на свет, Mesh и материал сохраняются. Сравните числа с допуском 0,00001; не требуйте точного совпадения с экранным RGB. Камера и геометрия неизменны между опытами.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что определяет groundColor?",options:["Вклад противоположной полусферы","Цвет Mesh пола","Положение камеры"],answer:0,explanation:"Это параметр света, а не материала пола."},{prompt:"Какой источник подходит для простого заполнения теневых сторон?",options:["HemisphericLight","MeshBuilder"],answer:0,explanation:"Полусферическая модель приближает свет окружения."}]} />
 
 ## Главное
 
