@@ -126,6 +126,19 @@ test('canonical outpost: doorway has an opening and the physical hinge is invari
  }
 }));
 
+test('canonical outpost: outward door sweep retains facade clearance',()=>withOutpost(({scene})=>{
+ const door=meshNamed(scene,'airlock');
+ const facade=['habitat-facade--1','habitat-facade-1','habitat-lintel'].map(name=>bounds(meshNamed(scene,name)));
+ const front=Math.min(...facade.map(b=>b.minimumWorld.z));
+ close(front,-1.5);
+ for(let degree=0;degree<=90;degree++){
+  door.rotation.y=degree*Math.PI/180;
+  const edge=bounds(door).maximumWorld.z;
+  close(edge,-1.6+.08*Math.cos(door.rotation.y));
+  assert.ok(front-edge>=.02-1e-5,'Facade clearance at '+degree+' degrees');
+ }
+}));
+
 test('canonical outpost: all 48 settings preserve real mesh, light, material and geometry identities',()=>withOutpost(world=>{
  const {scene}=world,door=meshNamed(scene,'airlock'),beacon=meshNamed(scene,'beacon');
  const camera=scene.activeCamera;assert.ok(camera);
