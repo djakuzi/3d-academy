@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {NullEngine,Scene,MeshBuilder,VertexBuffer,VertexData,Vector3,Axis,Space,StandardMaterial,ArcRotateCamera} from '@babylonjs/core';
+import {NullEngine,Scene,Mesh,MeshBuilder,VertexBuffer,VertexData,Vector3,Axis,Space,StandardMaterial,ArcRotateCamera} from '@babylonjs/core';
 function withScene(run){const engine=new NullEngine();const scene=new Scene(engine);try{return run(scene);}finally{try{scene.dispose();}finally{engine.dispose();}}}
 const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-5,`${actual} != ${expected}`);
 const point=(actual,expected)=>actual.asArray().forEach((v,i)=>near(v,expected[i]));
@@ -448,3 +448,100 @@ test('normals transfer task: horizontal triangle yields only a unit Y direction,
  }
  assert.deepEqual(positions,original);
 });
+
+test('Geometry transfer: scaled clone retains local data and independent placement after geometry separation',()=>withScene(scene=>{
+ const original=MeshBuilder.CreateBox('original',{size:2},scene);
+ original.material=new StandardMaterial('shared',scene);
+ const copy=original.clone('copy');assert.ok(copy);
+ const source=original.geometry,positions=Array.from(original.getVerticesData(VertexBuffer.PositionKind));
+ copy.position.x=4;
+ const range=mesh=>{mesh.computeWorldMatrix(true);const b=mesh.getBoundingInfo().boundingBox;return [b.minimumWorld.x,b.maximumWorld.x];};
+ assert.deepEqual(range(original),[-1,1]);assert.deepEqual(range(copy),[3,5]);
+ copy.scaling.setAll(3);
+ assert.deepEqual(range(copy),[1,7]);assert.deepEqual(range(original),[-1,1]);
+ assert.equal(copy.geometry,source);assert.equal(copy.getTotalVertices(),24);
+ copy.makeGeometryUnique();assert.notEqual(copy.geometry,source);
+ assert.equal(original.geometry,source);assert.equal(copy.material,original.material);
+ assert.deepEqual(range(copy),[1,7]);
+ for(const mesh of [original,copy])assert.deepEqual(Array.from(mesh.getVerticesData(VertexBuffer.PositionKind)),positions);
+}));
+
+test('Geometry transfer: cube triangle edges differ by record identity and spatial position',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('box',{size:2},scene);
+ const positions=Array.from(mesh.getVerticesData(VertexBuffer.PositionKind)),indices=Array.from(mesh.getIndices());
+ const key=i=>positions.slice(i*3,i*3+3).join(',');
+ const recordEdges=new Set(),spatialEdges=new Set();
+ for(let i=0;i<indices.length;i+=3){
+  const [a,b,c]=indices.slice(i,i+3);
+  for(const [x,y] of [[a,b],[b,c],[c,a]]){
+   recordEdges.add([x,y].sort((a,b)=>a-b).join(','));
+   spatialEdges.add([key(x),key(y)].sort().join('|'));
+  }
+ }
+ assert.equal(positions.length,72);
+ assert.equal(new Set(Array.from({length:24},(_,i)=>key(i))).size,8);
+ assert.equal(indices.length,36);assert.equal(recordEdges.size,30);assert.equal(spatialEdges.size,18);
+ mesh.scaling.setAll(2);mesh.computeWorldMatrix(true);
+ assert.deepEqual(Array.from(mesh.getVerticesData(VertexBuffer.PositionKind)),positions);
+}));
+
+test('Geometry transfer: alternative rectangle diagonal retains area and consistent winding',()=>withScene(scene=>{
+ const positions=[0,0,0,4,0,0,4,2,0,0,2,0];
+ const mesh=new Mesh('rectangle',scene);
+ for(const indices of [[0,1,2,0,2,3],[0,1,3,1,2,3]]){
+  const data=new VertexData(),normals=[];
+  VertexData.ComputeNormals(positions,indices,normals);
+  data.positions=positions;data.indices=indices;data.normals=normals;data.applyToMesh(mesh);
+  const actual=Array.from(mesh.getIndices()),p=Array.from(mesh.getVerticesData(VertexBuffer.PositionKind));
+  assert.deepEqual(actual,indices);assert.deepEqual(p,positions);
+  assert.equal(mesh.getTotalVertices(),4);assert.equal(mesh.getTotalIndices(),6);
+  for(let i=0;i<actual.length;i+=3){
+   const [a,b,c]=actual.slice(i,i+3).map(k=>p.slice(3*k,3*k+3));
+   const signedArea=((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2;
+   near(signedArea,4);
+  }
+  for(let i=0;i<normals.length;i+=3){near(normals[i],0);near(normals[i+1],0);near(Math.abs(normals[i+2]),1);near(normals[i+2],normals[2]);}
+ }
+}));
+
+test('Geometry transfer: tilted normal is perpendicular to both edges and reverses with winding',()=>{
+ const positions=[0,0,0,2,0,0,0,4,-3],forward=[],reverse=[];
+ VertexData.ComputeNormals(positions,[0,1,2],forward);
+ VertexData.ComputeNormals(positions,[0,2,1],reverse);
+ assert.equal(forward.length,9);assert.equal(reverse.length,9);
+ for(let i=0;i<9;i+=3){
+  const [x,y,z]=forward.slice(i,i+3);
+  near(x,0);near(Math.abs(y),.6);near(Math.abs(z),.8);
+  near(2*x,0);near(4*y-3*z,0);near(Math.hypot(x,y,z),1);
+  for(let j=0;j<3;j++){near(forward[i+j],forward[j]);near(forward[i+j],-reverse[i+j]);}
+ }
+});
+
+test('Geometry transfer: vertical composition preserves contacts at a negative base elevation',()=>withScene(scene=>{
+ const base=MeshBuilder.CreateBox('base',{width:5,height:.5,depth:3},scene);
+ const tank=MeshBuilder.CreateCylinder('tank',{height:1.5,diameter:2,tessellation:24},scene);
+ const beacon=MeshBuilder.CreateSphere('beacon',{diameter:.4},scene);
+ base.position.y=-.75;
+ const range=m=>{m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;return [b.minimumWorld.y,b.maximumWorld.y];};
+ for(const [height,center,top,beaconCenter] of [[1.5,.25,1,1.2],[2.5,.75,2,2.2]]){
+  tank.scaling.y=height/1.5;tank.position.y=center;beacon.position.y=beaconCenter;
+  const a=range(base),b=range(tank),c=range(beacon);
+  near(a[0],-1);near(a[1],-.5);near(b[0],a[1]);near(b[1],top);near(c[0],b[1]);near(c[1],top+.4);
+ }
+}));
+
+test('Geometry transfer: cylinder detail changes topology while scaling preserves the original resource',()=>withScene(scene=>{
+ const meshes=[4,12,24].map(tessellation=>MeshBuilder.CreateCylinder('cylinder-'+tessellation,{height:2,diameter:2,tessellation},scene));
+ for(let i=1;i<meshes.length;i++){
+  assert.ok(meshes[i].getTotalVertices()>meshes[i-1].getTotalVertices());
+  assert.ok(meshes[i].getTotalIndices()>meshes[i-1].getTotalIndices());
+ }
+ const mesh=meshes[1],geometry=mesh.geometry,positions=Array.from(mesh.getVerticesData(VertexBuffer.PositionKind));
+ const rebuilt=MeshBuilder.CreateCylinder('rebuilt',{height:3,diameter:3,tessellation:12},scene);
+ mesh.scaling.setAll(1.5);mesh.computeWorldMatrix(true);rebuilt.computeWorldMatrix(true);
+ assert.equal(mesh.geometry,geometry);assert.notEqual(rebuilt.geometry,geometry);
+ assert.deepEqual(Array.from(mesh.getVerticesData(VertexBuffer.PositionKind)),positions);
+ assert.equal(mesh.getTotalVertices(),rebuilt.getTotalVertices());assert.equal(mesh.getTotalIndices(),rebuilt.getTotalIndices());
+ const a=mesh.getBoundingInfo().boundingBox,b=rebuilt.getBoundingInfo().boundingBox;
+ point(a.minimumWorld,b.minimumWorld.asArray());point(a.maximumWorld,b.maximumWorld.asArray());
+}));
