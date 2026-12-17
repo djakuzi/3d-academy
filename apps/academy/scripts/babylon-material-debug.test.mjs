@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {NullEngine,Scene,MeshBuilder,StandardMaterial,Color3,Color4,VertexBuffer,Vector3,UniversalCamera,PointLight,Space} from '@babylonjs/core';
+import {NullEngine,Scene,MeshBuilder,StandardMaterial,Color3,Color4,VertexBuffer,Vector3,UniversalCamera,PointLight,Space,Mesh,VertexData,DirectionalLight} from '@babylonjs/core';
 import {twoLayers} from '../../../courses/babylon/laboratories/materials/materialModel.ts';
 function withScene(run){const engine=new NullEngine();const scene=new Scene(engine);try{return run(scene);}finally{try{scene.dispose();}finally{engine.dispose();}}}
 test('source-over with two layers is order-dependent without intermediate rounding',()=>{
@@ -230,4 +230,182 @@ test('StandardMaterial worked finish presets retain mesh link, diffuse color and
   assert.deepEqual(material.specularColor.asArray(),Array(3).fill(polished?.8:.15));
   assert.equal(material.specularPower,polished?96:12);
  }
+}));
+
+import {specularProfile, diffuseChannels, composite} from '../../../courses/babylon/laboratories/materials/materialModel.ts';
+
+// Analytic teaching models and Babylon object/state checks, not pixel readbacks.
+const materialNear=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,a+' != '+b);
+const materialRGB=(actual,expected)=>actual.asArray().forEach((value,i)=>materialNear(value,expected[i]));
+const meshState=m=>({mesh:m,geometry:m.geometry,position:m.position.asArray(),vertices:Array.from(m.getVerticesData(VertexBuffer.PositionKind)),normals:Array.from(m.getVerticesData(VertexBuffer.NormalKind)),indices:Array.from(m.getIndices())});
+function sameMeshState(m,s,checkPosition=true){
+ assert.equal(m,s.mesh);assert.equal(m.geometry,s.geometry);
+ if(checkPosition)assert.deepEqual(m.position.asArray(),s.position);
+ assert.deepEqual(Array.from(m.getVerticesData(VertexBuffer.PositionKind)),s.vertices);
+ assert.deepEqual(Array.from(m.getVerticesData(VertexBuffer.NormalKind)),s.normals);
+ assert.deepEqual(Array.from(m.getIndices()),s.indices);
+}
+const materialInventory=scene=>[scene.materials.length,scene.meshes.length,scene.cameras.length,scene.lights.length];
+
+test('Materials transfer: four containers switch reusable material references without accumulating resources',()=>withScene(scene=>{
+ const body=new StandardMaterial('body',scene),warning=new StandardMaterial('warning',scene);
+ body.diffuseColor=Color3.Blue();warning.diffuseColor=Color3.Red();
+ const meshes=[-3,-1,1,3].map(x=>{const m=MeshBuilder.CreateBox('container',{size:1},scene);m.position.x=x;m.material=body;return m;});
+ const states=meshes.map(meshState),base=materialInventory(scene);
+ const apply=mode=>meshes.forEach((m,i)=>{m.material=(mode==='alert'&&(i===1||i===3))||(mode==='service'&&i===2)?warning:body;});
+ for(const [mode,expected,unique] of [
+  ['normal',[body,body,body,body],1],['alert',[body,warning,body,warning],2],
+  ['alert',[body,warning,body,warning],2],['service',[body,body,warning,body],2],
+  ['normal',[body,body,body,body],1],
+ ]){
+  apply(mode);meshes.forEach((m,i)=>{assert.equal(m.material,expected[i]);sameMeshState(m,states[i]);});
+  assert.equal(new Set(meshes.map(m=>m.material)).size,unique);assert.deepEqual(materialInventory(scene),base);
+ }
+ warning.diffuseColor=Color3.Green();apply('alert');
+ assert.deepEqual(meshes.map(m=>m.material.diffuseColor.asArray()),[[0,0,1],[0,1,0],[0,0,1],[0,1,0]]);
+ assert.deepEqual(materialInventory(scene),base);
+}));
+
+test('Materials transfer: full StandardMaterial presets restore all owned properties independently',()=>withScene(scene=>{
+ const a=new StandardMaterial('panel-a',scene),b=new StandardMaterial('panel-b',scene);
+ const meshes=[a,b].map((m,i)=>{const box=MeshBuilder.CreateBox('panel-'+i,{size:1},scene);box.position.x=i*2;box.material=m;return box;});
+ const light=new DirectionalLight('key',new Vector3(0,-1,0),scene);light.intensity=.8;
+ new UniversalCamera('camera',new Vector3(0,2,-6),scene);
+ const presets={normal:[[.4,.4,.4],32,[0,0,0]],inspect:[[.8,.8,.8],96,[0,0,0]],signal:[[0,0,0],32,[.3,.1,0]]};
+ const apply=(m,mode)=>{const [specular,power,emissive]=presets[mode];m.diffuseColor=new Color3(.25,.65,.6);m.specularColor=new Color3(...specular);m.specularPower=power;m.emissiveColor=new Color3(...emissive);m.alpha=1;m.wireframe=false;};
+ const verify=(m,mode)=>{const [specular,power,emissive]=presets[mode];materialRGB(m.diffuseColor,[.25,.65,.6]);materialRGB(m.specularColor,specular);materialRGB(m.emissiveColor,emissive);assert.equal(m.specularPower,power);assert.equal(m.alpha,1);assert.equal(m.wireframe,false);};
+ apply(b,'normal');const base=materialInventory(scene),states=meshes.map(meshState);
+ for(const mode of ['normal','inspect','signal','inspect','normal','normal']){
+  apply(a,mode);verify(a,mode);verify(b,'normal');
+  assert.equal(meshes[0].material,a);assert.equal(meshes[1].material,b);
+  meshes.forEach((m,i)=>sameMeshState(m,states[i]));assert.deepEqual(materialInventory(scene),base);
+ }
+ materialRGB(a.diffuseColor.scale(light.intensity),[.2,.52,.48]);
+ light.setEnabled(false);apply(a,'normal');materialRGB(a.emissiveColor,[0,0,0]);
+ apply(a,'signal');materialRGB(a.emissiveColor,[.3,.1,0]);assert.equal(light.isEnabled(),false);
+ light.setEnabled(true);assert.equal(scene.lights[0],light);assert.deepEqual(materialInventory(scene),base);
+}));
+
+test('Materials transfer: HEX round trips and independent diffuse, background and alpha settings',()=>withScene(scene=>{
+ const material=new StandardMaterial('panel',scene),mesh=MeshBuilder.CreateBox('panel',{size:1},scene);mesh.material=material;
+ const base=materialInventory(scene),state=meshState(mesh);
+ const read=value=>{if(!/^#[0-9a-f]{6}$/i.test(value))throw new RangeError('Expected RGB hex');return Color3.FromHexString(value);};
+ const toHex=color=>'#'+color.asArray().map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
+ const setDiffuse=value=>{material.diffuseColor=read(value);};
+ const setBackground=value=>{const {r,g,b}=read(value);scene.clearColor=new Color4(r,g,b,1);};
+ const reset=()=>{setDiffuse('#336699');setBackground('#102030');material.alpha=.75;};
+ const snapshot=()=>[material.diffuseColor.asArray(),scene.clearColor.asArray(),material.alpha];
+ reset();const initial=snapshot();
+ assert.deepEqual(initial,[[.2,.4,.6],[16/255,32/255,48/255,1],.75]);
+ const actions=[()=>setDiffuse('#a6c040'),()=>setBackground('#204080'),()=>{material.alpha=.25;}];
+ for(const order of [actions,[...actions].reverse(),actions]){
+  order.forEach(fn=>fn());
+  assert.deepEqual(snapshot(),[[166/255,192/255,64/255],[32/255,64/255,128/255,1],.25]);
+  const before=snapshot();assert.throws(()=>setDiffuse('#xyzxyz'),RangeError);assert.throws(()=>setBackground('#bad'),RangeError);assert.deepEqual(snapshot(),before);
+  reset();assert.deepEqual(snapshot(),initial);
+ }
+ for(const value of ['#000000','#ffffff','#4080ff','#a6c040','#204080'])assert.equal(toHex(read(value)),value);
+ assert.equal(toHex(new Color3(1,.5,0)),'#ff8000');
+ const original=read('#4080ff'),copy=original.clone();copy.r=1;materialRGB(original,[64/255,128/255,1]);
+ assert.equal(mesh.material,material);sameMeshState(mesh,state);assert.deepEqual(materialInventory(scene),base);
+}));
+
+test('Materials transfer: inverse diffuse selection rejects unreachable targets without mutating resources',()=>withScene(scene=>{
+ const light=new DirectionalLight('key',new Vector3(0,-1,0),scene);light.intensity=.8;light.diffuse=new Color3(.5,1,.25);
+ const control=new StandardMaterial('control',scene),edited=new StandardMaterial('edited',scene);
+ control.diffuseColor=new Color3(.5,.5,.5);
+ const meshes=[control,edited].map(m=>{const box=MeshBuilder.CreateBox('panel',{size:1},scene);box.material=m;return box;});
+ const states=meshes.map(meshState),base=materialInventory(scene);
+ const choose=(target,effective)=>{
+  const values=target.asArray().map((c,i)=>{const e=effective.asArray()[i];if(!Number.isFinite(c)||!Number.isFinite(e)||c<0||e<0)return null;if(e===0)return c===0?0:null;return c/e<=1?c/e:null;});
+  return values.some(v=>v===null)?null:new Color3(...values);
+ };
+ const apply=(target,expected)=>{
+  const e=light.diffuse.scale(light.intensity),before=edited.diffuseColor,solution=choose(new Color3(...target),e);
+  if(expected===null){assert.equal(solution,null);assert.equal(edited.diffuseColor,before);}
+  else{assert.ok(solution);edited.diffuseColor=solution;materialRGB(solution,expected);materialRGB(solution.multiply(e),target);}
+  materialRGB(control.diffuseColor,[.5,.5,.5]);assert.deepEqual(materialInventory(scene),base);meshes.forEach((m,i)=>sameMeshState(m,states[i]));
+ };
+ apply([.2,.4,.1],[.5,.5,.5]);apply([.1,.6,.05],[.25,.75,.25]);apply([.5,.4,.1],null);
+ light.diffuse=new Color3(0,1,.25);apply([.2,.4,.1],null);apply([0,.4,.1],[0,.5,.5]);apply([0,.4,.1],[0,.5,.5]);
+ assert.equal(scene.lights[0],light);assert.equal(meshes[0].material,control);assert.equal(meshes[1].material,edited);
+ materialRGB(new Color3(...diffuseChannels('#4080ff','#808080')),[64*128/255**2,128*128/255**2,128/255]);
+}));
+
+test('Materials transfer: inverse specular half-level and independent zero-color gates',()=>withScene(scene=>{
+ const sphere=MeshBuilder.CreateSphere('sphere',{diameter:2,segments:24},scene),m=new StandardMaterial('surface',scene);sphere.material=m;
+ const light=new PointLight('key',new Vector3(0,4,-4),scene);light.specular=Color3.White();light.diffuse=Color3.White();
+ const base=materialInventory(scene),state=meshState(sphere),diffuse=m.diffuseColor.clone(),p=Math.log(.5)/Math.log(Math.cos(Math.PI/12));
+ materialNear(p,19.993727358517113);assert.equal(Math.round(p/4)*4,20);
+ for(const [power,half,at30] of [[4,32.7650997396489,.5625],[32,11.882460724652685,.010022595757618569],[128,5.957353061399504,1.0090689833159439e-8]]){
+  materialNear(Math.acos(.5**(1/power))*180/Math.PI,half);
+  assert.ok(Math.abs(specularProfile(30,power)-at30)<1e-12);
+ }
+ m.specularPower=p;materialNear(m.specularPower,p);
+ [0,15,30].forEach((d,i)=>materialNear(specularProfile(d,m.specularPower),[1,.5,.05636434725303643][i]));
+ [0,15,30].forEach((d,i)=>materialNear(specularProfile(d,4),[1,.8705127018922194,.5625][i]));
+ const materialColor=new Color3(.8,.5,.25),lightColor=new Color3(.5,1,.4);
+ for(const [mc,lc,expected] of [[materialColor,lightColor,[.2,.25,.05]],[Color3.Black(),lightColor,[0,0,0]],[materialColor,Color3.Black(),[0,0,0]],[materialColor,lightColor,[.2,.25,.05]]]){
+  m.specularColor=mc;light.specular=lc;materialRGB(m.specularColor.multiply(light.specular).scale(.5),expected);
+  materialRGB(m.diffuseColor,diffuse.asArray());materialRGB(light.diffuse,[1,1,1]);
+  assert.equal(sphere.material,m);sameMeshState(sphere,state);assert.deepEqual(materialInventory(scene),base);
+ }
+}));
+
+test('Materials transfer: emissive indicator and point illumination are independent state channels',()=>withScene(scene=>{
+ const indicator=MeshBuilder.CreateSphere('indicator',{diameter:.4},scene),panel=MeshBuilder.CreateGround('panel',{width:2,height:2},scene);
+ indicator.position.set(1,1,0);
+ const beacon=new StandardMaterial('beacon',scene),surface=new StandardMaterial('panel',scene);indicator.material=beacon;panel.material=surface;
+ beacon.diffuseColor=Color3.Black();beacon.specularColor=Color3.Black();surface.diffuseColor=new Color3(.6,.6,.6);surface.emissiveColor=Color3.Black();surface.specularColor=Color3.Black();
+ const light=new PointLight('lamp',new Vector3(0,2,0),scene);light.diffuse=Color3.Red();light.range=5;
+ const base=materialInventory(scene),states=[indicator,panel].map(meshState);
+ for(const [emissive,enabled,intensity,expected] of [[false,false,1,0],[true,false,1,0],[true,true,1,.36],[false,true,1,.36],[true,true,.5,.18],[false,false,1,0],[false,false,1,0]]){
+  beacon.emissiveColor=emissive?Color3.Red():Color3.Black();light.setEnabled(enabled);light.intensity=intensity;
+  const offset=light.position.subtract(panel.position),distance=offset.length();
+  const facing=Vector3.Dot(Vector3.Up(),offset.normalize());
+  materialNear(distance,2);materialNear(facing,1);
+  const factor=light.isEnabled()?light.intensity*Math.max(0,1-distance/light.range)*Math.max(0,facing):0;
+  materialRGB(surface.diffuseColor.multiply(light.diffuse).scale(factor),[expected,0,0]);
+  materialRGB(beacon.emissiveColor,[emissive?1:0,0,0]);materialRGB(surface.emissiveColor,[0,0,0]);
+  assert.equal(light.isEnabled(),enabled);assert.equal(scene.lights[0],light);
+  assert.equal(indicator.material,beacon);assert.equal(panel.material,surface);
+  [indicator,panel].forEach((m,i)=>sameMeshState(m,states[i]));assert.deepEqual(materialInventory(scene),base);
+ }
+}));
+
+test('Materials transfer: unequal alpha layers preserve background weight and registered mesh state',()=>withScene(scene=>{
+ const orange=MeshBuilder.CreatePlane('orange',{size:2},scene),blue=MeshBuilder.CreatePlane('blue',{size:2},scene);
+ orange.position.set(-.5,0,4);blue.position.set(.5,0,6);
+ const om=new StandardMaterial('orange',scene),bm=new StandardMaterial('blue',scene);orange.material=om;blue.material=bm;
+ om.emissiveColor=Color3.FromHexString('#f06e3c');bm.emissiveColor=Color3.FromHexString('#286ed2');
+ const bg=new Color3(30/255,30/255,30/255);scene.clearColor=new Color4(bg.r,bg.g,bg.b,1);
+ for(const m of [om,bm]){m.disableLighting=true;m.specularColor=Color3.Black();m.backFaceCulling=false;m.useSpecularOverAlpha=false;}
+ const meshes=[orange,blue],states=meshes.map(meshState),base=materialInventory(scene);
+ const over=(front,back,a)=>front.scale(a).add(back.scale(1-a));
+ const result=()=>{const [front,middle]=[orange,blue].sort((a,b)=>a.position.z-b.position.z).map(m=>m.material);return over(front.emissiveColor,over(middle.emissiveColor,bg,middle.alpha),front.alpha);};
+ for(const [oz,bz,oa,ba,expected] of [[4,6,.25,.75,[88.125,95,138.75]],[6,4,.25,.75,[50.625,95,166.875]],[6,4,0,0,[30,30,30]],[4,6,.25,.75,[88.125,95,138.75]],[4,6,.25,.75,[88.125,95,138.75]]]){
+  orange.position.z=oz;blue.position.z=bz;om.alpha=oa;bm.alpha=ba;
+  materialRGB(result(),expected.map(v=>v/255));assert.equal(orange.isEnabled(),true);assert.equal(blue.isEnabled(),true);
+  assert.equal(orange.material,om);assert.equal(blue.material,bm);
+  meshes.forEach((m,i)=>sameMeshState(m,states[i],false));assert.deepEqual(materialInventory(scene),base);
+  materialNear(scene.clearColor.a,1);
+ }
+ assert.deepEqual(composite([240,110,60],[40,110,210],.25),[90,110,172.5]);
+}));
+
+test('Materials transfer: two triangulations retain different diagonals across wireframe cycles',()=>withScene(scene=>{
+ const positions=[0,0,0,2,0,0,2,1,0,0,1,0],indices=[[0,1,2,0,2,3],[0,1,3,1,2,3]];
+ const mat=new StandardMaterial('diagnostic',scene);mat.emissiveColor=new Color3(.3,.4,.5);mat.specularColor=Color3.Black();mat.backFaceCulling=false;
+ const panels=indices.map((ix,i)=>{const m=new Mesh('panel-'+i,scene),data=new VertexData(),normals=[];VertexData.ComputeNormals(positions,ix,normals);data.positions=positions.slice();data.indices=ix.slice();data.normals=normals;data.applyToMesh(m);m.position.x=i*3;m.material=mat;return m;});
+ const edges=ix=>{const result=new Set();for(let i=0;i<ix.length;i+=3){const [a,b,c]=[ix[i],ix[i+1],ix[i+2]];for(const [x,y] of [[a,b],[b,c],[c,a]])result.add(Math.min(x,y)+':'+Math.max(x,y));}return result;};
+ const states=panels.map(meshState),base=materialInventory(scene);
+ const first=edges(panels[0].getIndices()),second=edges(panels[1].getIndices());
+ assert.equal(first.size,5);assert.equal(second.size,5);assert.ok(first.has('0:2')&&!first.has('1:3'));assert.ok(second.has('1:3')&&!second.has('0:2'));
+ for(const enabled of [false,true,false,true,false,true,false]){
+  mat.wireframe=enabled;
+  panels.forEach((m,i)=>{assert.equal(m.material,mat);assert.equal(m.material.wireframe,enabled);sameMeshState(m,states[i]);assert.equal(m.getTotalVertices(),4);assert.equal(m.getTotalIndices(),6);assert.equal(edges(m.getIndices()).size,5);});
+  assert.deepEqual(materialInventory(scene),base);
+ }
+ assert.notEqual(panels[0].geometry,panels[1].geometry);
+ const cube=MeshBuilder.CreateBox('cube',{size:1},scene);assert.equal(edges(cube.getIndices()).size,30);
 }));
