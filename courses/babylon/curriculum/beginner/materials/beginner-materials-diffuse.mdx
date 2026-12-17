@@ -6,7 +6,6 @@ sidebar_position: 4
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import MaterialStudio from '@site/src/generated/babylon-runtime/demonstrations/materials/MaterialStudio';
 
 # Diffuse Color
@@ -117,8 +116,6 @@ function chooseDiffuse(target: Color3, effectiveLight: Color3): Color3 | null {
 Сохраните ссылки на материалы, источник, Mesh и Geometry. Сравните результаты расчёта с наблюдаемыми изменениями кадра, не требуя совпадения RGB изображения с промежуточными вкладами. При неизменной нормали и свете повторная установка того же материала должна давать прежний расчёт.
 
 <details><summary>Критерии</summary>Эффективный цвет освещения исходно (0,4; 0,8; 0,2). Первая цель требует diffuseColor (0,5; 0,5; 0,5), вторая — (0,25; 0,75; 0,25). Третья недостижима: красная компонента потребовала бы 1,25. Функция возвращает null и предыдущее значение сохраняется. После смены цвета источника эффективный множитель (0; 0,8; 0,2), поэтому первая цель с ненулевым красным вкладом невозможна. Для альтернативной цели подходит (0; 0,5; 0,5); допустим и любой другой красный канал в диапазоне 0…1. Проверяйте вычисления с допуском 0,00001. Контрольный материал не изменяется; выбор diffuseColor не меняет свет, позиции Mesh, их Geometry или число материалов. Смена света выполняется отдельно, явно. Модель относится к одному диффузному вкладу, а не к физической калибровке экранного цвета.</details>
-
-<KnowledgeCheck questions={[{prompt:"Гарантирует ли красный diffuseColor красный пиксель при любом освещении?",options:["Нет","Да"],answer:0,explanation:"Итог зависит от источника и геометрии."},{prompt:"Как изолировать диффузный вклад в простом эксперименте?",options:["Обнулить specular и emissive","Изменить размер Canvas"],answer:0,explanation:"Так убираются два дополнительных вклада."}]} />
 
 ## Главное
 

@@ -6,7 +6,6 @@ sidebar_position: 6
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import MaterialStudio from '@site/src/generated/babylon-runtime/demonstrations/materials/MaterialStudio';
 
 
@@ -107,8 +106,6 @@ function setIllumination(enabled: boolean) {
 Предскажите отдельно собственный цвет индикатора и расчётный вклад источника на панели. В состоянии 3 уменьшите intensity до 0,5, не меняя emissive. После этого восстановите исходное состояние, повторите его дважды и убедитесь, что все ссылки и количества ресурсов сохраняются. Проверьте числа отдельно от изображения, сохраняйте фиксированную камеру.
 
 <details><summary>Критерии</summary>Расстояние от P до источника равно 2, коэффициент ориентации равен 1, дистанционный множитель 1 − 2/5 = 0,6. При включённом источнике с intensity = 1 расчётный диффузный вклад панели равен (0,36; 0; 0), с intensity = 0,5 — (0,18; 0; 0). Для состояний 1–4 собственный цвет индикатора последовательно (0; 0; 0), (1; 0; 0), (1; 0; 0), (0; 0; 0); прямой вклад на панели — ноль, ноль, (0,36; 0; 0), (0,36; 0; 0). Ни изменение emissiveColor индикатора, ни изменение intensity не создают новый ресурс. scene.lights.length остаётся равным 1, а число включённых источников следует выбранному состоянию. Материал панели не меняется. Ссылки на оба Mesh, Geometry, материалы и свет сохраняются. Сравнение числовых вкладов проводится с допуском 0,00001; точный цвет изображения не является критерием этих расчётов. Ореол не требуется.</details>
-
-<KnowledgeCheck questions={[{prompt:"Освещает ли emissiveColor соседние объекты автоматически?",options:["Нет","Да"],answer:0,explanation:"В базовой сцене это вклад материала, а не Light."},{prompt:"Что нужно для ореола вокруг светящейся поверхности?",options:["Отдельный эффект, например GlowLayer","Только увеличить число вершин"],answer:0,explanation:"Ореол — отдельная обработка изображения."}]} />
 
 ## Главное
 

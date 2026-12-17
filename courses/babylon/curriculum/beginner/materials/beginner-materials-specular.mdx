@@ -6,7 +6,6 @@ sidebar_position: 5
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import MaterialStudio from '@site/src/generated/babylon-runtime/demonstrations/materials/MaterialStudio';
 
 
@@ -105,8 +104,6 @@ function halfLevelAngle(power: number): number {
 Сохраните ссылки на материал, источник, Mesh и Geometry. Сравните изображение при фиксированных условиях, но не требуйте, чтобы ширина блика на сфере совпала с половинным углом графика. В конце поверните только камеру и объясните изменение видимого блика без изменения свойств материала.
 
 <details><summary>Критерии</summary>Степень приблизительно 19,9937; при ней профиль в 0° равен 1, в 15° равен 0,5, в 30° приблизительно 0,05636. Для степени 4 соответствующие значения 1; около 0,87051; 0,5625. Ближайшее значение Material Studio с шагом 4 равно 20. При условном множителе 0,5 цветовой вклад (0,2; 0,25; 0,05). Чёрный зеркальный цвет любого из двух участников даёт нулевой зеркальный вклад независимо от power; диффузные параметры сохраняются. Проверяйте вычисления с допуском с учётом округления. Ссылки на Mesh, Geometry, материал и свет не меняются. Видимое отличие при изменении power зависит от условий наблюдения; график не является измерением пикселей и не заменяет проверку реального рендера.</details>
-
-<KnowledgeCheck questions={[{prompt:"Как убрать зеркальный вклад материала?",options:["specularColor = Color3.Black()","specularPower = 128 всегда","alpha = 0.5"],answer:0,explanation:"Нулевой цвет зеркального вклада убирает его."},{prompt:"Почему блик перемещается при вращении камеры?",options:["Зеркальный вклад зависит от направления наблюдения","Пересоздаётся Geometry"],answer:0,explanation:"Отражение зависит от относительных направлений света, нормали и взгляда."}]} />
 
 ## Главное
 

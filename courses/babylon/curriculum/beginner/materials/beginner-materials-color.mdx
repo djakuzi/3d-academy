@@ -6,7 +6,6 @@ sidebar_position: 3
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import MaterialStudio from '@site/src/generated/babylon-runtime/demonstrations/materials/MaterialStudio';
 
 # Color3 и Color4
@@ -114,8 +113,6 @@ console.log(base.r, copy.r); // 64/255 и 1
 До запуска вычислите компоненты для исходного diffuse, нового diffuse #a6c040 и нового фона #204080. Примените изменения diffuse, фона и alpha = 0,25 в двух разных порядках, повторите итоговое состояние, затем восстановите исходное. Сравните ссылки на Mesh и Material, количество материалов и значения всех трёх параметров. Удалите собственные обработчики интерфейса при dispose.
 
 <details><summary>Критерии</summary>Исходный diffuse равен (0,2; 0,4; 0,6). Новый diffuse равен (166/255; 192/255; 64/255), приблизительно (0,650980; 0,752941; 0,250980). Новый clearColor равен (32/255; 64/255; 128/255; 1), приблизительно (0,125490; 0,250980; 0,501961; 1). Итоговая alpha материала 0,25 не изменяет clearColor.a = 1. Порядок независимых событий не влияет на итог. Некорректная строка #xyzxyz отклоняется без изменения значения. При обратном кодировании новых RGB с округлением к ближайшему байту получаются исходные HEX-строки. Повторный режим не создаёт новый StandardMaterial; ссылки Mesh и Geometry сохраняются. Сравнение компонентов выполняется с допуском 0,00001. Цвет освещённого пикселя не обязан совпадать с числовым RGB материала.</details>
-
-<KnowledgeCheck questions={[{prompt:"Сколько каналов содержит Color4?",options:["4","3","8"],answer:0,explanation:"RGB и дополнительный alpha."},{prompt:"Является ли Color3.FromHexString полной конвертацией sRGB в линейный цвет?",options:["Нет","Да"],answer:0,explanation:"Метод переводит HEX-компоненты в числовое представление."}]} />
 
 ## Главное
 

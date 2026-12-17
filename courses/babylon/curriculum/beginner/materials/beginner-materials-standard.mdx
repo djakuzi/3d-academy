@@ -6,7 +6,6 @@ sidebar_position: 2
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import MaterialStudio from '@site/src/generated/babylon-runtime/demonstrations/materials/MaterialStudio';
 
 # StandardMaterial
@@ -136,8 +135,6 @@ applyFinish(material, false);
 Предскажите результат последовательности normal → inspect → signal → inspect → normal → normal. Сохраните ссылки на материалы, Mesh, Geometry и источник, исходное число зарегистрированных материалов, а также копии значений контрольного материала. После каждого шага сравнивайте фактические свойства с таблицей. Отдельно отключите источник в normal и signal, не меняя камеру, затем восстановите его. Проверьте, почему различие между режимами может быть заметно даже без прямого света.
 
 <details><summary>Критерии</summary>После signal при переходе в inspect emissiveColor снова чёрный; после inspect при normal specularPower снова 32, specularColor (0,4; 0,4; 0,4). Повторный normal не накапливает изменений. В signal зеркальный вклад исключён чёрным specularColor, а собственный цвет ненулевой. Диффузный цвет и alpha постоянны. При отключении единственного источника прямой диффузный и зеркальный вклады отсутствуют в обоих режимах, но signal сохраняет собственный вклад. При фиксированной геометрии, камере и свете проверьте параметры, а не только внешний вид: наличие заметного блика зависит от ракурса. Второй материал сохраняет все исходные значения. Число материалов, Mesh, камер и света не растёт при переключении; ссылки материалов и Geometry неизменны. Для сравнения компонентов используйте допуск 0,00001. Это проверка свойств и причинных эффектов, не требование совпадения RGB кадра с параметрами.</details>
-
-<KnowledgeCheck questions={[{prompt:"Как назначить материал объекту?",options:["mesh.material = material","scene.activeCamera = material"],answer:0,explanation:"Mesh хранит ссылку на материал."},{prompt:"Эквивалентен ли specularPower параметру roughness PBR?",options:["Нет, это разные модели","Да, всегда"],answer:0,explanation:"StandardMaterial использует классическую модель блика."}]} />
 
 ## Главное
 

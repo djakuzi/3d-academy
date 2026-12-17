@@ -6,7 +6,6 @@ sidebar_position: 1
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
-import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 import MaterialStudio from '@site/src/generated/babylon-runtime/demonstrations/materials/MaterialStudio';
 
 # Назначение материала
@@ -111,8 +110,6 @@ console.log(first.material === second.material); // false
 Реализуйте три режима: normal — все контейнеры используют body; alert — второй и четвёртый используют warning, остальные body; service — только третий использует warning. До запуска составьте таблицу ссылок и предскажите количество уникальных материалов у четырёх контейнеров. Примените последовательность normal → alert → alert → service → normal. Меняйте только ссылки mesh.material. Затем измените diffuseColor warning, снова включите alert и объясните, почему оба предупреждающих контейнера используют новый цвет.
 
 <details><summary>Критерии</summary>Последовательность ссылок: body/body/body/body; body/warning/body/warning; body/warning/body/warning; body/body/warning/body; body/body/body/body. Число уникальных материалов у группы: 1, 2, 2, 2, 1. Число зарегистрированных материалов после их первоначального создания сохраняется во всех состояниях. Ссылки Mesh и Geometry, позиции и данные нормалей неизменны. Повторный alert не создаёт ресурсы. Изменение warning влияет на каждый контейнер, которому он назначен, но не изменяет body. Проверяйте равенство ссылок через === и число уникальных ссылок через Set, а не только внешний вид. При завершении освобождайте ресурсы согласно владельцу сцены; временно неиспользуемый warning не нужно уничтожать между режимами.</details>
-
-<KnowledgeCheck questions={[{prompt:"Что определяет Material?",options:["Правила отображения поверхности","Положение камеры","Число вершин"],answer:0,explanation:"Материал описывает свойства поверхности и её отображение."},{prompt:"Что произойдёт при изменении общего материала?",options:["Изменятся все использующие его Mesh","Только первый Mesh"],answer:0,explanation:"Свойства меняются у одного общего объекта."}]} />
 
 ## Главное
 
