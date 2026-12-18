@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "target": "Babylon.js Beginner",
-  "publicationApproved": false,
+  "publicationApproved": true,
   "requiredCourses": [
     {
       "courseId": "babylon",
