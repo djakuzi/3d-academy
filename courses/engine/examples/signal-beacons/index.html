@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сигнальные маяки</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 1rem system-ui; margin: 1.25rem auto; padding: 0 1rem; max-width: 46rem; }
+    canvas { display: block; width: 100%; aspect-ratio: 1; background: #111a2b; }
+    button { min-width: 44px; min-height: 44px; padding: 0.5rem; touch-action: none; }
+    #directions { display: flex; flex-wrap: wrap; gap: 0.35rem; padding-block: 0.75rem; }
+    #status { display: block; padding-block: 0.75rem; }
+    @media (min-width: 700px) { canvas { aspect-ratio: 4 / 3; } }
+  </style>
+</head>
+<body>
+  <h1>Сигнальные маяки</h1>
+  <p id="objective">Подведите дрон к каждому маяку. Управление стрелками, WASD или экранными кнопками.</p>
+  <section id="controls" tabindex="0" aria-label="Управление дроном" aria-describedby="objective">
+    <canvas aria-label="Площадка с дроном и тремя сигнальными маяками"></canvas>
+    <output id="status">Загрузка сцены…</output>
+    <div id="directions" aria-label="Направление движения">
+      <button id="left" disabled>Влево</button>
+      <button id="right" disabled>Вправо</button>
+      <button id="forward" disabled>Вперёд</button>
+      <button id="back" disabled>Назад</button>
+    </div>
+    <button id="reset" disabled>Сбросить сцену</button>
+  </section>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -62,7 +62,9 @@ function walk(dir){
 }
 let fixture;
 try{
- assert.deepEqual(JSON.parse(read('courses/registry.json')).courses,['babylon']);
+ const productionIds=JSON.parse(read('courses/registry.json')).courses;
+ const availableIds=productionIds.filter(id=>JSON.parse(read('courses/'+id+'/course.json')).status==='available');
+ assert.deepEqual(availableIds,['babylon']);
  fixture=createMultiCourseFixture();
  const id=fixtureCourseId;
  for(const courseId of [id,'future-fixture']){
@@ -70,7 +72,10 @@ try{
   assert.ok(!existsSync(target));
   cpSync(join(fixture.repository,'courses',courseId),target,{recursive:true,force:false,errorOnExist:true});
  }
- patch('courses/registry.json',read('courses/registry.json'),readFileSync(join(fixture.repository,'courses/registry.json'),'utf8'));
+ const fixtureRegistry=JSON.parse(readFileSync(join(fixture.repository,'courses/registry.json'),'utf8'));
+ patch('courses/registry.json',read('courses/registry.json'),JSON.stringify({
+  ...fixtureRegistry,courses:[...productionIds,...fixtureRegistry.courses.filter(id=>id!=='babylon')],
+ },null,2)+'\n');
  const policyPath='apps/academy/release/manifest.json';
  const policy=JSON.parse(read(policyPath));
  patch(policyPath,read(policyPath),JSON.stringify({...policy,publicationApproved:false},null,2)+'\n');

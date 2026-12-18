@@ -21,6 +21,10 @@ Babylon.js Beginner v4.3.0 — предрелизная независимая �
 | Skills | [Маршрутизация задач](docs/project/agents/index.md), [подключение](docs/project/agents/setup.md) |
 | Проверки и публикация | [Доказательства](docs/project/code/rules/verification.md), [Git и release gate](docs/project/workflow/rules/git-and-release.md) |
 
+## Ветка разработки Game Engine Development
+
+Владелец согласовал работу над Engine Beginner в отдельной ветке `codex/engine-beginner` от `main`. Ограничение предыдущего раздела относится к работе над выпуском Babylon v4.3.0. В ветке Engine разрешены разработка, учебный runtime и отдельный вертикальный срез с проверками route/render/progress/version. До его проверки descriptor остаётся planned. Публикация Engine требует полной приёмки и отдельного разрешения владельца. Источники и критерии курса описаны в [инструкциях Engine](courses/engine/AGENTS.md), последовательность работ — в [плане Beginner](plans/engine-beginner.md).
+
 ## Порядок работы
 
 1. Проверить ветку, HEAD, состояние файлов и согласованный scope. Определить владельца: platform или зарегистрированный courseId.

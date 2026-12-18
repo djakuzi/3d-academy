@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "engine",
+  "title": "Game Engine Development",
+  "description": "Разработка собственного 3D-движка на TypeScript и WebGL2",
+  "locale": "ru",
+  "status": "planned",
+  "curriculumRoot": "courses/engine/curriculum",
+  "technology": {
+    "name": "WebGL2",
+    "language": "TypeScript",
+    "versionPolicy": {
+      "path": "courses/engine/learning-versions.json",
+      "key": "version"
+    }
+  },
+  "standaloneLabs": []
+}

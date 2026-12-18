@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 1,
+  "level": "beginner",
+  "modules": [
+    {
+      "id": "first-frame",
+      "title": "Первый кадр",
+      "lessons": [
+        {
+          "id": "beginner-first-frame-canvas",
+          "level": "beginner",
+          "module": "first-frame",
+          "title": "Canvas и буфер рисования",
+          "status": "planned",
+          "outcomes": [
+            "Синхронизировать буфер рисования и viewport с размерами Canvas"
+          ],
+          "prerequisites": []
+        },
+        {
+          "id": "beginner-first-frame-triangle",
+          "level": "beginner",
+          "module": "first-frame",
+          "title": "От вершин до треугольника",
+          "status": "planned",
+          "outcomes": [
+            "Отправить три вершины в WebGL2 и определить причину пустого кадра"
+          ],
+          "prerequisites": [
+            "beginner-first-frame-canvas"
+          ]
+        },
+        {
+          "id": "beginner-first-frame-lifecycle",
+          "level": "beginner",
+          "module": "first-frame",
+          "title": "Жизненный цикл кадра",
+          "status": "planned",
+          "outcomes": [
+            "Управлять очередью кадров и освобождать ресурсы при остановке приложения"
+          ],
+          "prerequisites": [
+            "beginner-first-frame-triangle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "title": "Время и цикл симуляции",
+      "lessons": [
+        {
+          "id": "beginner-time-elapsed",
+          "level": "beginner",
+          "module": "time",
+          "title": "От метки кадра к движению",
+          "status": "planned",
+          "outcomes": [
+            "Вычислить смещение в единицах мира по времени в секундах"
+          ],
+          "prerequisites": [
+            "beginner-first-frame-lifecycle"
+          ]
+        },
+        {
+          "id": "beginner-time-accumulator",
+          "level": "beginner",
+          "module": "time",
+          "title": "Фиксированный шаг и аккумулятор",
+          "status": "planned",
+          "outcomes": [
+            "Воспроизвести одинаковое число шагов на разных расписаниях кадров"
+          ],
+          "prerequisites": [
+            "beginner-time-elapsed"
+          ]
+        },
+        {
+          "id": "beginner-time-overload",
+          "level": "beginner",
+          "module": "time",
+          "title": "Пауза и ограничение догоняющих шагов",
+          "status": "planned",
+          "outcomes": [
+            "Объяснить и проверить, какое время движок обрабатывает и отбрасывает после паузы"
+          ],
+          "prerequisites": [
+            "beginner-time-accumulator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vectors",
+      "title": "Пространство и векторы",
+      "lessons": [
+        {
+          "id": "beginner-vectors-coordinates",
+          "level": "beginner",
+          "module": "vectors",
+          "title": "Оси, точки и смещения",
+          "status": "planned",
+          "outcomes": [
+            "Вычислить смещение между двумя точками и восстановить конечную точку"
+          ],
+          "prerequisites": []
+        },
+        {
+          "id": "beginner-vectors-length",
+          "level": "beginner",
+          "module": "vectors",
+          "title": "Длина, расстояние и нормализация",
+          "status": "planned",
+          "outcomes": [
+            "Нормализовать направление движения и определить поведение при нулевой длине"
+          ],
+          "prerequisites": [
+            "beginner-vectors-coordinates"
+          ]
+        },
+        {
+          "id": "beginner-vectors-products",
+          "level": "beginner",
+          "module": "vectors",
+          "title": "Скалярное и векторное произведения",
+          "status": "planned",
+          "outcomes": [
+            "Вычислить проекцию и построить направление, перпендикулярное двум заданным"
+          ],
+          "prerequisites": [
+            "beginner-vectors-length"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transform",
+      "title": "Матрицы и преобразования",
+      "lessons": [
+        {
+          "id": "beginner-transform-homogeneous",
+          "level": "beginner",
+          "module": "transform",
+          "title": "Матрицы и однородные координаты",
+          "status": "planned",
+          "outcomes": [
+            "Применить матрицу к точке и вектору направления"
+          ],
+          "prerequisites": [
+            "beginner-vectors-products"
+          ]
+        },
+        {
+          "id": "beginner-transform-trs",
+          "level": "beginner",
+          "module": "transform",
+          "title": "Порядок преобразований TRS",
+          "status": "planned",
+          "outcomes": [
+            "Предсказать конечное положение после масштабирования, поворота и переноса"
+          ],
+          "prerequisites": [
+            "beginner-transform-homogeneous"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scene",
+      "title": "Состояние и граф сцены",
+      "lessons": [
+        {
+          "id": "beginner-scene-snapshot",
+          "level": "beginner",
+          "module": "scene",
+          "title": "Симуляция и снимок сцены",
+          "status": "planned",
+          "outcomes": [
+            "Отделить изменение модели мира от чтения данных для отрисовки"
+          ],
+          "prerequisites": [
+            "beginner-time-overload",
+            "beginner-transform-trs"
+          ]
+        },
+        {
+          "id": "beginner-scene-hierarchy",
+          "level": "beginner",
+          "module": "scene",
+          "title": "Локальная и мировая матрицы",
+          "status": "planned",
+          "outcomes": [
+            "Вычислить мировой transform ребёнка и обнаружить цикл в графе"
+          ],
+          "prerequisites": [
+            "beginner-scene-snapshot"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camera",
+      "title": "Камера и проекция",
+      "lessons": [
+        {
+          "id": "beginner-camera-view",
+          "level": "beginner",
+          "module": "camera",
+          "title": "Положение камеры и view-матрица",
+          "status": "planned",
+          "outcomes": [
+            "Выразить мировую точку в координатах камеры"
+          ],
+          "prerequisites": [
+            "beginner-scene-hierarchy",
+            "beginner-vectors-products"
+          ]
+        },
+        {
+          "id": "beginner-camera-projection",
+          "level": "beginner",
+          "module": "camera",
+          "title": "Перспективная и ортографическая проекции",
+          "status": "planned",
+          "outcomes": [
+            "Предсказать изменение размера объекта при смене расстояния и режима проекции"
+          ],
+          "prerequisites": [
+            "beginner-camera-view"
+          ]
+        },
+        {
+          "id": "beginner-camera-frustum",
+          "level": "beginner",
+          "module": "camera",
+          "title": "Границы видимости и aspect",
+          "status": "planned",
+          "outcomes": [
+            "Диагностировать обрезку объекта и искажение пропорций после resize"
+          ],
+          "prerequisites": [
+            "beginner-camera-projection",
+            "beginner-first-frame-canvas"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "geometry",
+      "title": "Геометрия и кадр",
+      "lessons": [
+        {
+          "id": "beginner-geometry-indexed",
+          "level": "beginner",
+          "module": "geometry",
+          "title": "Индексированные меши",
+          "status": "planned",
+          "outcomes": [
+            "Определить вершины и индексы нескольких треугольников и проверить фактическую загрузку меша"
+          ],
+          "prerequisites": [
+            "beginner-first-frame-triangle"
+          ]
+        },
+        {
+          "id": "beginner-geometry-mvp",
+          "level": "beginner",
+          "module": "geometry",
+          "title": "Преобразование mesh в кадр",
+          "status": "planned",
+          "outcomes": [
+            "Собрать MVP для двух объектов и сравнить позиции в буфере с вычислениями"
+          ],
+          "prerequisites": [
+            "beginner-geometry-indexed",
+            "beginner-camera-frustum"
+          ]
+        },
+        {
+          "id": "beginner-geometry-depth",
+          "level": "beginner",
+          "module": "geometry",
+          "title": "Тест глубины",
+          "status": "planned",
+          "outcomes": [
+            "Подтвердить правильное перекрытие независимо от порядка draw-вызовов"
+          ],
+          "prerequisites": [
+            "beginner-geometry-mvp"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "input",
+      "title": "Ввод и управление",
+      "lessons": [
+        {
+          "id": "beginner-input-actions",
+          "level": "beginner",
+          "module": "input",
+          "title": "Состояние игровых действий",
+          "status": "planned",
+          "outcomes": [
+            "Реализовать управление клавиатурой и указателем и сбрасывать удержание при отмене"
+          ],
+          "prerequisites": [
+            "beginner-time-overload"
+          ]
+        },
+        {
+          "id": "beginner-input-movement",
+          "level": "beginner",
+          "module": "input",
+          "title": "Движение с постоянной скоростью",
+          "status": "planned",
+          "outcomes": [
+            "Сохранить одинаковую скорость по прямой и по диагонали"
+          ],
+          "prerequisites": [
+            "beginner-input-actions",
+            "beginner-vectors-length",
+            "beginner-scene-snapshot"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resources",
+      "title": "Ресурсы и диагностика",
+      "lessons": [
+        {
+          "id": "beginner-resources-ownership",
+          "level": "beginner",
+          "module": "resources",
+          "title": "Владение ресурсами и общее использование геометрии",
+          "status": "planned",
+          "outcomes": [
+            "Использовать один GPU mesh для нескольких объектов и проверить его освобождение"
+          ],
+          "prerequisites": [
+            "beginner-geometry-depth",
+            "beginner-first-frame-lifecycle"
+          ]
+        },
+        {
+          "id": "beginner-resources-context",
+          "level": "beginner",
+          "module": "resources",
+          "title": "Потеря контекста и восстановление",
+          "status": "planned",
+          "outcomes": [
+            "Пересоздать GPU-ресурсы из данных CPU после восстановления контекста"
+          ],
+          "prerequisites": [
+            "beginner-resources-ownership",
+            "beginner-input-actions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "title": "Итоговый проект",
+      "lessons": [
+        {
+          "id": "beginner-project-signal-beacons",
+          "level": "beginner",
+          "module": "project",
+          "title": "Самостоятельный проект «Сигнальные маяки»",
+          "status": "planned",
+          "outcomes": [
+            "Собрать воспроизводимое 3D-приложение на своём движке и подтвердить его работу"
+          ],
+          "prerequisites": [
+            "beginner-resources-context",
+            "beginner-input-movement"
+          ]
+        }
+      ]
+    }
+  ]
+}

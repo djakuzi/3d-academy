@@ -12,7 +12,8 @@ import {learningVersions} from './curriculum/learning-versions.mjs';
 
 test('registered Babylon course reuses original curriculum and version policy',()=>{
  const directory=loadCourseDirectory();
- assert.deepEqual([...directory.keys()],['babylon']);
+ assert.deepEqual([...directory.values()].filter(item=>item.status==='available').map(item=>item.id),['babylon']);
+ assert.equal(directory.get('engine')?.status,'planned');
  const course=loadRegisteredCourse('babylon');
  assert.equal(course.version,learningVersions.babylon);
  assert.deepEqual(course.curriculum,loadCurriculum(course.curriculumRoot));
