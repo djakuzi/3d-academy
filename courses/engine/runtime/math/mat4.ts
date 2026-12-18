@@ -14,14 +14,15 @@ export function identity(): Mat4 {
 
 export function multiply(left: Mat4, right: Mat4): Mat4 {
   const result = new Float32Array(16);
+  // Each Mat4 stores exactly four columns of four values.
   for (let column = 0; column < 4; column++) {
     for (let row = 0; row < 4; row++) {
       const offset = column * 4;
       result[offset + row] =
-        left[row] * right[offset] +
-        left[4 + row] * right[offset + 1] +
-        left[8 + row] * right[offset + 2] +
-        left[12 + row] * right[offset + 3];
+        left[row]! * right[offset]! +
+        left[4 + row]! * right[offset + 1]! +
+        left[8 + row]! * right[offset + 2]! +
+        left[12 + row]! * right[offset + 3]!;
     }
   }
   return result;
@@ -29,10 +30,10 @@ export function multiply(left: Mat4, right: Mat4): Mat4 {
 
 export function transform(matrix: Mat4, [x, y, z, w]: Vec4): Vec4 {
   return [
-    matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12] * w,
-    matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13] * w,
-    matrix[2] * x + matrix[6] * y + matrix[10] * z + matrix[14] * w,
-    matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15] * w,
+    matrix[0]! * x + matrix[4]! * y + matrix[8]! * z + matrix[12]! * w,
+    matrix[1]! * x + matrix[5]! * y + matrix[9]! * z + matrix[13]! * w,
+    matrix[2]! * x + matrix[6]! * y + matrix[10]! * z + matrix[14]! * w,
+    matrix[3]! * x + matrix[7]! * y + matrix[11]! * z + matrix[15]! * w,
   ];
 }
 
@@ -103,9 +104,9 @@ export function lookAt(eye: Vec3, target: Vec3, up: Vec3): Mat4 {
   const right = normalize(lateral);
   const cameraUp = cross(back, right);
   return new Float32Array([
-    right[0], cameraUp[0], back[0], 0,
-    right[1], cameraUp[1], back[1], 0,
-    right[2], cameraUp[2], back[2], 0,
+    right[0]!, cameraUp[0], back[0], 0,
+    right[1]!, cameraUp[1], back[1], 0,
+    right[2]!, cameraUp[2], back[2], 0,
     -dot(right, eye), -dot(cameraUp, eye), -dot(back, eye), 1,
   ]);
 }

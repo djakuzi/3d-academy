@@ -18,15 +18,16 @@
     "pretest:suite": "npm run pretest",
     "validate:curriculum": "node scripts/curriculum/validate-curriculum.mjs",
     "verify": "npm run validate:curriculum && npm run test && npm run lint && npm run typecheck && npm run build",
-    "predev": "node scripts/clean-project-public-assets.mjs && npm run generate:labs && npm run generate:references && npm run generate:babylon-runtime && npm run generate:curriculum && node scripts/search-index.mjs",
-    "prebuild": "node scripts/clean-project-public-assets.mjs && npm run generate:labs && npm run generate:references && npm run generate:babylon-runtime && npm run generate:curriculum && node scripts/search-index.mjs",
+    "predev": "node scripts/clean-project-public-assets.mjs && npm run generate:labs && npm run generate:references && npm run generate:babylon-runtime && npm run generate:engine-runtime && npm run generate:curriculum && node scripts/search-index.mjs",
+    "prebuild": "node scripts/clean-project-public-assets.mjs && npm run generate:labs && npm run generate:references && npm run generate:babylon-runtime && npm run generate:engine-runtime && npm run generate:curriculum && node scripts/search-index.mjs",
     "generate:curriculum": "node scripts/generators/generate-curriculum.mjs",
-    "pretypecheck": "npm run generate:labs && npm run generate:references && npm run generate:babylon-runtime && npm run generate:curriculum",
+    "pretypecheck": "npm run generate:labs && npm run generate:references && npm run generate:babylon-runtime && npm run generate:engine-runtime && npm run generate:curriculum",
     "postbuild": "node scripts/routes/check-build-routes.mjs",
     "generate:references": "node scripts/generators/generate-references.mjs",
     "pretest": "npm run generate:labs && npm run generate:references && npm run generate:babylon-runtime",
     "generate:labs": "node scripts/generators/generate-lab-models.mjs",
-    "generate:babylon-runtime": "node scripts/generators/generate-babylon-runtime.mjs"
+    "generate:babylon-runtime": "node scripts/generators/generate-babylon-runtime.mjs",
+    "generate:engine-runtime": "node scripts/generators/generate-engine-runtime.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "9.39.0",

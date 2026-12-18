@@ -145,3 +145,21 @@ test('laboratory uses actual simulation and reports discarded time', () => {
     close([stalled.variableDistance], [3]);
   }
 });
+
+const { initialProjection, projectSquare } = await import(new URL('laboratories/projection/model.js', buildRoot));
+const { childPosition } = await import(new URL('laboratories/hierarchy/model.js', buildRoot));
+
+test('projection experiment shares the same numerical corner for both viewers', () => {
+  const closeSquare = projectSquare(initialProjection);
+  const farSquare = projectSquare({ ...initialProjection, depth: 8 });
+  close([closeSquare.x, closeSquare.y, closeSquare.w], [0.125, 0.125, 4]);
+  close([farSquare.x, farSquare.y, farSquare.w], [0.0625, 0.0625, 8]);
+  const wide = projectSquare({ ...initialProjection, mode: 'orthographic', aspect: 2, depth: 8 });
+  close([wide.x, wide.y, wide.w], [0.125, 0.25, 1]);
+});
+
+test('hierarchy experiment maps a child marker to analytical world positions', () => {
+  close(childPosition(90, 2), [2, 0, -2, 1]);
+  close(childPosition(-90, 2), [2, 0, 2, 1]);
+  close(childPosition(180, 0), [2, 0, 0, 1]);
+});

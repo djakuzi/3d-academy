@@ -1,0 +1,76 @@
+.diagram {
+  display: block;
+  width: 100%;
+  max-height: 21rem;
+  background: var(--academy-canvas);
+  border: 1px solid var(--academy-border);
+  border-radius: var(--academy-radius-control);
+}
+
+.axis {
+  stroke: var(--academy-control-border);
+}
+
+.label {
+  fill: var(--academy-text);
+}
+
+.child {
+  fill: var(--academy-accent);
+}
+
+.parent {
+  fill: var(--academy-canvas);
+  stroke: var(--academy-text);
+  stroke-width: .08;
+}
+
+.results {
+  margin-block: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.surface {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: var(--academy-touch-target);
+}
+
+.surface[data-frame-active='false'] {
+  opacity: 0;
+}
+
+.game {
+  display: grid;
+  gap: var(--academy-space-3);
+  margin-top: var(--academy-space-3);
+}
+
+.game:focus-visible {
+  outline: 2px solid var(--academy-accent);
+  outline-offset: 3px;
+  border-radius: var(--academy-radius-control);
+}
+
+.gameControls {
+  display: flex;
+  gap: var(--academy-space-2);
+  flex-wrap: wrap;
+}
+
+.gameControls > button {
+  touch-action: none;
+}
+
+@media (max-width: 760px) {
+  .gameViewport {
+    aspect-ratio: 1;
+  }
+}

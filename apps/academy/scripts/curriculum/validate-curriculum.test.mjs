@@ -29,6 +29,11 @@ test('MDX runtime imports resolve to the course projection, not removed adapters
  assert.deepEqual(validateLessonImports(old),['Retired source import: @site/src/demonstrations/transform/TransformLab']);
  assert.deepEqual(validateLessonImports(valid.replace('/TransformLab', '/Missing')),['Unknown course component: @site/src/generated/babylon-runtime/demonstrations/transform/Missing']);
  assert.deepEqual(validateLessonImports(['```ts',old,'```'].join('\n')),[]);
+ const engine="import HierarchyLab from '@site/src/generated/engine-runtime/demonstrations/HierarchyLab';";
+ assert.deepEqual(validateLessonImports(engine,'engine'),[]);
+ assert.equal(validateLessonImports(engine).length,1);
+ assert.equal(validateLessonImports(valid,'engine').length,1);
+ assert.equal(validateLessonImports(engine.replace('demonstrations/HierarchyLab','runtime/math/mat4'),'engine').length,1);
 });
 
 test('Babylon Beginner final review reaches every published lesson through prerequisites',()=>{

@@ -5,6 +5,7 @@ title: Локальная и мировая матрицы
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
+import HierarchyLab from '@site/src/generated/engine-runtime/demonstrations/HierarchyLab';
 
 <LessonPrerequisites id="beginner-scene-hierarchy" />
 
@@ -27,6 +28,8 @@ function collect(node: Node, parentWorld: Mat4) {
 Один ребёнок имеет одного родителя. При добавлении сначала проверяем цепочку родителей будущего родителя, прежде чем менять связи. Если в цепочке найден добавляемый узел, обход вернулся бы в собственное поддерево. Можно отклонить присоединение, сохранив старое дерево. При обычном переносе узла к другому родителю его локальный transform остаётся прежним, поэтому мировая позиция меняется.
 
 В лаборатории графа сцены проверьте координаты ребёнка при повороте родителя. Запуск описан в `courses/engine/laboratories/hierarchy/README.md`.
+
+<HierarchyLab />
 
 ## Самостоятельная практика
 

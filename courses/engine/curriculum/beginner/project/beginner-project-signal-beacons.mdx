@@ -5,6 +5,7 @@ title: Самостоятельный проект «Сигнальные мая
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
+import SignalBeaconsPreview from '@site/src/generated/engine-runtime/demonstrations/SignalBeaconsPreview';
 
 <LessonPrerequisites id="beginner-project-signal-beacons" />
 
@@ -38,13 +39,12 @@ import LessonProgress from '@site/src/components/education/LessonProgress';
 
 Для выбранного случая приложите симптом, наблюдаемое значение до исправления и подтверждение после исправления.
 
-<details>
-<summary>Эталон и проверка после самостоятельной попытки</summary>
+<SignalBeaconsPreview>
 
 Эталон использует отдельную функцию изменения состояния игры. Она обновляет координаты, затем вычисляет расстояния до центров маяков. Независимый шаг кадров принимает состояние действий и обновляет модель. Отрисовка читает полученный снимок и применяет цвет маяка к общему мешу.
 
 Команды запуска находятся в `courses/engine/examples/signal-beacons/README.md`. Сравните результаты тестов и объясните собственные решения по времени, ресурсам и преобразованиям. Форма классов и расположение исходников могут отличаться.
 
-</details>
+</SignalBeaconsPreview>
 
 <LessonProgress id="beginner-project-signal-beacons" />

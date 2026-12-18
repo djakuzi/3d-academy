@@ -1,4 +1,4 @@
-import { orthographic, perspective, transform } from '../../runtime/math/mat4.js';
+import { projectSquare } from './model.js';
 
 const form = document.querySelector('form')!;
 const projection = document.querySelector<HTMLSelectElement>('#projection')!;
@@ -19,12 +19,10 @@ function show() {
   }
   const depth = Number(distance.value);
   const fov = Number(verticalFov.value);
-  const matrix = verticalFov.disabled
-    ? orthographic(4, scale, 1, 12)
-    : perspective(fov * Math.PI / 180, scale, 1, 12);
-
-  const [clipX, clipY, clipZ, w] = transform(matrix, [0.5, 0.5, -depth, 1]);
-  const [x, y, z] = [clipX / w, clipY / w, clipZ / w] as const;
+  const { x, y, z, w } = projectSquare({
+    mode: verticalFov.disabled ? 'orthographic' : 'perspective',
+    depth, degrees: fov, aspect: scale,
+  });
   const height = 200;
   const width = scale * height;
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);

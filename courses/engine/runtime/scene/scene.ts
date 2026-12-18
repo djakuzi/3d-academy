@@ -21,9 +21,11 @@ export class SceneNode<T> {
   constructor(readonly content?: T) {}
 
   attach(child: SceneNode<T>) {
-    for (let ancestor: SceneNode<T> | undefined = this; ancestor; ancestor = ancestor.#parent) {
-      if (ancestor === child) throw new Error('В графе сцены возникнет цикл.');
+    let ancestor = this.#parent;
+    while (ancestor && ancestor !== child) {
+      ancestor = ancestor.#parent;
     }
+    if (child === this || ancestor === child) throw new Error('В графе сцены возникнет цикл.');
     child.detach();
     this.#children.add(child);
     child.#parent = this;

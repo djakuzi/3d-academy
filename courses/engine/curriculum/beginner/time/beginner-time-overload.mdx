@@ -5,6 +5,7 @@ title: Пауза и ограничение догоняющих шагов
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
+import TimeStepLab from '@site/src/generated/engine-runtime/demonstrations/TimeStepLab';
 
 <LessonPrerequisites id="beginner-time-overload" />
 
@@ -28,6 +29,8 @@ for (let index = 0; index < updates; index++) update(step);
 Есть и отдельный случай намеренной паузы. При возобновлении можно сбросить часы симуляции и взять первую полученную метку как новый baseline. Такой интервал вообще не входит в аккумулятор. Программа должна применять выбранное правило осознанно и показывать его в диагностике.
 
 До самостоятельной попытки сравните расписания 30, 60 и 120 кадров в лаборатории времени. Инструкция запуска в `courses/engine/laboratories/fixed-step/README.md`.
+
+<TimeStepLab />
 
 ## Самостоятельная проверка
 

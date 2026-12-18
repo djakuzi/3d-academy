@@ -5,6 +5,7 @@ title: Перспективная и ортографическая проекц
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
+import ProjectionLab from '@site/src/generated/engine-runtime/demonstrations/ProjectionLab';
 
 <LessonPrerequisites id="beginner-camera-projection" />
 
@@ -26,6 +27,8 @@ const normalizedX = clipX / clipW; // 0,25
 Уменьшение FOV приближает кадр по смыслу угла обзора: в видимый диапазон входит меньшая область. Ортографическая высота контролирует размер области непосредственно. Оба режима сохраняют информацию о глубине для перекрытий.
 
 В лаборатории камеры измените дистанцию с 4 до 8 и проверьте, как меняется x. Запуск описан в `courses/engine/laboratories/projection/README.md`.
+
+<ProjectionLab />
 
 ## Самостоятельная практика
 

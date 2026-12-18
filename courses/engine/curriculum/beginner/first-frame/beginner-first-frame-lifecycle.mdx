@@ -5,6 +5,7 @@ title: Жизненный цикл кадра
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
+import FirstFrameLab from '@site/src/generated/engine-runtime/demonstrations/FirstFrameLab';
 
 <LessonPrerequisites id="beginner-first-frame-lifecycle" />
 
@@ -49,6 +50,8 @@ function stop() {
 Цикл управляет задачей браузера. Renderer управляет программой WebGL, вершинным буфером и конфигурацией атрибутов. При освобождении сначала остановите цикл, затем удалите эти ресурсы. Повторный вызов освобождения должен оставить приложение в том же состоянии. Контекст Canvas живёт отдельно. При потере контекста его ресурсы перестают работать. Пример останавливает цикл и предлагает пользователю снова запустить отрисовку после события восстановления.
 
 В работающем примере выполните последовательность «Запустить → Приостановить → Запустить → Освободить ресурсы → Запустить». Между паузой и продолжением счётчик стоит. При продолжении он растёт с прежнего значения. После освобождения новый экземпляр начинает счёт с нуля.
+
+<FirstFrameLab />
 
 ## Самостоятельное задание
 
