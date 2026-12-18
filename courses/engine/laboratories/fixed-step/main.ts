@@ -16,5 +16,6 @@ function show() {
 }
 
 form.addEventListener('change', show);
+form.addEventListener('submit', event => event.preventDefault());
 form.addEventListener('reset', () => queueMicrotask(show));
 show();

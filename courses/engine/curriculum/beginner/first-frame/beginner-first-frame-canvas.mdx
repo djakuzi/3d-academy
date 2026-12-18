@@ -3,6 +3,11 @@ slug: /beginner/beginner-first-frame-canvas
 title: Canvas и буфер рисования
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-first-frame-canvas" />
+
 HTML задаёт место для будущего кадра, а WebGL2 выдаёт программе контекст, который управляет состоянием рисования. Начните с Canvas, который заполняется одним цветом и остаётся чётким при изменении размеров и плотности экрана. Позже на том же контексте появится геометрия.
 
 ## Почему у Canvas два размера
@@ -62,3 +67,5 @@ clearCanvas(canvas, gl);
 Canvas теперь способен отобразить подготовленный кадр. В следующем уроке проследим, как три координаты становятся треугольником.
 
 [WebGL 2.0, создание контекста и буфера](https://registry.khronos.org/webgl/specs/2.0.0/) · [Практики WebGL, размер буфера и плотность пикселей](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices)
+
+<LessonProgress id="beginner-first-frame-canvas" />

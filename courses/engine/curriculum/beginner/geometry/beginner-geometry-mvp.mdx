@@ -3,6 +3,11 @@ slug: /beginner/beginner-geometry-mvp
 title: Преобразование mesh в кадр
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-geometry-mvp" />
+
 Пусть один и тот же куб нужен в двух местах сцены. Координаты в буфере описывают локальную форму. Для каждой отрисовки меняется матрица объекта. Камеру и проекцию можно вычислить один раз за кадр и сочетать с разными мировыми матрицами.
 
 Путь позиции начинается в геометрии, затем идёт через мировые координаты, координаты камеры и пространство отсечения. Для векторов-столбцов `MVP = P × V × M`. Вершинный шейдер получает позицию с w = 1 и умножает её на эту матрицу. Uniform даёт одно значение всей команде рисования. Атрибут поставляет отдельное значение каждой вершине.
@@ -33,3 +38,5 @@ void main() {
 </details>
 
 [Реестр WebGL и спецификация](https://registry.khronos.org/webgl/)
+
+<LessonProgress id="beginner-geometry-mvp" />

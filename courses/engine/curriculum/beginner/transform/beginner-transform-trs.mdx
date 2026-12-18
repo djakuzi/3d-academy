@@ -3,6 +3,11 @@ slug: /beginner/beginner-transform-trs
 title: Порядок преобразований TRS
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-transform-trs" />
+
 Дрон имеет координаты вершин относительно своего центра. Чтобы разместить его в мире, ему можно задать размер, ориентацию и позицию. Когда одна операция меняет начало или направление оси, порядок влияет на результат. Поворот после переноса, например, поворачивает объект вокруг начала мира.
 
 ## Поворот вокруг Y
@@ -42,3 +47,5 @@ const vertex = transform(model, [1, 0, 0, 1]);
 </details>
 
 В сцене модель может принадлежать другой модели. Тогда после локальной матрицы применяется преобразование родителя.
+
+<LessonProgress id="beginner-transform-trs" />

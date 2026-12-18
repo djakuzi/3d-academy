@@ -3,6 +3,11 @@ slug: /beginner/beginner-geometry-indexed
 title: Индексированные меши
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-geometry-indexed" />
+
 Треугольник из первого кадра использовал отдельную запись на каждую вершину. Когда два треугольника делят сторону, их общие вершины можно перечислить один раз. В индексированном меше массив позиций отвечает за форму, а индексный массив выбирает, какие вершины соединить.
 
 Для прямоугольника назовём углы A, B, C, D и положим их в позиции 0, 1, 2, 3. Два треугольника можно задать индексами 0, 1, 2 и 0, 2, 3. Треугольники делят диагональ A–C. Если во второй тройке случайно повторить один индекс, две вершины совпадут и площадь станет нулевой.
@@ -33,3 +38,5 @@ const indices = new Uint16Array([0, 1, 2, 0, 2, 3]);
 </details>
 
 [Интерфейс WebGL2 и индексированные команды](https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext)
+
+<LessonProgress id="beginner-geometry-indexed" />

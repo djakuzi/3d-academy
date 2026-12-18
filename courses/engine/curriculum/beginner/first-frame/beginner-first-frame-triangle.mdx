@@ -3,6 +3,11 @@ slug: /beginner/beginner-first-frame-triangle
 title: От вершин до треугольника
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-first-frame-triangle" />
+
 Числа из TypeScript сами по себе не задают форму на экране. Программе нужно передать их GPU, задать способ чтения вершин и выбрать команду рисования. Пройдём этот путь для одного треугольника.
 
 ## Что происходит с тремя вершинами
@@ -60,3 +65,5 @@ gl.drawArrays(gl.TRIANGLES, 0, 3);
 Следующий шаг — научиться повторять кадр и управлять ресурсами при паузе, размонтировании и повторном запуске.
 
 [WebGL2RenderingContext](https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext) · [Спецификация WebGL 2.0](https://registry.khronos.org/webgl/specs/2.0.0/)
+
+<LessonProgress id="beginner-first-frame-triangle" />

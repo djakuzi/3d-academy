@@ -4,6 +4,8 @@
 
 - [Первый кадр WebGL2](examples/first-frame/README.md)
 - [Лаборатория времени](laboratories/fixed-step/README.md)
+- [Лаборатория графа сцены](laboratories/hierarchy/README.md)
+- [Лаборатория камеры](laboratories/projection/README.md)
 - [Самостоятельный проект](curriculum/beginner/project/beginner-project-signal-beacons.mdx) и [запуск эталона](examples/signal-beacons/README.md)
 
 Для строгой компиляции примеров и лаборатории, проверки учебного реестра, разбора написанных MDX и тестов движка выполните из корня репозитория после установки зависимостей Academy под Node.js 22:

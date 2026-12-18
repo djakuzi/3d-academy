@@ -3,6 +3,11 @@ slug: /beginner/beginner-time-elapsed
 title: От метки кадра к движению
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-time-elapsed" />
+
 В прошлом модуле браузер сообщал, когда можно нарисовать новый кадр. Теперь используем разницу между двумя метками, чтобы перемещать объект с заданной скоростью. Учащийся сможет предсказать новое положение на любом расписании кадров с постоянной скоростью.
 
 ## От скорости к смещению
@@ -45,3 +50,5 @@ function frame(timestampMs: number) {
 </details>
 
 [Временная метка requestAnimationFrame](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame#parameters)
+
+<LessonProgress id="beginner-time-elapsed" />

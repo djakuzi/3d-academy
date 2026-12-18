@@ -3,6 +3,11 @@ slug: /beginner/beginner-transform-homogeneous
 title: Матрицы и однородные координаты
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-transform-homogeneous" />
+
 Чтобы сдвинуть объект и постепенно включить камеру, удобно выразить преобразования одной операцией. Матрица содержит информацию о том, куда переходят оси и начало системы координат. Умножение на вектор складывает столбцы с весами, равными компонентам вектора.
 
 Для масштабирования по X в 2 раза первый столбец задаёт новый единичный шаг (2; 0; 0). Второй и третий столбцы могут сохранить прежние оси. Точка (3; 1; 0) тогда станет (6; 1; 0). Перенос отличается тем, что он сдвигает и начало. Обычная матрица 3 × 3 всегда отправляет нулевой вектор в ноль. Чтобы объединить перенос и остальные операции, добавим четвёртую компоненту.
@@ -46,3 +51,5 @@ const xAtDestination = translation[0] * 1 + translation[4] * 2 +
 </details>
 
 Следующий урок соединяет масштаб, поворот и перенос как три явные операции.
+
+<LessonProgress id="beginner-transform-homogeneous" />

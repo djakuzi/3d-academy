@@ -3,6 +3,11 @@ slug: /beginner/beginner-input-actions
 title: Состояние игровых действий
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-input-actions" />
+
 Нажатие стрелки и нажатие экранной кнопки должны вести дрон одинаково. Браузер сообщает о начале и завершении действия. Симуляция читает текущее состояние действий на каждом шаге. Поэтому частота `keydown` и автоповтор клавиш не определяют скорость движения.
 
 Храним для каждого источника его действие. Например, `ArrowRight → right` и `pointer:7 → right`. Если клавиша отпущена, удаляется только её источник. Действие продолжает быть активным до завершения остальных источников. Простой boolean на всё действие дал бы ложное выключение после первого отпускания.
@@ -32,3 +37,5 @@ function horizontalAxis() {
 </details>
 
 [Pointer events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events)
+
+<LessonProgress id="beginner-input-actions" />

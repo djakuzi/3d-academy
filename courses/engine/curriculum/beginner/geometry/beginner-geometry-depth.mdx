@@ -3,6 +3,11 @@ slug: /beginner/beginner-geometry-depth
 title: Тест глубины
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-geometry-depth" />
+
 Два непрозрачных треугольника видны в одной области. Один расположен ближе к камере. Если рисовать фрагменты без дополнительной проверки, последний draw-вызов может закрасить пиксели ближнего объекта. Буфер глубины позволяет сохранить результат ближнего фрагмента на каждую позицию.
 
 При растеризации GPU вычисляет глубину фрагмента из преобразованных вершин. Она сравнивается с сохранённой глубиной. Типичный начальный режим `LESS` пропускает фрагмент, если его глубина меньше записанной. После прохождения проверки цвет и значение глубины записываются при включённых соответствующих масках. Область кадра начинает с глубины 1, поэтому более близкие значения могут пройти.
@@ -36,3 +41,5 @@ gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 </details>
 
 [Состояние и методы WebGL2](https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext)
+
+<LessonProgress id="beginner-geometry-depth" />

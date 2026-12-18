@@ -3,6 +3,11 @@ slug: /beginner/beginner-resources-context
 title: Потеря контекста и восстановление
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-resources-context" />
+
 Контекст может перестать обслуживать команды, пока приложение ещё открыто. Например, браузер может освободить графические ресурсы или перезапустить графический процесс. Если хранить только дескрипторы WebGL, после восстановления нечего загрузить заново. Исходные данные нужно держать отдельно.
 
 На событии `webglcontextlost` останавливаем цикл кадров, очищаем ввод и переводим интерфейс в состояние ожидания. `event.preventDefault()` позволяет браузеру восстановить контекст. Ссылка на старую программу, VAO и буферы больше не пригодна для отрисовки. Игровая модель, позиции и индексы на CPU продолжают существовать.
@@ -35,3 +40,5 @@ canvas.addEventListener('webglcontextrestored', start);
 </details>
 
 [WebGL best practices](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices)
+
+<LessonProgress id="beginner-resources-context" />

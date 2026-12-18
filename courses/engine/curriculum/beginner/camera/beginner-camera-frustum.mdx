@@ -3,6 +3,11 @@ slug: /beginner/beginner-camera-frustum
 title: Границы видимости и aspect
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-camera-frustum" />
+
 Камера уже задаёт видимые координаты точки. Теперь настроим область кадра, чтобы близкие объекты отсекались предсказуемо, а круг или квадрат сохраняли пропорции при resize.
 
 Near и far — положительные расстояния вперёд от камеры. В координатах вида позиции этих плоскостей имеют отрицательное z. При near = 1 и far = 9 точка на z = −1 после проекции должна получить нормализованное z = −1, точка на z = −9 — +1. Перед делением на w конвейер сравнивает координаты с диапазоном `−w…+w`. Примитив может пересечь границу, тогда его видимая часть остаётся. Точка за пределами обеих глубин кадра сама по себе не отображается.
@@ -30,3 +35,5 @@ x = 0,25, y = 0,5. Это 100 пикселей от центра по каждо
 </details>
 
 [Спецификация WebGL 2.0](https://registry.khronos.org/webgl/specs/2.0.0/)
+
+<LessonProgress id="beginner-camera-frustum" />

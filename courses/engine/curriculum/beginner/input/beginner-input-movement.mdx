@@ -3,6 +3,11 @@ slug: /beginner/beginner-input-movement
 title: Движение с постоянной скоростью
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-input-movement" />
+
 Для управления у нас есть две оси со значениями −1, 0, +1. Составим из них направление на плоскости XZ, нормализуем его и применим перемещение один раз за фиксированный шаг. Мы заранее определили, что движение «вперёд» идёт по −Z мира.
 
 ```ts
@@ -27,3 +32,5 @@ position = add(position, displacement);
 Компонента перемещения равна 0,15 / √2, примерно 0,106. Для x прибавление даёт 4,556, затем ограничиваем до 4,5. z становится примерно −0,106. При нулевом вводе позиция остаётся прежней. Если бы ограничение сработало на обе оси из-за одной вышедшей за границу, дрон перестал бы скользить по краю.
 
 </details>
+
+<LessonProgress id="beginner-input-movement" />

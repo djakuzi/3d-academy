@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Перспектива и ортография</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 1rem system-ui; margin: 1.25rem auto; padding: 0 1rem; max-width: 39rem; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.5rem; }
+    label { display: grid; gap: 0.25rem; align-content: end; }
+    select, input, button { min-height: 44px; }
+    svg { display: block; width: 100%; max-height: 20rem; background: #192437; margin-block: 1rem; }
+    button { align-self: end; }
+  </style>
+</head>
+<body>
+  <h1>Перспектива и ортография</h1>
+  <p>Квадрат имеет сторону 1. До изменения дистанции предскажите, как изменится его размер в двух режимах.</p>
+  <form>
+    <label>Проекция<select id="projection">
+      <option value="perspective">Перспективная</option>
+      <option value="orthographic">Ортографическая</option>
+    </select></label>
+    <label>Дистанция<input id="distance" type="number" min="2" max="9" value="4" required></label>
+    <label>FOV, градусы<input id="fov" type="number" min="45" max="110" value="90" required></label>
+    <label>Пропорции кадра<select id="aspect">
+      <option value="1">1:1</option>
+      <option value="2">2:1</option>
+    </select></label>
+    <button type="reset">Сбросить</button>
+  </form>
+  <svg role="img" aria-label="Проекция квадрата в центре видимой области"><rect id="edges" fill="#59d3ba"></rect></svg>
+  <output id="ndc"></output>
+  <p>Ортографический режим использует высоту видимой области 4. Числа и рисунок используют одну матрицу.</p>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

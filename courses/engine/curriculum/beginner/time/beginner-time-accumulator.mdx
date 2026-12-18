@@ -3,6 +3,11 @@ slug: /beginner/beginner-time-accumulator
 title: Фиксированный шаг и аккумулятор
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-time-accumulator" />
+
 Представьте правило, которое на каждом шаге сначала меняет скорость, затем координату. При переменном шаге два шага по 0,1 с могут привести систему в другое состояние, чем один шаг на 0,2 с. Чтобы число обновлений зависело от времени, а не от частоты рисования, отделим время симуляции от кадров.
 
 ## Отложенная часть времени
@@ -44,3 +49,5 @@ function advance(elapsedSeconds: number, update: (seconds: number) => void) {
 При надолго остановленной вкладке этот цикл может получить сотни шагов сразу. Следующий урок явно ограничивает работу за один кадр.
 
 [Частота вызовов requestAnimationFrame и фоновая вкладка](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)
+
+<LessonProgress id="beginner-time-accumulator" />

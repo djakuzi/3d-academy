@@ -3,6 +3,11 @@ slug: /beginner/beginner-vectors-length
 title: Длина, расстояние и нормализация
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-vectors-length" />
+
 Пусть клавиатурное действие вправо даёт вектор (1; 0; 0). Если одновременно нажать «вправо» и «назад», получим (1; 0; 1). Когда алгоритм трактует эти компоненты как скорость, движение по диагонали становится быстрее. Причина видна из геометрии, а устранить её можно нормализацией.
 
 Для вектора (x; y; z) сначала по теореме Пифагора получаем длину проекции на XZ, затем добавляем высоту Y. Результат равен квадратному корню из суммы квадратов трёх компонент. Например, (3; 0; 4) имеет длину 5, хотя его компоненты суммируются до 7. Расстояние между двумя точками равно длине их разности. Оно одинаково в обоих направлениях, потому что знак компоненты исчезает при возведении в квадрат.
@@ -37,3 +42,5 @@ function normalize([x, y, z]: Vec3): Vec3 {
 Длина позволяет измерить расстояние. Для проекции на ось и построения базиса нужны операции, которые используют взаимное направление двух векторов.
 
 [Math.hypot](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/hypot)
+
+<LessonProgress id="beginner-vectors-length" />

@@ -3,6 +3,11 @@ slug: /beginner/beginner-vectors-products
 title: Скалярное и векторное произведения
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-vectors-products" />
+
 Камере нужны направления вправо, вверх и назад. Для построения этих осей понадобится вектор, перпендикулярный двум известным направлениям. Чтобы затем выразить точку по этим осям, потребуется её проекция на каждую из них.
 
 ## Проекция через скалярное произведение
@@ -41,3 +46,5 @@ function cross([ax, ay, az]: Vec3, [bx, by, bz]: Vec3): Vec3 {
 </details>
 
 Теперь можно описать оси и положение новой системы координат. В следующем разделе эти операции объединяются в матрицу.
+
+<LessonProgress id="beginner-vectors-products" />

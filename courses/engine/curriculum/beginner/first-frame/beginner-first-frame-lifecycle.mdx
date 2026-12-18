@@ -3,6 +3,11 @@ slug: /beginner/beginner-first-frame-lifecycle
 title: Жизненный цикл кадра
 ---
 
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+
+<LessonPrerequisites id="beginner-first-frame-lifecycle" />
+
 Первый кадр рисуется один раз. Чтобы позже показать движущийся объект, потребуется повторять отрисовку, пока пример открыт. Если при каждом нажатии «Запустить» ставить новую независимую цепочку кадров, появятся дублирующиеся команды рисования и станет трудно освободить GPU-ресурсы.
 
 ## Одна цепочка кадров
@@ -59,3 +64,5 @@ function stop() {
 Этот модуль отделил расписание от отрисовки. В модуле времени тот же принцип позволит проверять движение на разных последовательностях временных меток.
 
 [Window.requestAnimationFrame](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) · [Практики удаления ресурсов WebGL](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices)
+
+<LessonProgress id="beginner-first-frame-lifecycle" />

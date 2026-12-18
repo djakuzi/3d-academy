@@ -11,6 +11,12 @@ import { lessonSlug, lessonSource } from '../../../packages/learning-core/core.m
 const root = new URL('../', import.meta.url);
 const academy = new URL('../../../apps/academy/', import.meta.url);
 const compiler = new URL('node_modules/typescript/bin/tsc', academy);
+const readJson = async url => JSON.parse(await readFile(url, 'utf8'));
+const versions = await readJson(new URL('learning-versions.json', root));
+const academyLock = await readJson(new URL('package-lock.json', academy));
+const compilerPackage = await readJson(new URL('../package.json', compiler));
+assert.equal(compilerPackage.version, versions.typescript, 'Engine TypeScript installation');
+assert.equal(academyLock.packages['node_modules/typescript'].version, versions.typescript, 'Engine TypeScript lock');
 const { compile } = await import(new URL('node_modules/@mdx-js/mdx/index.js', academy));
 const curriculumRoot = new URL('curriculum/', root);
 const { registries } = loadCurriculum(curriculumRoot);
@@ -37,7 +43,7 @@ try {
   execFileSync(process.execPath, [
     fileURLToPath(compiler), '--strict', '--target', 'ES2022', '--module', 'ES2022',
     '--rootDir', fileURLToPath(root), '--outDir', outDir,
-    'examples/first-frame/main.ts', 'examples/signal-beacons/main.ts', 'laboratories/fixed-step/main.ts',
+    'examples/first-frame/main.ts', 'examples/signal-beacons/main.ts', 'laboratories/fixed-step/main.ts', 'laboratories/projection/main.ts', 'laboratories/hierarchy/main.ts',
   ], { cwd: root, stdio: 'inherit' });
 
   execFileSync(process.execPath, ['--test', 'examples/first-frame/first-frame.test.mjs', 'tests/spatial-time.test.mjs'], {
