@@ -28,6 +28,41 @@ const server = http.createServer(async (req, res) => {
   } catch { res.writeHead(404).end(); }
 });
 
+async function auditCodeScroll(browser,address) {
+  const context=await browser.newContext({viewport:{width:320,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+  try {
+    const page=await context.newPage();
+    const cdp=await context.newCDPSession(page);
+    for(const lesson of ['transformations-rotation','geometry-triangles']){
+      await page.goto(address+'courses/babylon/learn/beginner/beginner-'+lesson+'/');
+      const code=page.locator(':is(.academy-lab,.academy-experiment) pre[tabindex="0"]').first();
+      await code.waitFor({state:'visible'});
+      await page.evaluate(()=>document.fonts.ready);
+      await code.evaluate(el=>el.scrollIntoView({block:'center'}));
+      const metrics=()=>code.evaluate(el=>({left:el.scrollLeft,max:el.scrollWidth-el.clientWidth,pageX:window.scrollX,overflow:document.documentElement.scrollWidth-window.innerWidth}));
+      const before=await metrics();
+      assert.ok(before.max>0,lesson+': expected overflowing code');
+      assert.ok(before.overflow<=1,lesson+': page overflow');
+      const box=await code.boundingBox();
+      assert.ok(box&&box.width>100&&box.height>20);
+      const x=Math.round(box.x+box.width*.8),y=Math.round(box.y+Math.min(box.height/2,80));
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+      for(let i=1;i<=8;i++){
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:Math.round(x-box.width*.6*i/8),y}]});
+        await page.waitForTimeout(20);
+      }
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await page.waitForFunction(el=>el.scrollLeft>0,await code.elementHandle());
+      const after=await metrics();
+      assert.equal(after.pageX,before.pageX,lesson+': horizontal page movement');
+      await code.focus();
+      for(let i=0;i<Math.ceil(after.max/30)+2;i++)await code.press('ArrowRight');
+      await page.waitForFunction(el=>el.scrollLeft>=el.scrollWidth-el.clientWidth-2,await code.elementHandle());
+      assert.ok((await metrics()).overflow<=1);
+    }
+  } finally {await context.close();}
+}
+
 async function main() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const address = 'http://127.0.0.1:' + server.address().port + base;
@@ -39,6 +74,7 @@ async function main() {
     if(process.argv.includes('--labs-only')){await auditLabs(browser,address,qaDir);return;}
     await auditPublicSmoke(browser,address,path.join(qaDir,'release-smoke'),process.env.GITHUB_SHA);
     await auditProgress(browser,address);
+    await auditCodeScroll(browser,address);
     await auditBackToTop(browser,address,path.join(qaDir,'back-to-top'));
     await auditCompactMetrics(browser,address,path.join(qaDir,'compact-metrics'));
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
