@@ -5,6 +5,7 @@ title: Скалярное и векторное произведения
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
+import VectorLab from '@site/src/generated/engine-runtime/demonstrations/VectorLab';
 
 <LessonPrerequisites id="beginner-vectors-products" />
 
@@ -33,6 +34,8 @@ function cross([ax, ay, az]: Vec3, [bx, by, bz]: Vec3): Vec3 {
 ```
 
 Проверим на простом базисе камеры. Направление назад задано +Z, предпочтительный верх +Y. Произведение `up × back` даёт +X. Если перепутать порядок, +X станет −X. Камера будет считать правыми точки, которые при выбранном базисе лежат слева. Если верх и взгляд лежат на одной прямой, длина результата нулевая, поэтому выбрать ось вправо из этих данных нельзя.
+
+<VectorLab />
 
 ## Самостоятельная практика
 

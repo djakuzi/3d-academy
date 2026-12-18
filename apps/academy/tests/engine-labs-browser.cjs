@@ -10,6 +10,10 @@ const lessons = {
   projection: 'camera-projection',
   'first-frame': 'first-frame-lifecycle',
   'depth-order': 'geometry-depth',
+  'canvas-viewport': 'first-frame-canvas',
+  vectors: 'vectors-products',
+  'input-actions': 'input-actions',
+  'mesh-resources': 'resources-ownership',
 };
 
 function lessonUrl(slug) {
@@ -60,6 +64,106 @@ async function verifyModels(page, touch, evidence) {
   if (evidence) await projection.screenshot({ path: join(evidence.dir, evidence.name + '-projection.png') });
   await activate(projection.getByRole('button', { name: 'Сбросить' }));
   assert.equal(Number(await rect.getAttribute('width')), before);
+}
+
+async function verifyCanvasAndVectors(page, touch) {
+  const activate = control => touch ? control.tap() : control.click();
+  const canvas = await open(page, 'canvas-viewport');
+  const buffer = canvas.locator('p[role=status]');
+  assert.match(await buffer.textContent(), /Буфер 320 × 180\. Viewport 320 × 180/);
+  await canvas.getByRole('combobox', { name: 'DPR' }).selectOption('1.5');
+  assert.match(await buffer.textContent(), /Буфер 480 × 270\. Viewport 480 × 270/);
+  const triangle = canvas.locator('polygon');
+  assert.ok((await triangle.getAttribute('points')).startsWith('240,'));
+  await activate(canvas.getByRole('checkbox'));
+  assert.match(await buffer.textContent(), /Буфер 480 × 270\. Viewport 320 × 180/);
+  assert.ok((await triangle.getAttribute('points')).startsWith('160,'));
+  await canvas.getByRole('slider').first().press('ArrowRight');
+  await canvas.getByRole('slider').last().press('ArrowRight');
+  assert.match(await buffer.textContent(), /Буфер 504 × 288\. Viewport 320 × 180/);
+  await activate(canvas.getByRole('button', { name: 'Сбросить' }));
+  assert.match(await buffer.textContent(), /Буфер 320 × 180\. Viewport 320 × 180/);
+  assert.equal(await page.evaluate(() => window.engineFrameAudit.contexts), 0);
+
+  const vectors = await open(page, 'vectors');
+  const metrics = vectors.locator('p[role=status]');
+  assert.match(await metrics.textContent(), /Длина A 5.*на B 4.*A × B -6/);
+  await activate(vectors.getByRole('checkbox'));
+  assert.match(await metrics.textContent(), /Длина A 1.*на B 0,8.*A × B -1,2/);
+  const z = vectors.getByRole('slider').last();
+  await z.press('ArrowLeft');
+  await z.press('ArrowLeft');
+  assert.match(await metrics.textContent(), /на B не определена.*A × B 0/);
+  await activate(vectors.getByRole('button', { name: 'Сбросить' }));
+  assert.match(await metrics.textContent(), /Длина A 5.*на B 4.*A × B -6/);
+  assert.equal(await page.evaluate(() => window.engineFrameAudit.contexts), 0);
+}
+
+async function verifyInputActions(page, touch) {
+  const lab = await open(page, 'input-actions');
+  const panel = lab.getByRole('group', { name: 'Область игрового ввода' });
+  const button = lab.getByRole('button', { name: 'Вправо', exact: true });
+  const status = lab.locator('p[role=status]');
+  await button.scrollIntoViewIfNeeded();
+  await panel.focus();
+  await page.keyboard.down('ArrowRight');
+  assert.match(await status.textContent(), /Горизонталь 1.*источников: 1/);
+  const box = await button.boundingBox();
+  assert.ok(box);
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  if (touch) {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    assert.match(await status.textContent(), /Горизонталь 1.*источников: 2/);
+    await page.keyboard.up('ArrowRight');
+    assert.match(await status.textContent(), /Горизонталь 1.*источников: 1/);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    await cdp.detach();
+  } else {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    assert.match(await status.textContent(), /Горизонталь 1.*источников: 2/);
+    await page.keyboard.up('ArrowRight');
+    assert.match(await status.textContent(), /Горизонталь 1.*источников: 1/);
+    await page.mouse.up();
+  }
+  assert.match(await status.textContent(), /Горизонталь 0.*источников: 0/);
+  await panel.focus();
+  await page.keyboard.down('ArrowLeft');
+  assert.match(await status.textContent(), /Горизонталь -1.*источников: 1/);
+  const outside = lab.getByRole('button', { name: /Перевести фокус/ });
+  if (touch) await outside.tap();
+  else await outside.click();
+  assert.match(await status.textContent(), /Горизонталь 0.*источников: 0/);
+  await page.keyboard.up('ArrowLeft');
+}
+
+async function verifyMeshResources(page, touch) {
+  const activate = control => touch ? control.tap() : control.click();
+  const lab = await open(page, 'mesh-resources');
+  const status = lab.locator('p[role=status]');
+  const audit = () => page.evaluate(() => window.engineFrameAudit);
+  assert.equal((await audit()).contexts, 0);
+  await activate(lab.getByRole('button', { name: 'Запустить сцену' }));
+  assert.match(await status.textContent(), /объектов: 2\. VAO: 1\. Буферы: 2\. Программы: 1/);
+  assert.ok((await audit()).indexedDraws >= 2);
+  await activate(lab.getByRole('button', { name: 'Убрать второй объект' }));
+  assert.match(await status.textContent(), /объектов: 1\. VAO: 1\. Буферы: 2/);
+  await activate(lab.getByRole('button', { name: 'Освободить ресурсы' }));
+  assert.match(await status.textContent(), /объектов: 0\. VAO: 0\. Буферы: 0\. Программы: 0/);
+  const released = (await audit()).released;
+  assert.deepEqual(released, ['deleteVertexArray', 'deleteBuffer', 'deleteBuffer', 'deleteProgram']);
+  await lab.getByRole('combobox').selectOption('copied');
+  await activate(lab.getByRole('button', { name: 'Запустить сцену' }));
+  assert.match(await status.textContent(), /объектов: 2\. VAO: 2\. Буферы: 4\. Программы: 1/);
+  await activate(lab.getByRole('button', { name: 'Убрать второй объект' }));
+  assert.match(await status.textContent(), /объектов: 1\. VAO: 2\. Буферы: 4/);
+  await activate(lab.getByRole('button', { name: 'Освободить ресурсы' }));
+  assert.deepEqual((await audit()).released.slice(released.length), [
+    'deleteVertexArray', 'deleteBuffer', 'deleteBuffer',
+    'deleteVertexArray', 'deleteBuffer', 'deleteBuffer', 'deleteProgram',
+  ]);
 }
 
 async function installWebGLObserver(context) {
@@ -260,6 +364,9 @@ async function main() {
         page.on('pageerror', error => errors.push(error.message));
         const evidence = evidenceDir && { dir: evidenceDir, name: width + '-' + colorScheme };
         await verifyModels(page, touch, evidence);
+        await verifyCanvasAndVectors(page, touch);
+        await verifyInputActions(page, touch);
+        await verifyMeshResources(page, touch);
         await verifyDepthOrder(page, touch, evidence);
         await verifyFrame(page, touch, evidence);
         assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme);

@@ -5,6 +5,7 @@ title: Canvas и буфер рисования
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
+import CanvasViewportLab from '@site/src/generated/engine-runtime/demonstrations/CanvasViewportLab';
 
 <LessonPrerequisites id="beginner-first-frame-canvas" />
 
@@ -52,6 +53,8 @@ clearCanvas(canvas, gl);
 Округление переводит дробный размер в целое число пикселей. Минимум в один пиксель оставляет допустимый размер даже у скрытого элемента. Сравнение перед присваиванием избегает повторного изменения размера на каждом кадре. `clearColor` хранит цвет очистки в компонентах RGBA с диапазоном 0–1, а `clear` применяет его к буферу цвета. В данном примере очистка закрашивает весь буфер. Размер viewport будем наблюдать по геометрии в следующем уроке.
 
 Если появляется пустая область, сначала проверьте наличие контекста и ненулевую высоту элемента. Если цвет появляется, но последующая геометрия сдвигается после resize, сравните фактический буфер с `gl.getParameter(gl.VIEWPORT)`.
+
+<CanvasViewportLab />
 
 ## Самостоятельная практика
 

@@ -109,6 +109,9 @@ export function createMeshRenderer(canvas: HTMLCanvasElement) {
       gl.readPixels(Math.floor(width / 2), Math.floor(height / 2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
       return rgba;
     },
+    resourceCounts() {
+      return { meshes: meshes.size, buffers: meshes.size * 2, programs: Number(!disposed) };
+    },
     dispose() {
       if (disposed) return;
       disposed = true;

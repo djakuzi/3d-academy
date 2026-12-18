@@ -5,6 +5,7 @@ title: Владение ресурсами и общее использован�
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
+import MeshResourcesLab from '@site/src/generated/engine-runtime/demonstrations/MeshResourcesLab';
 
 <LessonPrerequisites id="beginner-resources-ownership" />
 
@@ -25,6 +26,8 @@ gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
 Три маяка дают три draw-вызова, один VAO, один буфер позиций и один индексный. Два отдельно сконструированных, но одинаковых массива будут двумя ключами. Учебная реализация переиспользует ссылки явно и не вычисляет совпадение содержимого.
 
 За жизнь кеша отвечает renderer. При уничтожении он удаляет каждый VAO, оба буфера и общую программу. Он очищает таблицу и запоминает, что уничтожен. Один удалённый маяк не должен уничтожить ресурс двух остальных. В учебной сцене ресурсы сохраняются до уничтожения renderer. Для большой меняющейся сцены такая политика постепенно накапливала бы ресурсы, тогда потребуется отдельно управлять жизненным циклом ассетов.
+
+<MeshResourcesLab />
 
 ## Самостоятельная практика
 
