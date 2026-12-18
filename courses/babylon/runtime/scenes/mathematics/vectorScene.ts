@@ -37,7 +37,7 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
     }
     // Use CSS pixels rather than backing-buffer pixels (device pixel ratio).
     const viewPosition=Vector3.Zero(),inverseView=Matrix.Identity();
-    let labelLayout:{width:number;height:number;labels:({name:string}&VectorLabelBounds)[]}|null=null;
+    let labelLayout:{width:number;height:number;obstacles:VectorLabelBounds[];labels:({name:string}&VectorLabelBounds)[]}|null=null;
     const setLabelAnchor=(mesh:Mesh,position:Vector3,offsetY:number)=>{
       const anchor=anchors.get(mesh);
       if(!anchor)return;
@@ -94,7 +94,7 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
       });
       // Sample actual billboard positions after placement, not merely the
       // requested candidate coordinates. The browser audit reads these after rendering.
-      labelLayout={width,height,labels:visible.map(({mesh,bounds})=>{
+      labelLayout={width,height,obstacles,labels:visible.map(({mesh,bounds})=>{
         Vector3.TransformCoordinatesToRef(mesh.position,view,viewPosition);
         return {...bounds,name:mesh.name,x:width/2*(1+viewPosition.x*projectionX/viewPosition.z),
           y:height/2*(1-viewPosition.y*projectionY/viewPosition.z)};

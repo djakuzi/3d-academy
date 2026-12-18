@@ -96,6 +96,11 @@ async function auditVectorModes({page,address,output,mode,positionCanvas}){
    if(kind==='point'&&name==='negative-z'){
     const o=layout.labels.find(box=>box.name==='O-label'),label=layout.labels.find(box=>box.name==='A-label');
     assert.ok(o&&label,'Both labels must be present in rendered layout');
+    assert.equal(layout.obstacles.length,2,'Only A and O markers are visible in point mode');
+    for(const box of [o,label])for(const marker of layout.obstacles){
+     assert.ok(Math.abs(box.x-marker.x)>=box.halfWidth+marker.halfWidth+3-1e-3||
+       Math.abs(box.y-marker.y)>=box.halfHeight+marker.halfHeight+3-1e-3,'Projected glyph must clear visible marker');
+    }
     for(const box of [o,label]){
      assert.ok(box.x-box.halfWidth>=-1e-4&&box.x+box.halfWidth<=layout.width+1e-4);
      assert.ok(box.y-box.halfHeight>=-1e-4&&box.y+box.halfHeight<=layout.height+1e-4);
