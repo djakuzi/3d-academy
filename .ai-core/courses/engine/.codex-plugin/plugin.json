@@ -1,0 +1,6 @@
+{
+  "name": "engine-course",
+  "version": "0.1.0",
+  "description": "Game Engine Development course skill for the Beginner level",
+  "skills": "./skills/"
+}
