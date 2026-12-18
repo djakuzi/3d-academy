@@ -5,7 +5,7 @@ const sourceRoot = new URL('../../../../courses/engine/', import.meta.url);
 const outputRoot = new URL('../../src/generated/engine-runtime/', import.meta.url);
 
 export const engineDemonstrations = Object.freeze([
-  'FirstFrameLab', 'HierarchyLab', 'ProjectionLab', 'SignalBeaconsPreview', 'TimeStepLab',
+  'DepthOrderLab', 'FirstFrameLab', 'HierarchyLab', 'ProjectionLab', 'SignalBeaconsPreview', 'TimeStepLab',
 ]);
 
 const files = [

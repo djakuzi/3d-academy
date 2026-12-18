@@ -5,6 +5,7 @@ title: Тест глубины
 
 import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
 import LessonProgress from '@site/src/components/education/LessonProgress';
+import DepthOrderLab from '@site/src/generated/engine-runtime/demonstrations/DepthOrderLab';
 
 <LessonPrerequisites id="beginner-geometry-depth" />
 
@@ -28,6 +29,8 @@ gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 ```
 
 Очищаем глубину каждый кадр. Если кадр очистит только цвет, оставшиеся значения глубины от предыдущего положения могут скрыть объект после перемещения.
+
+<DepthOrderLab />
 
 ## Самостоятельная практика
 

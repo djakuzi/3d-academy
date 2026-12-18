@@ -9,6 +9,7 @@ const lessons = {
   hierarchy: 'scene-hierarchy',
   projection: 'camera-projection',
   'first-frame': 'first-frame-lifecycle',
+  'depth-order': 'geometry-depth',
 };
 
 function lessonUrl(slug) {
@@ -126,6 +127,30 @@ async function verifyFrame(page, touch, evidence) {
   assert.equal(await lab.locator('output').textContent(), '1');
 }
 
+async function verifyDepthOrder(page, touch, evidence) {
+  const activate = control => touch ? control.tap() : control.click();
+  const lab = await open(page, 'depth-order');
+  const pixel = lab.locator('p[role=status]');
+  const order = lab.getByRole('combobox');
+  const depth = lab.getByRole('checkbox');
+  assert.equal(await page.evaluate(() => window.engineFrameAudit.contexts), 0);
+  await activate(lab.getByRole('button', { name: 'Запустить сцену' }));
+  const near = await pixel.textContent();
+  assert.match(near, /ближний треугольник, RGBA/);
+  await order.selectOption('far');
+  assert.equal(await pixel.textContent(), near);
+  await activate(depth);
+  assert.equal(await pixel.textContent(), near);
+  await order.selectOption('near');
+  assert.match(await pixel.textContent(), /дальний треугольник, RGBA/);
+  if (evidence) await lab.screenshot({ path: join(evidence.dir, evidence.name + '-depth.png') });
+  await activate(lab.getByRole('button', { name: 'Сбросить параметры' }));
+  assert.equal(await pixel.textContent(), near);
+  await activate(lab.getByRole('button', { name: 'Освободить ресурсы' }));
+  assert.deepEqual(await page.evaluate(() => window.engineFrameAudit.released),
+    ['deleteVertexArray', 'deleteBuffer', 'deleteBuffer', 'deleteProgram']);
+}
+
 async function verifyContextLoss(page) {
   const lab = page.locator('[data-engine-lab="first-frame"]');
   const canvas = lab.locator('canvas');
@@ -235,6 +260,7 @@ async function main() {
         page.on('pageerror', error => errors.push(error.message));
         const evidence = evidenceDir && { dir: evidenceDir, name: width + '-' + colorScheme };
         await verifyModels(page, touch, evidence);
+        await verifyDepthOrder(page, touch, evidence);
         await verifyFrame(page, touch, evidence);
         assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme);
         if (!touch && colorScheme === 'light') {

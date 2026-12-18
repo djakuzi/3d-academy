@@ -71,6 +71,7 @@ export function createMeshRenderer(canvas: HTMLCanvasElement) {
       entries: readonly { content: RenderMesh; world: Mat4 }[],
       viewProjection: (aspect: number) => Mat4,
       ratio: number,
+      depthTest = true,
     ) {
       if (disposed || gl.isContextLost()) return;
       const size = drawingBufferSize(canvas.clientWidth, canvas.clientHeight, ratio);
@@ -81,7 +82,8 @@ export function createMeshRenderer(canvas: HTMLCanvasElement) {
       const camera = viewProjection(width / height);
 
       gl.viewport(0, 0, width, height);
-      gl.enable(gl.DEPTH_TEST);
+      if (depthTest) gl.enable(gl.DEPTH_TEST);
+      else gl.disable(gl.DEPTH_TEST);
       gl.clearColor(0.07, 0.10, 0.17, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(program);
@@ -99,6 +101,13 @@ export function createMeshRenderer(canvas: HTMLCanvasElement) {
       }
       gl.bindVertexArray(null);
       gl.useProgram(null);
+    },
+    readCenterPixel() {
+      const { drawingBufferWidth: width, drawingBufferHeight: height } = gl;
+      if (disposed || gl.isContextLost() || !width || !height) return null;
+      const rgba = new Uint8Array(4);
+      gl.readPixels(Math.floor(width / 2), Math.floor(height / 2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+      return rgba;
     },
     dispose() {
       if (disposed) return;
