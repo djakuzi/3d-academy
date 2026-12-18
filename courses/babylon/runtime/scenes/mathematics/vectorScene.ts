@@ -21,6 +21,7 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
     // Billboard labels use a texture owned by this scene and are never pickable.
     const labels:{mesh:Mesh;anchor:Vector3;axis:boolean}[]=[];
     const anchors=new Map<Mesh,Vector3>();
+    const markers:{mesh:Mesh;radius:number}[]=[];
     function label(name:string,text:string,color:string){
       const texture=new DynamicTexture(name+'-text',{width:256,height:128},scene,false);
       texture.hasAlpha=true;
@@ -69,7 +70,19 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
           halfWidth:nominal*(axis ? .85 : .5),halfHeight:nominal*.4,
         }});
       }
-      const placed=placeVectorLabels(visible.map(item=>item.bounds),width,height);
+      const obstacles:VectorLabelBounds[]=[];
+      for(const {mesh,radius} of markers){
+        if(!mesh.isEnabled())continue;
+        Vector3.TransformCoordinatesToRef(mesh.position,view,viewPosition);
+        const depth=viewPosition.z;
+        if(!Number.isFinite(depth)||depth<=radius)continue;
+        const x=width/2*(1+viewPosition.x*projectionX/depth);
+        const y=height/2*(1-viewPosition.y*projectionY/depth);
+        const halfWidth=width/2*projectionX*radius*(1+Math.abs(viewPosition.x)/depth)/(depth-radius);
+        const halfHeight=height/2*projectionY*radius*(1+Math.abs(viewPosition.y)/depth)/(depth-radius);
+        obstacles.push({x,y,halfWidth,halfHeight});
+      }
+      const placed=placeVectorLabels(visible.map(item=>item.bounds),width,height,obstacles);
       visible.forEach(({mesh,depth,bounds},i)=>{
         const target=placed[i];
         if(!target||target.x===bounds.x&&target.y===bounds.y)return;
@@ -103,6 +116,7 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
       const mesh=MeshBuilder.CreateSphere(name,{diameter,segments:12},scene);
       const mat=new StandardMaterial(name+'-material',scene);
       mat.disableLighting=true;mat.emissiveColor=color;mesh.material=mat;
+      markers.push({mesh,radius:diameter/2});
       return mesh;
     }
     const a=marker('A',new Color3(.38,.86,.72),.25);

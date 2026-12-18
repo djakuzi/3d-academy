@@ -86,7 +86,7 @@ export function vectorLabelScale(depth:number,viewportHeight:number,projectionY:
 // necessary, using deterministic nearest candidates. Offscreen anchors stay
 // offscreen rather than suggesting an unrelated point at the viewport edge.
 export type VectorLabelBounds = { x:number; y:number; halfWidth:number; halfHeight:number };
-export function placeVectorLabels(labels:readonly VectorLabelBounds[],width:number,height:number):VectorLabelBounds[] {
+export function placeVectorLabels(labels:readonly VectorLabelBounds[],width:number,height:number,obstacles:readonly VectorLabelBounds[]=[]):VectorLabelBounds[] {
   const placed:VectorLabelBounds[]=[];
   const padding=3;
   const overlaps=(a:VectorLabelBounds,b:VectorLabelBounds)=>
@@ -103,6 +103,7 @@ export function placeVectorLabels(labels:readonly VectorLabelBounds[],width:numb
     const cost=(candidate:VectorLabelBounds)=>{
       let collisions=0;
       for(const previous of placed)if(overlaps(candidate,previous))collisions++;
+      for(const obstacle of obstacles)if(overlaps(candidate,obstacle))collisions++;
       return collisions*100000+(candidate.x-x)**2+(candidate.y-y)**2;
     };
     let bestCost=cost(best);

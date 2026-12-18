@@ -206,3 +206,14 @@ test('vector labels retain distinct readable positions for coincident projected 
  }
  assert.deepEqual(result[4],labels[4]);
 });
+
+
+test('vector labels avoid projected markers including coincident obstacles',()=>{
+ const labels=[{x:166,y:130,halfWidth:14,halfHeight:11}];
+ const obstacles=[{x:166,y:130,halfWidth:6,halfHeight:6},{x:166,y:130,halfWidth:4,halfHeight:4},{x:166,y:106,halfWidth:8,halfHeight:8}];
+ const before=structuredClone(obstacles);
+ const [a]=placeVectorLabels(labels,332,249,obstacles);
+ for(const b of obstacles)assert.ok(Math.abs(a.x-b.x)>=a.halfWidth+b.halfWidth+3||Math.abs(a.y-b.y)>=a.halfHeight+b.halfHeight+3);
+ assert.deepEqual(obstacles,before);
+ assert.deepEqual(placeVectorLabels(labels,332,249,obstacles),[a]);
+});
