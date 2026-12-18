@@ -71,6 +71,17 @@ async function auditVectorModes({page,address,output,mode,positionCanvas}){
   validate(baseline,kind,initialA,initialB,baseline);
   await canvas.evaluate(el=>{window.__qaVectorCanvas=el;});
   const states=[];
+  const renderedLabels=async(a,b)=>{
+   const end=kind==='sum'?a.map((v,i)=>v+b[i]):b;
+   await page.waitForFunction(({id,a,end})=>window.__qaLabEvents?.some(e=>e.id===id&&e.phase==='frame-sampled'&&e.snapshot?.labelLayout&&
+    e.snapshot.objects.A.position.every((v,i)=>Math.abs(v-a[i])<1e-5)&&e.snapshot.objects.end.position.every((v,i)=>Math.abs(v-end[i])<1e-5)),{id:first.id,a,end},{timeout:30000});
+   const samples=(await resource.events(page)).filter(e=>e.id===first.id&&e.phase==='frame-sampled'&&e.snapshot?.labelLayout&&
+     e.snapshot.objects.A.position.every((v,i)=>Math.abs(v-a[i])<1e-5)&&e.snapshot.objects.end.position.every((v,i)=>Math.abs(v-end[i])<1e-5));
+   const layout=samples.at(-1).snapshot.labelLayout;
+   assert.ok(layout.width>0&&layout.height>0);
+   for(const box of layout.labels)assert.ok([box.x,box.y,box.halfWidth,box.halfHeight].every(Number.isFinite));
+   return layout;
+  };
   const check=async(name,a,b)=>{
    await setPoint('A',a);if(kind!=='point')await setPoint('B',b);
    const snapshot=await waitSnapshot(first.id,a,b);validate(snapshot,kind,a,b,baseline);
@@ -81,9 +92,20 @@ async function auditVectorModes({page,address,output,mode,positionCanvas}){
    // Wait for actual visible render after parameter changes before capture.
    await positionCanvas(canvas);await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    assert.equal(await canvas.evaluate(el=>el===window.__qaVectorCanvas),true);
-   states.push({name,a,b,snapshot,stats,file:await capture(name)});
+   const layout=await renderedLabels(a,b);
+   if(kind==='point'&&name==='negative-z'){
+    const o=layout.labels.find(box=>box.name==='O-label'),label=layout.labels.find(box=>box.name==='A-label');
+    assert.ok(o&&label,'Both labels must be present in rendered layout');
+    for(const box of [o,label]){
+     assert.ok(box.x-box.halfWidth>=-1e-4&&box.x+box.halfWidth<=layout.width+1e-4);
+     assert.ok(box.y-box.halfHeight>=-1e-4&&box.y+box.halfHeight<=layout.height+1e-4);
+    }
+    assert.ok(Math.abs(o.x-label.x)>=o.halfWidth+label.halfWidth+3-1e-3||
+      Math.abs(o.y-label.y)>=o.halfHeight+label.halfHeight+3-1e-3,'Projected O/A glyph bounds must not overlap');
+   }
+   states.push({name,a,b,snapshot,stats,layout,file:await capture(name)});
   };
-  if(kind==='point'){await check('changed',[-2,3,1],initialB);await check('origin',[0,0,0],initialB);}
+  if(kind==='point'){await check('changed',[-2,3,1],initialB);await check('negative-z',[2,1,-3],initialB);await check('origin',[0,0,0],initialB);}
   else if(kind==='difference'){
    await check('changed',[-2,1,3],[1,1,-1]);await check('translated',[0,1,3],[3,1,-1]);
    await check('reversed',[3,1,-1],[0,1,3]);await check('zero',[1,1,1],[1,1,1]);

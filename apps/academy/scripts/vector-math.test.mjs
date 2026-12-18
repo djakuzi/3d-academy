@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { add,subtract,length,distance,radians,degrees,geometry,defaults,vectorCode,vectorLabelScale } from '../../../courses/babylon/laboratories/mathematics/vectorMath.ts';
+import { add,subtract,length,distance,radians,degrees,geometry,defaults,vectorCode,vectorLabelScale,placeVectorLabels } from '../../../courses/babylon/laboratories/mathematics/vectorMath.ts';
 test('addition and subtraction preserve operands',()=>{const a=[1,2,-1],b=[2,0,1];assert.deepEqual(add(a,b),[3,2,0]);assert.deepEqual(subtract(b,a),[1,-2,2]);assert.deepEqual(a,[1,2,-1]);});
 test('distance is symmetric, nonnegative and translation invariant',()=>{const a=[1,2,-1],b=[2,0,1],t=[-4,2,1];assert.equal(distance(a,b),3);assert.equal(distance(b,a),3);assert.equal(distance(add(a,t),add(b,t)),3);assert.equal(distance(a,a),0);});
 test('3D length includes every component',()=>{assert.equal(length([2,3,6]),7);assert.equal(length([0,0,0]),0);});
@@ -176,4 +176,33 @@ test('angle lesson: repeated absolute input differs from incremental button inpu
   assert.ok(Math.abs(nominal*scale-Math.max(28,Math.min(44,nominal)))<1e-10);
  }
  for(const args of [[0,249,2],[-1,249,2],[15,0,2],[15,249,0],[NaN,249,2]])assert.equal(vectorLabelScale(...args),1);
+});
+
+
+test('vector labels separate overlapping projected anchors without changing their input or drifting',()=>{
+ const labels=[{x:166,y:130,halfWidth:14,halfHeight:11.2},{x:171,y:138,halfWidth:14,halfHeight:11.2}];
+ const before=structuredClone(labels);
+ const result=placeVectorLabels(labels,332,249);
+ assert.deepEqual(labels,before);
+ assert.deepEqual(result[0],labels[0]);
+ assert.ok(Math.abs(result[0].x-result[1].x)>=31||Math.abs(result[0].y-result[1].y)>=25.4);
+ assert.deepEqual(placeVectorLabels(labels,332,249),result);
+ assert.ok(Math.hypot(result[1].x-labels[1].x,result[1].y-labels[1].y)<=40);
+});
+
+test('vector labels retain distinct readable positions for coincident projected points and clamp near visible edges',()=>{
+ const labels=[{x:4,y:5,halfWidth:20,halfHeight:14},{x:4,y:5,halfWidth:14,halfHeight:11},
+  {x:4,y:5,halfWidth:14,halfHeight:11},{x:328,y:245,halfWidth:14,halfHeight:11},
+  {x:360,y:250,halfWidth:14,halfHeight:11}];
+ const result=placeVectorLabels(labels,332,249);
+ for(const box of result.slice(0,4)){
+  assert.ok(box.x-box.halfWidth>=3&&box.x+box.halfWidth<=329);
+  assert.ok(box.y-box.halfHeight>=3&&box.y+box.halfHeight<=246);
+ }
+ for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){
+  const a=result[i],b=result[j];
+  assert.ok(Math.abs(a.x-b.x)>=a.halfWidth+b.halfWidth+3||
+            Math.abs(a.y-b.y)>=a.halfHeight+b.halfHeight+3);
+ }
+ assert.deepEqual(result[4],labels[4]);
 });

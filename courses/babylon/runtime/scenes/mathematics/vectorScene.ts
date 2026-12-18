@@ -1,6 +1,6 @@
-import { ArcRotateCamera, Color3, Color4, DynamicTexture, Mesh, MeshBuilder, Scene, StandardMaterial, Vector3 } from '@babylonjs/core';
+import { ArcRotateCamera, Color3, Color4, DynamicTexture, Matrix, Mesh, MeshBuilder, Scene, StandardMaterial, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../sceneContract';
-import { geometry, vectorArrowhead, vectorLabelScale, type Triple, type VectorParameters } from '../../../laboratories/mathematics/vectorMath';
+import { geometry, vectorArrowhead, vectorLabelScale, placeVectorLabels, type VectorLabelBounds, type Triple, type VectorParameters } from '../../../laboratories/mathematics/vectorMath';
 
 export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas) => {
   const scene=new Scene(engine);
@@ -19,7 +19,8 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
     }
     MeshBuilder.CreateLineSystem('ground-grid',{lines:grid},scene).color=new Color3(.23,.32,.4);
     // Billboard labels use a texture owned by this scene and are never pickable.
-    const labels:Mesh[]=[];
+    const labels:{mesh:Mesh;anchor:Vector3;axis:boolean}[]=[];
+    const anchors=new Map<Mesh,Vector3>();
     function label(name:string,text:string,color:string){
       const texture=new DynamicTexture(name+'-text',{width:256,height:128},scene,false);
       texture.hasAlpha=true;
@@ -29,21 +30,62 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
       material.diffuseTexture=texture;material.useAlphaFromDiffuseTexture=true;material.backFaceCulling=false;
       const plane=MeshBuilder.CreatePlane(name+'-label',{width:1.5,height:.75},scene);
       plane.material=material;plane.billboardMode=Mesh.BILLBOARDMODE_ALL;plane.isPickable=false;
-      labels.push(plane);
+      const anchor=Vector3.Zero();
+      anchors.set(plane,anchor);labels.push({mesh:plane,anchor,axis:text.length>1});
       return plane;
     }
     // Use CSS pixels rather than backing-buffer pixels (device pixel ratio).
-    const viewPosition=Vector3.Zero();
+    const viewPosition=Vector3.Zero(),inverseView=Matrix.Identity();
+    let labelLayout:{width:number;height:number;labels:({name:string}&VectorLabelBounds)[]}|null=null;
+    const setLabelAnchor=(mesh:Mesh,position:Vector3,offsetY:number)=>{
+      const anchor=anchors.get(mesh);
+      if(!anchor)return;
+      anchor.copyFrom(position);anchor.y+=offsetY;
+      mesh.position.copyFrom(anchor);
+    };
     scene.onBeforeRenderObservable.add(()=>{
       const height=canvas.clientHeight||engine.getRenderHeight();
+      const width=canvas.clientWidth||engine.getRenderWidth();
       const view=camera.getViewMatrix();
-      const projectionY=camera.getProjectionMatrix().m[5]??0;
-      for(const mesh of labels){
+      const projection=camera.getProjectionMatrix();
+      const projectionX=projection.m[0]??0,projectionY=projection.m[5]??0;
+      if(width<=0||height<=0||projectionX<=0||projectionY<=0)return;
+      view.invertToRef(inverseView);
+      const visible:{mesh:Mesh;depth:number;bounds:VectorLabelBounds}[]=[];
+      for(const {mesh,anchor,axis} of labels){
         if(!mesh.isEnabled())continue;
-        Vector3.TransformCoordinatesToRef(mesh.position,view,viewPosition);
-        const scale=vectorLabelScale(viewPosition.z,height,projectionY);
+        Vector3.TransformCoordinatesToRef(anchor,view,viewPosition);
+        const depth=viewPosition.z;
+        const scale=vectorLabelScale(depth,height,projectionY);
         mesh.scaling.set(scale,scale,scale);
+        mesh.position.copyFrom(anchor);
+        if(depth<=0||!Number.isFinite(depth))continue;
+        const nominal=.75*projectionY*height*scale/(2*depth);
+        // The transparent plane is twice as wide as it is high; reserve
+        // conservative glyph bounds rather than its entire transparent area.
+        visible.push({mesh,depth,bounds:{
+          x:width/2*(1+viewPosition.x*projectionX/depth),
+          y:height/2*(1-viewPosition.y*projectionY/depth),
+          halfWidth:nominal*(axis ? .85 : .5),halfHeight:nominal*.4,
+        }});
       }
+      const placed=placeVectorLabels(visible.map(item=>item.bounds),width,height);
+      visible.forEach(({mesh,depth,bounds},i)=>{
+        const target=placed[i];
+        if(!target||target.x===bounds.x&&target.y===bounds.y)return;
+        // Move only the billboard, at constant view-space depth. Recompute
+        // from the original anchor every frame; no accumulated displacement.
+        viewPosition.set((2*target.x/width-1)*depth/projectionX,
+          (1-2*target.y/height)*depth/projectionY,depth);
+        Vector3.TransformCoordinatesToRef(viewPosition,inverseView,mesh.position);
+      });
+      // Sample actual billboard positions after placement, not merely the
+      // requested candidate coordinates. The browser audit reads these after rendering.
+      labelLayout={width,height,labels:visible.map(({mesh,bounds})=>{
+        Vector3.TransformCoordinatesToRef(mesh.position,view,viewPosition);
+        return {...bounds,name:mesh.name,x:width/2*(1+viewPosition.x*projectionX/viewPosition.z),
+          y:height/2*(1-viewPosition.y*projectionY/viewPosition.z)};
+      })};
     });
     const arrowLines=(from:Triple,to:Triple)=>vectorArrowhead(from,to).map(line=>line.map(p=>new Vector3(...p)));
     for(const [name,v,color] of [
@@ -55,7 +97,7 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
       const tip=MeshBuilder.CreateLineSystem(name+'+',{lines:arrowLines([0,0,0],[v.x,v.y,v.z])},scene);
       tip.color=color;
       const axisLabel=label(name,'+'+name,name==='X'?'#ff8d80':name==='Y'?'#6cd9b4':'#83b5ff');
-      axisLabel.position.copyFrom(v.scale(.94));axisLabel.position.y+=name==='Y'?-.35:.35;
+      setLabelAnchor(axisLabel,v.scale(.94),name==='Y'?-.35:.35);
     }
     function marker(name:string,color:Color3,diameter:number){
       const mesh=MeshBuilder.CreateSphere(name,{diameter,segments:12},scene);
@@ -67,7 +109,7 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
     const end=marker('end',new Color3(1,.67,.29),.25);
     const origin=marker('O',new Color3(.85,.89,.95),.12);
     origin.position.set(0,0,0);
-    const originLabel=label('O','O','#e5edf5');originLabel.position.set(0,-.4,0);
+    const originLabel=label('O','O','#e5edf5');setLabelAnchor(originLabel,origin.position,-.4);
     const aLabel=label('A','A','#6cd9b4');
     const bLabel=label('B','B','#ffc16b');
     const cLabel=label('C','C','#ffc16b');
@@ -88,13 +130,15 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
     let lastMode:VectorParameters['mode']='point';
     return {
       scene,
+      auditLive:true,
       auditSnapshot(){return {
+        labelLayout,
         mode:lastMode,meshCount:scene.meshes.length,
         identities:scene.meshes.length===ownedMeshes.length&&ownedMeshes.every((mesh,i)=>scene.meshes.includes(mesh)&&mesh.geometry===ownedGeometry[i]&&mesh.material===ownedMaterials[i]),
         objects:Object.fromEntries([a,end,base,delta,baseArrow,deltaArrow,projection,aLabel,bLabel,cLabel].map(mesh=>[mesh.name,inspect(mesh)]))
       };},
       update(p) {
-        lastMode=p.mode;
+        lastMode=p.mode;labelLayout=null;
         const g=geometry(p);
         a.position.set(...g.a);end.position.set(...g.end);
         MeshBuilder.CreateLines('O-A',{points:[Vector3.Zero(),a.position],instance:base},scene);
@@ -107,8 +151,8 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
         MeshBuilder.CreateLineSystem('A-end-arrow',{lines:arrowLines(g.a,g.end),instance:deltaArrow},scene);
         baseArrow.setEnabled((p.mode==='point'||p.mode==='sum')&&g.a.some(x=>x!==0));
         deltaArrow.setEnabled(showEnd&&(p.mode==='difference'||p.mode==='sum'));
-        aLabel.position.copyFrom(a.position);aLabel.position.y+=.48;
-        for(const target of [bLabel,cLabel]){target.position.copyFrom(end.position);target.position.y+=.48;}
+        setLabelAnchor(aLabel,a.position,.48);
+        for(const target of [bLabel,cLabel])setLabelAnchor(target,end.position,.48);
         bLabel.setEnabled(showEnd&&p.mode!=='sum');cLabel.setEnabled(showEnd&&p.mode==='sum');
       },
       resetView(){camera.setTarget(Vector3.Zero());camera.alpha=-Math.PI/3;camera.beta=Math.PI/3;camera.radius=initialRadius;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;},

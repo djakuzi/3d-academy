@@ -79,3 +79,49 @@ export function vectorLabelScale(depth:number,viewportHeight:number,projectionY:
   const nominal=.75*projectionY*viewportHeight/(2*depth);
   return Math.max(28,Math.min(44,nominal))/nominal;
 }
+
+
+// Screen-space label bounds use CSS pixels, not the WebGL backing buffer.
+// Preserve the preferred anchor whenever it fits; only move a label when
+// necessary, using deterministic nearest candidates. Offscreen anchors stay
+// offscreen rather than suggesting an unrelated point at the viewport edge.
+export type VectorLabelBounds = { x:number; y:number; halfWidth:number; halfHeight:number };
+export function placeVectorLabels(labels:readonly VectorLabelBounds[],width:number,height:number):VectorLabelBounds[] {
+  const placed:VectorLabelBounds[]=[];
+  const padding=3;
+  const overlaps=(a:VectorLabelBounds,b:VectorLabelBounds)=>
+    Math.abs(a.x-b.x)<a.halfWidth+b.halfWidth+padding&&Math.abs(a.y-b.y)<a.halfHeight+b.halfHeight+padding;
+  for(const label of labels){
+    const {x,y,halfWidth,halfHeight}=label;
+    if(![x,y,halfWidth,halfHeight,width,height].every(Number.isFinite)||halfWidth<=0||halfHeight<=0||
+       x<0||x>width||y<0||y>height||width<2*(halfWidth+padding)||height<2*(halfHeight+padding)){
+      placed.push({...label});continue;
+    }
+    const clamp=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n));
+    let best={...label,x:clamp(x,halfWidth+padding,width-halfWidth-padding),
+      y:clamp(y,halfHeight+padding,height-halfHeight-padding)};
+    const cost=(candidate:VectorLabelBounds)=>{
+      let collisions=0;
+      for(const previous of placed)if(overlaps(candidate,previous))collisions++;
+      return collisions*100000+(candidate.x-x)**2+(candidate.y-y)**2;
+    };
+    let bestCost=cost(best);
+    // The usual, already separated case needs no candidate search.
+    // Expand the bounded neighbourhood only for crowded projections.
+    if(bestCost>=100000){
+      const step=8;
+      for(const radius of [40,64]){
+        for(let dy=-radius;dy<=radius;dy+=step)for(let dx=-radius;dx<=radius;dx+=step){
+          if(radius>40&&Math.abs(dx)<=40&&Math.abs(dy)<=40)continue;
+          const candidate={...label,x:clamp(x+dx,halfWidth+padding,width-halfWidth-padding),
+            y:clamp(y+dy,halfHeight+padding,height-halfHeight-padding)};
+          const candidateCost=cost(candidate);
+          if(candidateCost<bestCost){best=candidate;bestCost=candidateCost;}
+        }
+        if(bestCost<100000)break;
+      }
+    }
+    placed.push(best);
+  }
+  return placed;
+}
