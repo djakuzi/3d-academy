@@ -1,0 +1,80 @@
+diff --git a/apps/academy/course-registration.mjs b/apps/academy/course-registration.mjs
+--- a/apps/academy/course-registration.mjs
++++ b/apps/academy/course-registration.mjs
+@@ -1,6 +1,7 @@
+ // Implemented Academy adapters, not the available course directory.
+ export const courseRegistrations=Object.freeze([
+  Object.freeze({courseId:'babylon',docsPluginId:'default',sidebarPath:'./sidebars.ts',overviewComponent:'@site/src/components/courses/BabylonCourseHome.tsx'}),
++ Object.freeze({courseId:'engine',docsPluginId:'engine',sidebarPath:'./sidebars/engine.ts',overviewComponent:'@site/src/components/platform/PlatformEntryPage.tsx'}),
+ ]);
+
+ export function buildCourseDocsOptions(course,registration,repositoryUrl){
+diff --git a/apps/academy/sidebars/engine.ts b/apps/academy/sidebars/engine.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/academy/sidebars/engine.ts
+@@ -0,0 +1,4 @@
++import snapshot from '../src/curriculum/generated/courses/engine.json';
++import { readCourseSnapshot } from '../../../packages/learning-core/snapshot.mjs';
++import { createCourseSidebar } from '../src/platform/createCourseSidebar';
++export default createCourseSidebar('engine', readCourseSnapshot(snapshot, 'engine'));
+diff --git a/apps/academy/src/app/courseComposition.ts b/apps/academy/src/app/courseComposition.ts
+--- a/apps/academy/src/app/courseComposition.ts
++++ b/apps/academy/src/app/courseComposition.ts
+@@ -2,9 +2,10 @@
+ // its temporary workspace. Never select fixture registrations by environment.
+ import { courseRegistrations } from '../../course-registration.mjs';
+ import { babylonCourse } from '../integrations/babylonCourse';
++import { engineCourse } from '../integrations/engineCourse';
+ import { createCourseContextRegistry } from '../integrations/courseContextRegistry';
+
+ export const courseContexts=createCourseContextRegistry(
+-  [{courseId:'babylon',context:babylonCourse}],
++  [{courseId:'babylon',context:babylonCourse}, {courseId:'engine',context:engineCourse}],
+   courseRegistrations.map(registration=>registration.courseId),
+ );
+diff --git a/apps/academy/src/integrations/engineCourse.ts b/apps/academy/src/integrations/engineCourse.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/academy/src/integrations/engineCourse.ts
+@@ -0,0 +1,8 @@
++import descriptor from '../../../../courses/engine/course.json';
++import versions from '../../../../courses/engine/learning-versions.json';
++import snapshot from '../curriculum/generated/courses/engine.json';
++import { createCourseContext } from './courseContextModel';
++export const engineCourse = createCourseContext(descriptor, snapshot,
++  { searchPlaceholder: 'Поиск по Engine Beginner', levels: {} },
++  { version: versions.version, languageVersion: versions.typescript, verifiedLevels: [], hasEvidence: false },
++);
+diff --git a/apps/academy/src/pages/courses/engine/roadmap.tsx b/apps/academy/src/pages/courses/engine/roadmap.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/academy/src/pages/courses/engine/roadmap.tsx
+@@ -0,0 +1,13 @@
++import Layout from '@theme/Layout';
++import Link from '@docusaurus/Link';
++import { useCourseContext } from '../../../integrations/useCourseContext';
++export default function EngineRoadmap() {
++ const course = useCourseContext('engine');
++ return <Layout title="Программа Game Engine Development"><main className="academy-shell">
++   <h1>Программа Game Engine Development</h1>
++   <ol>{Array.from(course.catalog.levels.values()).map(level => <li key={level.id}>
++     <h2>{level.title}</h2><p>{level.description}</p>
++     {level.status === 'available' && <Link to={course.routes.level(level.id)}>Открыть программу</Link>}
++   </li>)}</ol>
++ </main></Layout>;
++}
+diff --git a/apps/academy/src/pages/courses/engine/versions.tsx b/apps/academy/src/pages/courses/engine/versions.tsx
+new file mode 100644
+--- /dev/null
++++ b/apps/academy/src/pages/courses/engine/versions.tsx
+@@ -0,0 +1,9 @@
++import Layout from '@theme/Layout';
++import LearningVersion from '../../../components/education/LearningVersion';
++export default function EngineVersions() {
++ return <Layout title="Версии обучения Engine"><main className="academy-shell">
++   <h1>Версии обучения Engine</h1>
++   <LearningVersion levelId="beginner" />
++   <p>Примеры используют WebGL2 и TypeScript из lock-файла Academy.</p>
++ </main></Layout>;
++}
