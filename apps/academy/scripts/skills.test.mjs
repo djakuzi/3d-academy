@@ -106,7 +106,8 @@ test('each canonical Babylon level has exactly one scoped skill and competency p
 test('agent instructions distinguish planning, review and authorized implementation',()=>{
  const rootInstructions=readFileSync(resolve(root,'AGENTS.md'),'utf8');
  const routing=readFileSync(resolve(root,'docs/project/agents/index.md'),'utf8');
- assert.match(rootInstructions,/На этапе стандартов не изменять учебное содержание/);
+ assert.match(rootInstructions,/E03\/E05\/E06 остаются открытыми/);
+ assert.match(rootInstructions,/не менять publicationApproved и не публиковать v4\.3\.0/);
  assert.match(rootInstructions,/Не реализовывать Junior–Boss, не регистрировать Engine/);
  assert.match(routing,/проектирование, проверка или реализация/);
  assert.match(routing,/без регистрации и без чужих course skills/);
