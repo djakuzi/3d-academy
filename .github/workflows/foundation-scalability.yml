@@ -21,6 +21,9 @@ on:
 permissions:
   contents: read
 jobs:
+  engine-beginner-review:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/engine-beginner'
+    uses: ./.github/workflows/engine-beginner-review.yml
   isolated-builds:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
