@@ -19,9 +19,13 @@ sidebar_position: 3
 - [Комплексный предрелизный CI](https://github.com/djakuzi/3d-academy/actions/runs/50279423985) на 3d038a6b73b0a91c34fe995777fad85ad053a041: Verify, F10, multi-course, браузер, Inspector V2, Security, лаборатории и четыре визуальных режима — success; публикационные задания штатно skipped.
 - Для исторического кандидата E06 оставался открытым: редакционные оценки теории не равны независимым приёмкам по рубрике v2. Chromium не подтверждает Safari и реальные мобильные устройства.
 
-## Кандидат v4.4.0
+## v4.4.0
 
-Кандидат объединяет опубликованный Babylon.js Beginner и Engine Beginner. Владелец разрешил публикацию Engine до своей независимой педагогической проверки; подтверждённые человеческие оценки не собраны и не заявляются. Итоговый точный SHA, CI и public-check будут добавлены после завершения релизного workflow.
+Стабильный релиз [v4.4.0](https://github.com/djakuzi/3d-academy/releases/tag/v4.4.0) опубликован из SHA `f758467d8018e56d6d1e5d668efa78f6cc879bd9`. Полный [релизный CI](https://github.com/djakuzi/3d-academy/actions/runs/50624578047) завершился success: Verify, F10, multi-course, Engine review, browser, маршруты, лаборатории, четыре визуальных режима, composed-browser, Security, deploy и public-check.
+
+[Public-check job](https://github.com/djakuzi/3d-academy/actions/runs/50624578047/job/156225370778) подтвердил точный публичный SHA `f758467d8018e56d6d1e5d668efa78f6cc879bd9`, 186 учебных маршрутов, 42 технических маршрута, 218 записей технического поиска и 90 удалённых ресурсов. Публичный сайт: https://djakuzi.github.io/3d-academy/.
+
+Релиз включает Babylon.js Beginner и Game Engine Development Beginner (10 модулей, 24 урока, девять лабораторий). Независимая педагогическая проверка Engine владельцем остаётся ожидающей, как и указано в [релизных заметках](https://github.com/djakuzi/3d-academy/releases/tag/v4.4.0). Физические мобильные устройства не проверялись.
 
 ## Архив приёмки Foundation
 
