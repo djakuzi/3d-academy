@@ -82,7 +82,8 @@ export async function verifyPublic({base,sha,evidence,learnerRoutes,projectRoute
  if(engineRoutes.length){
   const engine=parse(await bytes('search/courses/engine/search-index.json'));
   assert.equal(engine.version,2);assert.equal(engine.courseId,'engine');
-  assert.deepEqual(Object.keys(engine.lessons).sort(),availableSearchIds(engineRoutes));
+  const engineLessonIds=engineRoutes.filter(route=>route.source?.endsWith('.mdx')).map(route=>route.id.slice('course:engine:lesson:'.length)).sort();
+  assert.deepEqual(Object.keys(engine.lessons).sort(),engineLessonIds);
   assert.ok(Object.values(engine.lessons).every(x=>typeof x==='string'));
  }
  const docs=parse(await bytes('docs/project-search.json'));

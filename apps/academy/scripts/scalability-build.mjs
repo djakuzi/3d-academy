@@ -75,7 +75,8 @@ function buildAndMeasure(expectedLessons,expectedLevels) {
     const enginePath=join(build,courseSearchPath('engine').slice(1));
     const engine=JSON.parse(readFileSync(enginePath,'utf8'));
     assert.deepEqual(readCourseSearchIndex(engine,'engine'),engine.lessons);
-    assert.deepEqual(Object.keys(engine.lessons).sort(),availableSearchIds(engineRoutes));
+    const engineLessonIds=engineRoutes.filter(route=>route.source?.endsWith('.mdx')).map(route=>route.id.slice('course:engine:lesson:'.length)).sort();
+    assert.deepEqual(Object.keys(engine.lessons).sort(),engineLessonIds);
     assert.ok(Object.values(engine.lessons).every(s=>typeof s==='string'&&s.length>0));
   }
   assert.equal(Object.keys(index.lessons).length,expectedLessons);
