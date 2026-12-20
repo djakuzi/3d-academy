@@ -102,8 +102,8 @@ try{
   "import { babylonCourse } from '../integrations/babylonCourse';",
   "import { babylonCourse } from '../integrations/babylonCourse';\nimport {fixtureCourse} from '../integrations/fixtureCourse';");
  patch('apps/academy/src/app/courseComposition.ts',
-  "[{courseId:'babylon',context:babylonCourse}],",
-  "[{courseId:'babylon',context:babylonCourse},{courseId:'engine-fixture',context:fixtureCourse}],");
+  "[{courseId:'babylon',context:babylonCourse}, {courseId:'engine',context:engineCourse}],",
+  "[{courseId:'babylon',context:babylonCourse}, {courseId:'engine',context:engineCourse},{courseId:'engine-fixture',context:fixtureCourse}],");
  for(const section of ['roadmap','versions']){
   write('apps/academy/src/pages/courses/'+id+'/'+section+'.tsx',[
    "import Layout from '@theme/Layout';",
