@@ -1,4 +1,4 @@
-// PF14 actual two-course build. Only run inside a disposable Git archive.
+// PF14 integrated multi-course build. Only run inside a disposable Git archive.
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -142,9 +142,9 @@ try{
  const {courseLessonRoute}=await import('../../../courses/course-core.mjs');
  const {courseSearchPath}=await import('../../../packages/learning-core/search.mjs');
  const routes=loadRouteManifest(),build=join(app,'build');
- assert.equal(routes.length,164);
+ assert.equal(routes.length,193);
  assert.equal(routes.filter(route=>route.redirectTo).length,77);
- assert.deepEqual(inspectBuildRoutes(build,routes),{missing:[],unexpected:[],count:164});
+ assert.deepEqual(inspectBuildRoutes(build,routes),{missing:[],unexpected:[],count:193});
  const paths=fixture.lessonIds.map(lessonId=>courseLessonRoute(id,second.curriculum.registries[0].modules[0].lessons.find(item=>item.id===lessonId)));
  const html=path=>readFileSync(join(build,path.slice(1),'index.html'),'utf8');
  const directory=html('/courses/');
