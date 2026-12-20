@@ -6,7 +6,7 @@ import {resolve,join,extname,sep} from 'node:path';
 import {createRequire} from 'node:module';
 import {deployment} from '../platform/deployment.mjs';
 import {listProjectDocs} from '../../apps/documentation/scripts/project-doc-routes.mjs';
-import {loadRouteManifest} from '../../apps/academy/scripts/routes/route-manifest.mjs';
+import {availableSearchIds,loadRouteManifest} from '../../apps/academy/scripts/routes/route-manifest.mjs';
 import {verifyPublic} from './verify-composed-public.mjs';
 import {auditInteractionStates} from './interaction-states.mjs';
 import {auditControlAlignment} from './control-alignment.mjs';
