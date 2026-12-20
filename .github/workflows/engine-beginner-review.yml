@@ -37,9 +37,9 @@ jobs:
             assert.equal(report.lessons.length,24);
             assert.ok(report.lessons.every(lesson=>lesson.status==="unverified"));
             const manifest=JSON.parse(readFileSync("apps/academy/release/manifest.json","utf8"));
-            assert.equal(manifest.publicationApproved,false);
+            assert.equal(manifest.publicationApproved,true);
             assert.ok(manifest.requiredCourses.some(course=>course.courseId==="engine"));
-            console.log("Exact SHA review copy contains 24 unverified Engine lessons in release scope; publication remains blocked.");
+            console.log("Exact SHA review copy contains 24 unverified Engine lessons in release scope; release authorization is present; owner pedagogy review remains independent.");
           '
       - name: Install Chromium test tools
         run: |
