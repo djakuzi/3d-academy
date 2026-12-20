@@ -68,7 +68,16 @@ function buildAndMeasure(expectedLessons,expectedLevels) {
   const index=JSON.parse(readFileSync(indexPath,'utf8'));
   assert.deepEqual(readCourseSearchIndex(index,'babylon'),index.lessons);
   assert.deepEqual(JSON.parse(readFileSync(join(build,'search-index.json'),'utf8')),{version:1,lessons:index.lessons},'Legacy index must match canonical Babylon index');
-  assert.deepEqual(Object.keys(index.lessons).sort(),availableSearchIds(routes));
+  const babylonRoutes=routes.filter(route=>!route.id.startsWith('course:engine:'));
+  assert.deepEqual(Object.keys(index.lessons).sort(),availableSearchIds(babylonRoutes));
+  const engineRoutes=routes.filter(route=>route.id.startsWith('course:engine:'));
+  if(engineRoutes.length){
+    const enginePath=join(build,courseSearchPath('engine').slice(1));
+    const engine=JSON.parse(readFileSync(enginePath,'utf8'));
+    assert.deepEqual(readCourseSearchIndex(engine,'engine'),engine.lessons);
+    assert.deepEqual(Object.keys(engine.lessons).sort(),availableSearchIds(engineRoutes));
+    assert.ok(Object.values(engine.lessons).every(s=>typeof s==='string'&&s.length>0));
+  }
   assert.equal(Object.keys(index.lessons).length,expectedLessons);
   assert.ok(Object.values(index.lessons).every(s=>typeof s==='string'&&s.length>0));
   const browserReport=join(reportDir,expectedLessons===72?'browser-baseline.json':'browser-synthetic.json');
