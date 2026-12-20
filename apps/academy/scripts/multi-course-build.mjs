@@ -64,7 +64,7 @@ let fixture;
 try{
  const productionIds=JSON.parse(read('courses/registry.json')).courses;
  const availableIds=productionIds.filter(id=>JSON.parse(read('courses/'+id+'/course.json')).status==='available');
- assert.deepEqual(availableIds,['babylon']);
+ assert.deepEqual(availableIds,['babylon','engine']);
  fixture=createMultiCourseFixture();
  const id=fixtureCourseId;
  for(const courseId of [id,'future-fixture']){
