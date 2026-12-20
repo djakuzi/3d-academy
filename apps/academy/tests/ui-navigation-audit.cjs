@@ -81,10 +81,11 @@ async function auditUiNavigation(browser,address,output){
    const {intro,progress:personalBox,overview:overviewBox,start:startBox}=row.courseCardGeometry;
    assert.ok(Math.abs(intro.width-personalBox.width)<=1,'Course panel widths differ');
    assert.ok(Math.abs(overviewBox.width-startBox.width)<=1,'Course action widths differ');
-   if(mode.width>760){
+   const multipleCourses=await page.locator('.academy-course-directory article').count()>1;
+   if(mode.width>760&&!multipleCourses){
     assert.ok(Math.abs(intro.y-personalBox.y)<=1&&Math.abs(intro.height-personalBox.height)<=1,'Course panels not aligned');
     assert.ok(Math.abs(overviewBox.y-startBox.y)<=1&&Math.abs(overviewBox.bottom-startBox.bottom)<=1,'Course actions not aligned');
-   }else assert.ok(intro.bottom<=personalBox.y+1,'Mobile course panels must stack');
+   }else assert.ok(intro.bottom<=personalBox.y+1,'Course panels must stack when multiple course cards are available or on mobile');
    await capture('platform-home',card);
    assert.ok((await personal.getByRole('link',{name:'Начать обучение',exact:true}).getAttribute('href')).endsWith('/'+readyIds[0]+'/'));
    const other=await context.newPage();

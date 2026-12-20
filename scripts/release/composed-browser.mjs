@@ -73,7 +73,13 @@ try{
   const learner=await(await get('search/courses/babylon/search-index.json')).json();
   assert.equal(learner.version,2);assert.equal(learner.courseId,'babylon');
   assert.deepEqual(await(await get('search-index.json')).json(),{version:1,lessons:learner.lessons});
-  assert.ok(Object.keys(learner.lessons).length>0);
+  assert.deepEqual(Object.keys(learner.lessons).sort(),availableSearchIds(loadRouteManifest().filter(route=>!route.id.startsWith('course:engine:'))));
+  const engineRoutes=loadRouteManifest().filter(route=>route.id.startsWith('course:engine:'));
+  if(engineRoutes.length){
+   const engine=await(await get('search/courses/engine/search-index.json')).json();
+   assert.equal(engine.version,2);assert.equal(engine.courseId,'engine');
+   assert.deepEqual(Object.keys(engine.lessons).sort(),availableSearchIds(engineRoutes));
+  }
   for(const path of ['project-search.json','project-sources/index.md','docs/search-index.json','docs/learn/','docs/docs/']){
    assert.equal((await context.request.get(url(path))).status(),404,path);
   }

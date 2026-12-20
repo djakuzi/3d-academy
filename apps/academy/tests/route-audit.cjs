@@ -102,7 +102,8 @@ async function auditRoutes(browser,address,output){
      if(route.source){
       const edit=page.locator('a.theme-edit-this-page');
       row.editHref=await edit.getAttribute('href',{timeout:10000});
-      row.editValid=row.editHref===deployment.repositoryUrl+'/edit/main/courses/babylon/curriculum/'+route.source;
+      const courseId=route.id.startsWith('course:engine:')?'engine':'babylon';
+      row.editValid=row.editHref===deployment.repositoryUrl+'/edit/main/courses/'+courseId+'/curriculum/'+route.source;
      }
      if(route.id.startsWith('beginner-')&&route.source?.endsWith('.mdx')){
       row.lessonNavigation=await auditLessonLinks(page,route.id,address);

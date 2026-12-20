@@ -75,8 +75,16 @@ export async function verifyPublic({base,sha,evidence,learnerRoutes,projectRoute
  const learner=parse(await bytes('search/courses/babylon/search-index.json'));
  assert.equal(learner.version,2);assert.equal(learner.courseId,'babylon');
  assert.deepEqual(parse(await bytes('search-index.json')),{version:1,lessons:learner.lessons});
- assert.deepEqual(Object.keys(learner.lessons).sort(),availableSearchIds(learnerRoutes));
+ const babylonRoutes=learnerRoutes.filter(route=>!route.id.startsWith('course:engine:'));
+ assert.deepEqual(Object.keys(learner.lessons).sort(),availableSearchIds(babylonRoutes));
  assert.ok(Object.values(learner.lessons).every(x=>typeof x==='string'));
+ const engineRoutes=learnerRoutes.filter(route=>route.id.startsWith('course:engine:'));
+ if(engineRoutes.length){
+  const engine=parse(await bytes('search/courses/engine/search-index.json'));
+  assert.equal(engine.version,2);assert.equal(engine.courseId,'engine');
+  assert.deepEqual(Object.keys(engine.lessons).sort(),availableSearchIds(engineRoutes));
+  assert.ok(Object.values(engine.lessons).every(x=>typeof x==='string'));
+ }
  const docs=parse(await bytes('docs/project-search.json'));
  assert.equal(docs.version,1);assert.equal(docs.mode,'build');
  assert.ok(Array.isArray(docs.entries)&&docs.entries.length);

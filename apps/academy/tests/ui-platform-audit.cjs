@@ -63,7 +63,8 @@ async function auditPlatform(browser,address,output){
    row.menu=await screenshot(page,mode.width+'-'+mode.theme+'-switcher');
    if(mode.mobile)await directoryLink.tap();else {await directoryLink.focus();await directoryLink.press('Enter');}
    await page.waitForURL(address+directory);
-   await page.locator('.academy-course-directory .academy-course-progress[data-loaded=true]').waitFor();
+   const babylonCard=page.locator('.academy-course-directory article[data-course-id="babylon"]');
+   await babylonCard.locator('.academy-course-progress[data-loaded=true]').waitFor();
    assert.equal(await page.locator('.navbar .academy-course-section').count(),0);
    if(mode.mobile)await page.locator('.navbar-sidebar--show').waitFor({state:'detached'});
    row.directory=await screenshot(page,mode.width+'-'+mode.theme+'-directory');
@@ -78,7 +79,7 @@ async function auditPlatform(browser,address,output){
  try{
   const page=await noJs.newPage();
   assert.equal((await page.goto(address))?.status(),200);
-  const link=page.locator('.academy-course-directory .academy-course-overview-link');
+  const link=page.locator('.academy-course-directory article[data-course-id="babylon"] .academy-course-overview-link');
   await link.waitFor({state:'visible'});
   assert.equal(await link.getAttribute('href'),new URL(overview,address).pathname);
   const instructions=page.locator('.academy-pwa-instructions');
@@ -107,7 +108,7 @@ async function auditPlatform(browser,address,output){
    }
   });
   const page=await blocked.newPage();await go(page,directory);
-  const progress=page.locator('.academy-course-directory .academy-course-progress[data-loaded=true][data-storage-available=false]');
+  const progress=page.locator('.academy-course-directory article[data-course-id="babylon"] .academy-course-progress[data-loaded=true][data-storage-available=false]');
   await progress.waitFor();
   await progress.getByRole('status').filter({hasText:'Локальное хранилище недоступно'}).waitFor();
   const link=progress.getByRole('link',{name:'Начать обучение',exact:true});
