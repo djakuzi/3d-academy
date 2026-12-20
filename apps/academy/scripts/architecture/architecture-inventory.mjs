@@ -1,7 +1,7 @@
 // Read-only source dependency inventory. Uses the existing locked Academy
 // TypeScript and Docusaurus MDX parser. This is not a module-resolution gate.
 import {execFileSync} from 'node:child_process';
-import {readFileSync,lstatSync,writeFileSync} from 'node:fs';
+import {readFileSync,lstatSync,writeFileSync,existsSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {resolve,posix} from 'node:path';
 import ts from 'typescript';
@@ -117,7 +117,7 @@ export function resolveEdge(source,specifier,tracked){
 
 export function inventory(cwd=root){
  const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8',maxBuffer:32*1024*1024});
- const paths=git('ls-files','-z').split('\0').filter(Boolean).sort();
+ const paths=git('ls-files','-z').split('\0').filter(path=>path&&existsSync(resolve(cwd,path))).sort();
  const tracked=new Set(paths),files=[],edges=[],diagnostics=[],skipped=[],byResolution={},crossOwner={};
  const sha=git('rev-parse','HEAD').trim();
  const dirtyTracked=Boolean(git('status','--porcelain','--untracked-files=no').trim());

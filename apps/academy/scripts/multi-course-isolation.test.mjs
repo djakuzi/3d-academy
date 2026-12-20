@@ -66,7 +66,7 @@ test('PF14: isolated registered second course flows through shared data, routes,
  assert.deepEqual(overview.levels.filter(l=>l.href).map(l=>l.href),['/courses/'+courseId+'/beginner/']);
  // Exercise the real entry plugin's registration path with explicit isolated adapters.
  const fixtureRegistration={courseId,docsPluginId:courseId,sidebarPath:'./sidebars/fixture.ts',overviewComponent:'@site/src/components/platform/PlatformEntryPage.tsx'};
- const registrations=[...courseRegistrations,fixtureRegistration];
+ const registrations=[...courseRegistrations.filter(registration=>registration.courseId==='babylon'),fixtureRegistration];
  const docsConfig=buildCourseDocsConfiguration(Array.from(directory.values()),registrations,'https://example.test/repo');
  assert.equal(docsConfig.defaultDocs.routeBasePath,'courses/babylon/learn');
  assert.equal(docsConfig.additionalDocsPlugins.length,1);
@@ -76,11 +76,11 @@ test('PF14: isolated registered second course flows through shared data, routes,
  assert.equal(docsOptions.path,'../../'+b.descriptor.curriculumRoot);
  assert.equal(docsOptions.routeBasePath,'courses/'+courseId+'/learn');
  assert.equal(docsOptions.sidebarPath,fixtureRegistration.sidebarPath);
- assert.throws(()=>buildCourseDocsConfiguration(Array.from(directory.values()),courseRegistrations,'https://example.test/repo'),/Missing course renderer registration/);
+ assert.throws(()=>buildCourseDocsConfiguration(Array.from(directory.values()),courseRegistrations.filter(registration=>registration.courseId==='babylon'),'https://example.test/repo'),/Missing course renderer registration/);
  const entryRoutes=[],entryData=new Map();
  const entryActions={createData:async(name,value)=>{assert.ok(!entryData.has(name));entryData.set(name,JSON.parse(value));return name;},addRoute:route=>entryRoutes.push(route)};
  const register=platformEntryRoutes.registerPlatformEntryRoutes;
- await assert.rejects(register({baseUrl:'/fixture/'},entries,entryActions,courseRegistrations),/Missing course renderer registration/);
+ await assert.rejects(register({baseUrl:'/fixture/'},entries,entryActions,courseRegistrations.filter(registration=>registration.courseId==='babylon')),/Missing course renderer registration/);
  await assert.rejects(register({baseUrl:'/fixture/'},entries.slice(0,-1),entryActions,registrations),/Missing course overview entry/);
  assert.equal(entryRoutes.length,0);assert.equal(entryData.size,0);
  await register({baseUrl:'/fixture/'},entries,entryActions,registrations);
@@ -191,10 +191,10 @@ test('PF14: isolated registered second course flows through shared data, routes,
  assert.throws(()=>courseLearningResume(cb,{courseId:'babylon',progress:stores[0].read().progress}),/Mismatched resume course/);
  // The real publication policy and production renderer both reject the fixture.
  assert.match(releaseErrors(courses).join('\n'),/Available course outside release scope: engine-fixture/);
- const policy={...releasePolicy,publicationApproved:false,requiredCourses:[...releasePolicy.requiredCourses,{courseId,requiredLevels:[{id:'beginner',modules:1,lessons:2}]}]};
+ const policy={...releasePolicy,publicationApproved:false,requiredCourses:[...releasePolicy.requiredCourses.filter(requirement=>requirement.courseId==='babylon'),{courseId,requiredLevels:[{id:'beginner',modules:1,lessons:2}]}]};
  assert.deepEqual(releaseErrors(courses,policy),[]);
  assert.match(publicationErrors(courses,policy).join('\n'),/Publication not approved/);
  assert.throws(()=>assertImplementedCourseScope(root),/implemented Academy route scope/);
- assert.deepEqual(assertImplementedCourseScope(),['babylon']);
+ assert.deepEqual(assertImplementedCourseScope(),['babylon','engine']);
  assert.equal(existsSync(new URL('../../../courses/'+courseId+'/',import.meta.url)),false);
 });

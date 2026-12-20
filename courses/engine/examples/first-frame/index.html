@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Первый кадр WebGL2</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 1rem system-ui; margin: 1.25rem auto; padding: 0 1rem; max-width: 42rem; }
+    canvas { display: block; width: 100%; aspect-ratio: 4 / 3; background: #141a26; }
+    button { min-height: 44px; margin-block: 0.75rem; }
+    output { display: block; }
+  </style>
+</head>
+<body>
+  <h1>Первый кадр WebGL2</h1>
+  <canvas aria-label="Область отрисовки треугольника"></canvas>
+  <button type="button" id="start">Запустить</button>
+  <button type="button" id="pause" disabled>Приостановить</button>
+  <button type="button" id="dispose" disabled>Освободить ресурсы</button>
+  <output id="status">Нажмите «Запустить».</output>
+  <output id="frames" aria-live="off">Кадров 0</output>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

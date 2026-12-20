@@ -4,6 +4,7 @@ import {validateAcademy} from '../../../packages/learning-core/core.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import {assertImplementedCourseScope} from './implemented-course-scope.mjs';
 import {checkLearningVersions} from './curriculum/learning-versions.mjs';
+import {checkEngineLearningVersions} from './curriculum/engine-learning-versions.mjs';
 import {verifyCourseVersions} from './curriculum/course-version-registry.mjs';
 
 export const releasePolicy=JSON.parse(readFileSync(new URL('../release/manifest.json',import.meta.url),'utf8'));
@@ -73,6 +74,7 @@ export function temporaryPlanErrors(planPath=new URL('../../../plans',import.met
 // or fallback verifier may grant release approval.
 const releaseVersionAdapters=Object.freeze([
  Object.freeze({courseId:'babylon',verify:()=>checkLearningVersions().babylon}),
+ Object.freeze({courseId:'engine',verify:()=>checkEngineLearningVersions()}),
 ]);
 export function loadReleaseCourses(){
  const ids=assertImplementedCourseScope();

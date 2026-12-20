@@ -1,0 +1,45 @@
+---
+slug: /beginner/beginner-resources-ownership
+title: Владение ресурсами и общее использование геометрии
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import MeshResourcesLab from '@site/src/generated/engine-runtime/demonstrations/MeshResourcesLab';
+
+<LessonPrerequisites id="beginner-resources-ownership" />
+
+Пусть на площадке три маяка с одинаковой пирамидой. Их позы и цвета различаются, но локальный набор вершин и индексов одинаков. Если каждый объект загружает свою копию в WebGL, растёт число буферов. Разделим экземпляры сцены и GPU-представление геометрии.
+
+Геометрия на CPU — позиции и индексы. Экземпляр сцены ссылается на неё и содержит свои цвет и transform. Renderer использует объект геометрии как ключ таблицы. В первый draw загружает два буфера и создаёт VAO. Следующие draw-вызовы находят те же три ресурса, меняют uniforms и отправляют команду с другим положением.
+
+```ts
+let mesh = meshes.get(geometry);
+if (!mesh) {
+  mesh = upload(gl, geometry);
+  meshes.set(geometry, mesh);
+}
+gl.bindVertexArray(mesh.vao);
+gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+```
+
+Три маяка дают три draw-вызова, один VAO, один буфер позиций и один индексный. Два отдельно сконструированных, но одинаковых массива будут двумя ключами. Учебная реализация переиспользует ссылки явно и не вычисляет совпадение содержимого.
+
+За жизнь кеша отвечает renderer. При уничтожении он удаляет каждый VAO, оба буфера и общую программу. Он очищает таблицу и запоминает, что уничтожен. Один удалённый маяк не должен уничтожить ресурс двух остальных. В учебной сцене ресурсы сохраняются до уничтожения renderer. Для большой меняющейся сцены такая политика постепенно накапливала бы ресурсы, тогда потребуется отдельно управлять жизненным циклом ассетов.
+
+<MeshResourcesLab />
+
+## Самостоятельная практика
+
+Подготовьте сцену из трёх маяков, трёх кубов и одной плоскости. Ожидаются 7 draw-команд, три VAO и шесть буферов при одной общей программе. Измените цвет одного маяка и подтвердите, что новые ресурсы не создались. Удалите один куб и убедитесь, что оставшиеся кубы отрисовываются, а затем уничтожьте renderer и проверьте удаления.
+
+<details>
+<summary>Разбор после проверки</summary>
+
+Одна загрузка на каждый из трёх типов геометрии даёт два буфера и один VAO. До уничтожения renderer удаление узла уменьшит только число команд кадра. Проверяйте число вызовов `deleteBuffer` и `deleteVertexArray` при dispose, а не только отсутствие сцены на экране.
+
+</details>
+
+[Практики WebGL: удаление объектов](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices)
+
+<LessonProgress id="beginner-resources-ownership" />

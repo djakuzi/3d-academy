@@ -13,6 +13,11 @@
       "name": "babylon-course",
       "source": "./courses/babylon",
       "description": "Babylon.js course-specific development skill"
+    },
+    {
+      "name": "engine-course",
+      "source": "./courses/engine",
+      "description": "Game Engine Development course skill for the Beginner level"
     }
   ]
 }

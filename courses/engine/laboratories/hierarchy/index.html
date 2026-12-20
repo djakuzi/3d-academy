@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Локальные и мировые координаты</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 1rem system-ui; margin: 1.25rem auto; padding: 0 1rem; max-width: 39rem; }
+    form { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
+    label { display: grid; gap: 0.25rem; }
+    input, button { min-height: 44px; }
+    svg { display: block; width: 100%; max-height: 23rem; background: #192437; margin-block: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Локальные и мировые координаты</h1>
+  <p>Положение родителя в мире (2; 0; 0). Предскажите мировую позицию ребёнка при повороте родителя на 90°. Сверьте число с видом сверху.</p>
+  <form>
+    <label>Поворот родителя, градусы<input id="angle" type="range" min="-180" max="180" step="15" value="0"></label>
+    <label>Смещение ребёнка по локальной X<input id="offset" type="range" min="0" max="3" step="0.5" value="2"></label>
+    <button type="reset">Сбросить</button>
+  </form>
+  <svg viewBox="-2.5 -4 9 8" role="img" aria-label="Родитель и ребёнок в мировых координатах X и Z">
+    <g stroke="#70849a" stroke-width="0.07">
+      <path d="M -2 0 H 6 M 0 -3.5 V 3.5"></path>
+      <line id="connection" x1="2" y1="0" x2="4" y2="0" stroke="#fff"></line>
+    </g>
+    <g fill="#e1ebf5" font-size=".42">
+      <text x="5.6" y="-.25">+X</text><text x=".2" y="3.3">+Z</text>
+      <text x="2.2" y=".52">родитель</text>
+    </g>
+    <circle cx="2" cy="0" r=".16" fill="#f3a65b"></circle>
+    <circle id="child" cx="4" cy="0" r=".22" fill="#59d3ba"></circle>
+  </svg>
+  <output id="result"></output>
+  <p>Небольшой оранжевый маркер обозначает родителя. Отрезок ведёт от него к ребёнку. При нулевом смещении маркеры совпадают.</p>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

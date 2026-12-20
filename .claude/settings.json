@@ -9,6 +9,7 @@
   },
   "enabledPlugins": {
     "babylon-academy@babylon-academy-local": true,
-    "babylon-course@babylon-academy-local": true
+    "babylon-course@babylon-academy-local": true,
+    "engine-course@babylon-academy-local": true
   }
 }

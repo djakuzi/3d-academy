@@ -7,7 +7,7 @@ const root=fileURLToPath(new URL('../../../',import.meta.url));
 const json=p=>JSON.parse(readFileSync(resolve(root,p),'utf8'));
 const babylonLevels=json('courses/babylon/curriculum/levels.json').levels;
 const levelSkills=babylonLevels.map(level=>'babylon-'+level.id);
-const expected=["assessment-design","babylonjs-development","computer-graphics","curriculum-architect","curriculum-review","documentation-development","educational-visualization","github-pages-deployment","interactive-demo","lesson-author","technical-review","ui-ux-design",...levelSkills].sort();
+const expected=["assessment-design","babylonjs-development","computer-graphics","curriculum-architect","curriculum-review","documentation-development","educational-visualization","engine-beginner","github-pages-deployment","interactive-demo","lesson-author","technical-review","ui-ux-design",...levelSkills].sort();
 const ownership=json('.ai-core/skill-ownership.json');
 const courseOwners=[...new Set(Object.values(ownership.skills).filter(owner=>owner.scope==='course').map(owner=>owner.courseId))].sort();
 const pluginRoots={'babylon-academy':'.ai-core/academy',...Object.fromEntries(courseOwners.map(id=>[id+'-course','.ai-core/courses/'+id]))};
@@ -36,7 +36,7 @@ test('every canonical skill has exactly one valid platform or registered course 
    scoped.push(name);
   }
  }
- assert.deepEqual(scoped.sort(),['babylonjs-development',...levelSkills].sort());
+ assert.deepEqual(scoped.sort(),['babylonjs-development','engine-beginner',...levelSkills].sort());
  for(const id of courses)assert.ok(existsSync(resolve(root,'courses',id,'AGENTS.md')),id+' missing root instructions');
  const instructions=readFileSync(resolve(root,'AGENTS.md'),'utf8');
  assert.ok(instructions.includes('.ai-core/skill-ownership.json'));
@@ -74,13 +74,11 @@ test('all canonical skills have unique matching names and existing documentation
   assert.match(description,/^\p{L}/u,name+' description must start with a letter');
   assert.doesNotMatch(description,/:(?:\s|$)|(?:^|\s)#|[\u0000-\u001f]/u,name+' invalid plain YAML description');
   assert.ok(source.includes('AGENTS.md'));
-  if(ownership.skills[name].scope==='platform'||ownership.skills[name].courseId==='babylon'){
-   for(const heading of ['Когда применять','Входы','Порядок','Результат и проверка']){
-    const section=source.split('## '+heading+'\n')[1]?.split('\n## ')[0];
-    assert.ok(section?.trim(),name+' missing actionable section: '+heading);
-   }
-   assert.doesNotMatch(source,/Применяй при задаче, соответствующей description|актуальный scope бери из Foundation plan/);
+  for(const heading of ['Когда применять','Входы','Порядок','Результат и проверка']){
+   const section=source.split('## '+heading+'\n')[1]?.split('\n## ')[0];
+   assert.ok(section?.trim(),name+' missing actionable section: '+heading);
   }
+  assert.doesNotMatch(source,/Применяй при задаче, соответствующей description|актуальный scope бери из Foundation plan/);
   const refs=[...source.matchAll(/\x60(docs\/[^\x60]+\.md)\x60/g)].map(m=>m[1]);
   assert.ok(refs.length>0,name+' has no canonical references');
   for(const p of refs)assert.ok(existsSync(resolve(root,p)),name+' missing '+p);
@@ -106,9 +104,9 @@ test('each canonical Babylon level has exactly one scoped skill and competency p
 test('agent instructions distinguish planning, review and authorized implementation',()=>{
  const rootInstructions=readFileSync(resolve(root,'AGENTS.md'),'utf8');
  const routing=readFileSync(resolve(root,'docs/project/agents/index.md'),'utf8');
- assert.match(rootInstructions,/E03\/E05\/E06 остаются открытыми/);
- assert.match(rootInstructions,/не менять publicationApproved и не публиковать v4\.3\.0/);
- assert.match(rootInstructions,/Не реализовывать Junior–Boss, не регистрировать Engine/);
+ assert.match(rootInstructions,/Babylon\.js Beginner v4\.3\.0 опубликован/);
+ assert.match(rootInstructions,/разрешил выпуск v4\.4\.0 с последующей личной педагогической проверкой курса/);
+ assert.match(rootInstructions,/Junior–Boss остаются planned/);
  assert.match(routing,/проектирование, проверка или реализация/);
  assert.match(routing,/без регистрации и без чужих course skills/);
  assert.match(routing,/наличие подключённой команды не даёт разрешения/);
@@ -119,7 +117,7 @@ test('agent instructions distinguish planning, review and authorized implementat
  assert.match(architect,/незарегистрированного курса разрешено только согласованное проектирование без регистрации/);
  for(const name of levelSkills)assert.match(readFileSync(skillPath(name),'utf8'),/не разрешает реализацию вне текущего scope/);
 });
-test('Codex marketplace lists exactly the two independently scoped canonical plugins',()=>{
+test('Codex marketplace lists the independently scoped canonical plugins',()=>{
  const market=json('.agents/plugins/marketplace.json');
  assert.deepEqual(market.plugins.map(p=>p.name).sort(),Object.keys(pluginRoots).sort());
  for(const plugin of market.plugins){

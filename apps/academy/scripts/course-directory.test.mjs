@@ -10,9 +10,9 @@ import {createCatalog,lessonRoute} from '../../../packages/learning-core/core.mj
 import {loadCurriculum} from '../../../packages/learning-core/load.mjs';
 import {learningVersions} from './curriculum/learning-versions.mjs';
 
-test('registered Babylon course reuses original curriculum and version policy',()=>{
+test('registered courses reuse their original curricula and version policies',()=>{
  const directory=loadCourseDirectory();
- assert.deepEqual([...directory.keys()],['babylon']);
+ assert.deepEqual([...directory.values()].filter(item=>item.status==='available').map(item=>item.id),['babylon','engine']);
  const course=loadRegisteredCourse('babylon');
  assert.equal(course.version,learningVersions.babylon);
  assert.deepEqual(course.curriculum,loadCurriculum(course.curriculumRoot));
@@ -23,7 +23,10 @@ test('registered Babylon course reuses original curriculum and version policy',(
   assert.equal(courseLessonRoute('babylon',lesson),'/courses/babylon'+lessonRoute(lesson));
   assert.equal(courseLessonKey('babylon',lesson.id),'babylon:'+lesson.id);
  }
- assert.throws(()=>loadRegisteredCourse('engine'),/not available/);
+ const engine=loadRegisteredCourse('engine');
+ assert.equal(engine.curriculum.registries.length,6);
+ assert.equal(engine.curriculum.registries[0].modules.length,10);
+ assert.equal(engine.curriculum.registries[0].modules.flatMap(module=>module.lessons).length,24);
 });
 test('directory rejects collisions, unsafe paths and missing descriptors',()=>{
  const one=loadCourseDirectory().get('babylon');

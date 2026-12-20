@@ -16,6 +16,7 @@ test('legacy learning plugin registers one stub per existing index and lesson',a
  assert.deepEqual(routes.map(r=>data.get(r.modules.to)),legacy.map(r=>'/courses/babylon/'+r.url));
  assert.ok(routes.every(r=>r.exact&&r.component==='@site/src/components/platform/LegacyRedirect.tsx'));
  const manifest=loadRouteManifest();
- assert.equal(manifest.filter(r=>r.source?.endsWith('.mdx')).length,72);
- assert.ok(manifest.filter(r=>r.source).every(r=>r.url.startsWith('courses/babylon/learn/')));
+ assert.equal(manifest.filter(r=>r.source?.endsWith('.mdx')).length,96);
+ assert.equal(manifest.filter(r=>r.source?.endsWith('.mdx')&&r.url.startsWith('courses/babylon/learn/')).length,72);
+ assert.equal(manifest.filter(r=>r.source?.endsWith('.mdx')&&r.url.startsWith('courses/engine/learn/')).length,24);
 });

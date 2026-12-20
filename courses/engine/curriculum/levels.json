@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "levels": [
+    {
+      "id": "beginner",
+      "title": "Beginner",
+      "description": "Собственный 3D-движок, координаты, время, рендеринг и первая игра.",
+      "status": "available"
+    },
+    {
+      "id": "junior",
+      "title": "Junior",
+      "description": "Игровая симуляция, столкновения, физика и механики.",
+      "status": "planned"
+    },
+    {
+      "id": "middle",
+      "title": "Middle",
+      "description": "Архитектура подсистем, ECS, ресурсы и сериализация.",
+      "status": "planned"
+    },
+    {
+      "id": "senior",
+      "title": "Senior",
+      "description": "Графический конвейер, GPU, шейдеры и рендеринг.",
+      "status": "planned"
+    },
+    {
+      "id": "expert",
+      "title": "Expert",
+      "description": "Профилирование, оптимизация и параллельное исполнение.",
+      "status": "planned"
+    },
+    {
+      "id": "boss",
+      "title": "Boss",
+      "description": "Интеграция подсистем, инструменты и редактор сцен.",
+      "status": "planned"
+    }
+  ]
+}

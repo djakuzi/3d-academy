@@ -111,14 +111,14 @@ test('per-course snapshots isolate identical local IDs and remove stale generate
 test('catalog plugin scopes route data and legacy aliases across a combined two-course fixture',async()=>{
  const plugin=curriculumRoutes({siteDir:'unused',baseUrl:'/fixture/'});
  const content=await plugin.loadContent();
- assert.deepEqual(content.map(c=>c.courseId),['babylon']);
+ assert.deepEqual(content.map(c=>c.courseId),['babylon','engine']);
  const routes=[],data=new Map();
  await plugin.contentLoaded({content:[...content,{...content[0],courseId:'other'}],actions:{
   createData:async(name,value)=>{assert.ok(!data.has(name),'Duplicate data: '+name);data.set(name,JSON.parse(value));return name;},
   addRoute:route=>routes.push(route),
  }});
- assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/babylon/beginner/','/fixture/beginner/','/fixture/courses/other/beginner/']);
+ assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/babylon/beginner/','/fixture/beginner/','/fixture/courses/engine/beginner/','/fixture/courses/other/beginner/']);
  assert.equal(data.get(routes[0].modules.courseId),'babylon');
- assert.equal(data.get(routes[2].modules.courseId),'other');
- assert.equal(data.get(routes[2].modules.levelId),'beginner');
+ assert.equal(data.get(routes[3].modules.courseId),'other');
+ assert.equal(data.get(routes[3].modules.levelId),'beginner');
 });

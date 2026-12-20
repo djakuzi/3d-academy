@@ -23,14 +23,15 @@ test('target catalog preserves all 72 Babylon lessons and maps all non-root lega
  const navigation=JSON.parse(readFileSync(new URL('course-navigation.json',output),'utf8'));
  assert.equal(directory.schemaVersion,1);
  assert.equal(navigation.schemaVersion,1);
- assert.deepEqual(directory.courses.map(course=>course.id),['babylon']);
- assert.deepEqual(navigation.courses.map(course=>course.id),['babylon']);
- assert.equal(result.courses.length,1);
+ assert.deepEqual(directory.courses.map(course=>course.id),['babylon','engine']);
+ assert.deepEqual(navigation.courses.map(course=>course.id),['babylon','engine']);
+ assert.equal(result.courses.length,2);
  const course=result.courses[0];
  assert.equal(course.id,'babylon');assert.equal(course.levels.length,6);
  assert.equal(course.readyLessons,72);assert.equal(course.availableLessons,72);
- assert.equal(result.routes.filter(r=>r.kind==='lesson').length,72);
- assert.equal(result.routes.filter(r=>r.kind==='level').length,1);
+ assert.equal(result.routes.filter(r=>r.kind==='lesson').length,96);
+ assert.equal(result.routes.filter(r=>r.courseId==='babylon'&&r.kind==='lesson').length,72);
+ assert.equal(result.routes.filter(r=>r.courseId==='babylon'&&r.kind==='level').length,1);
  assert.equal(new Set(result.routes.map(r=>r.path)).size,result.routes.length);
  assert.equal(result.aliases.length,77);
  assert.deepEqual(result.aliases.find(r=>r.from==='/labs/transform/'),{from:'/labs/transform/',to:'/courses/babylon/labs/transform/'});
@@ -40,7 +41,8 @@ test('target catalog preserves all 72 Babylon lessons and maps all non-root lega
   const alias=result.aliases.find(r=>r.from==='/'+old.url);
   assert.equal(alias.to,'/courses/babylon/'+old.url);
  }
- assert.ok(!result.routes.some(r=>r.path.includes('/junior/')||r.path.startsWith('/courses/engine/')));
+ assert.equal(result.routes.filter(r=>r.courseId==='engine'&&r.kind==='lesson').length,24);
+ assert.ok(!result.routes.some(r=>r.path.includes('/junior/')));
  assert.equal(result.routes.find(r=>r.path==='/').kind,'home');
 });
 test('multi-course catalog scopes duplicate lesson IDs and excludes planned courses',()=>{

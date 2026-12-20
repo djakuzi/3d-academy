@@ -41,7 +41,7 @@ test('implemented route manifest includes scoped second-course routes without mu
  const legacy=buildRouteManifest(manifest,registries);
  const baseline=buildImplementedRouteManifest(buildLearningRouteInventory(loadPlatformCatalog(),legacy));
  assert.deepEqual(baseline,loadRouteManifest());
- assert.equal(baseline.length,157);
+ assert.equal(baseline.length,186);
  const fixture=createMultiCourseFixture();
  t.after(()=>rmSync(fixture.workspace,{recursive:true,force:true}));
  const platform=loadPlatformCatalog(fixture.root);
@@ -52,7 +52,7 @@ test('implemented route manifest includes scoped second-course routes without mu
  }));
  assert.deepEqual([...added].sort((a,b)=>a.id.localeCompare(b.id)),expected.sort((a,b)=>a.id.localeCompare(b.id)));
  assert.equal(added.length,7);
- assert.deepEqual(multi.filter(route=>!route.id.startsWith('course:'+fixture.courseId+':')),baseline);
+ assert.deepEqual(multi.filter(route=>!route.id.startsWith('course:'+fixture.courseId+':')),baseline.filter(route=>!route.url.startsWith('courses/engine/')));
  assert.deepEqual(multi.filter(route=>route.redirectTo),baseline.filter(route=>route.redirectTo));
  assert.ok(multi.every(route=>!route.url.includes('future-fixture')));
  assert.equal(new Set(multi.map(route=>route.id)).size,multi.length);
@@ -69,7 +69,7 @@ test('all course routes require a canonical destination after completed migratio
  const legacy=buildRouteManifest(manifest,registries),platform=loadPlatformCatalog();
  const {canonical,redirects}=buildLearningRouteInventory(platform,legacy);
  assert.deepEqual(canonical.find(r=>r.id==='home'),{id:'home',url:''});
- assert.ok(canonical.filter(r=>r.id!=='home').every(r=>r.url.startsWith('courses/babylon/')));
+ assert.ok(canonical.filter(r=>r.id!=='home').every(r=>r.url.startsWith('courses/babylon/')||r.url.startsWith('courses/engine/')));
  assert.equal(redirects.length,77);
  assert.throws(()=>buildLearningRouteInventory(platform,[...legacy,{id:'unknown',url:'unknown/'}]),/Missing canonical course route: unknown/);
 });

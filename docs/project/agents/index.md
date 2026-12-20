@@ -6,7 +6,7 @@ slug: /project/agents
 
 AGENTS.md — маршрутизатор контекста. Канонические стандарты в docs/project, skills в .ai-core. Не дублировать правила. Каждый skill — SKILL.md с name/description, условиями применения, алгоритмом, ссылками и проверкой. Использовать отдельный skill только при независимом сценарии.
 
-Два независимо подключаемых проектных плагина используют общий marketplace `babylon-academy-local`. Исторический ID `babylon-academy` сохраняется для 11 платформенных skills в `.ai-core/academy/skills/`; `babylon-course` содержит `babylonjs-development` и шесть skills `babylon-<levelId>` в `.ai-core/courses/babylon/skills/`. Владение задаёт `.ai-core/skill-ownership.json`; каждый SKILL.md имеет единственный источник. Команды обоих плагинов и marketplace ID сохраняются при изменении физического пути. Новый course plugin размещать в `.ai-core/courses/<courseId>/`. Для нового курса отдельный плагин создаётся только при наличии собственных skills и явного зарегистрированного владельца. Проверять загрузку в реальном окружении; если клиент недоступен, читать канонический SKILL.md напрямую.
+Независимо подключаемые проектные плагины используют общий marketplace `babylon-academy-local`. Исторический ID `babylon-academy` сохраняется для 11 платформенных skills в `.ai-core/academy/skills/`; `babylon-course` содержит `babylonjs-development` и шесть skills `babylon-<levelId>` в `.ai-core/courses/babylon/skills/`. `engine-course` содержит `engine-beginner` для Game Engine Development. Владение задаёт `.ai-core/skill-ownership.json`; каждый SKILL.md имеет единственный источник. Команды действующих плагинов и marketplace ID сохраняются при изменении физического пути. Новый course plugin размещать в `.ai-core/courses/<courseId>/`. Для нового курса отдельный плагин создаётся только при наличии собственных skills и явного зарегистрированного владельца. Проверять загрузку в реальном окружении; если клиент недоступен, читать канонический SKILL.md напрямую.
 
 
 ## Рабочий протокол
@@ -48,6 +48,10 @@ Skill маршрутизирует задачу к каноническому с
 При задаче конкретного уровня использовать ровно один подходящий `babylon-<levelId>` совместно с общим skill по действию; при проверке API дополнительно babylonjs-development. Для анализа границы двух уровней прочитать оба профиля, но не смешивать требования. [Профили](../../courses/babylon/index.md) задают глубину и критерии перехода. Level skill не изменяет доступность, не разрешает реализацию planned и не заменяет общие образовательные стандарты.
 
 Проверка `apps/academy/scripts/education-consistency.test.mjs` связывает действующие Markdown-инструкции, concrete references, task routing, зарегистрированные skills, профили и образовательные рубрики. Она проверяет структуру репозитория без сетевых запросов; anchors и HTML подтверждает production build, смысловую согласованность — независимый сценарий.
+
+## Skill Engine Beginner
+
+Для задачи `courseId=engine` и `levelId=beginner` выберите `engine-beginner` совместно с платформенным skill по действию. Профиль уточняет математические соглашения, границы учебного WebGL2 renderer и критерии проверки владения ресурсами. Перед началом прочитайте `courses/engine/AGENTS.md` из корня репозитория.
 
 ## Режим и границы работы
 

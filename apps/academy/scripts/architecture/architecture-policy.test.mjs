@@ -97,7 +97,7 @@ test('tracked repository respects import ownership policy',()=>{
 
 test('curriculum directory contains no tracked implementation or retired catalog file references',()=>{
  const root=new URL('../../../../',import.meta.url);
- const tracked=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
+ const tracked=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(path=>path&&existsSync(new URL(path,root)));
  assert.deepEqual(tracked.filter(path=>path.startsWith('apps/academy/src/curriculum/')),[],'curriculum is generated-only');
  assert.equal(existsSync(new URL('apps/academy/src/curriculum/catalog.ts',root)),false);
  const retired=/(?:^|[^\w-])curriculum\/catalog(?:\.ts)?(?=$|[^\w./-])/;

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "target": "Babylon.js Beginner",
+  "target": "3D Academy — Babylon.js + Game Engine Development Beginner",
   "publicationApproved": true,
   "requiredCourses": [
     {
@@ -10,6 +10,16 @@
           "id": "beginner",
           "modules": 12,
           "lessons": 72
+        }
+      ]
+    },
+    {
+      "courseId": "engine",
+      "requiredLevels": [
+        {
+          "id": "beginner",
+          "modules": 10,
+          "lessons": 24
         }
       ]
     }

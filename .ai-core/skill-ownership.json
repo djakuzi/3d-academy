@@ -47,6 +47,10 @@
     "educational-visualization": {
       "scope": "platform"
     },
+    "engine-beginner": {
+      "scope": "course",
+      "courseId": "engine"
+    },
     "github-pages-deployment": {
       "scope": "platform"
     },

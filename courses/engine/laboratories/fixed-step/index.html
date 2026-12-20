@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Шаг симуляции</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 1rem system-ui; margin: 1.25rem auto; padding: 0 1rem; max-width: 39rem; }
+    form { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+    select, button { min-height: 44px; }
+    input { width: 1rem; height: 1rem; }
+    label { display: flex; align-items: center; min-height: 44px; gap: 0.4rem; }
+    dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.65rem; }
+    dd { margin: 0; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <h1>Шаг симуляции</h1>
+  <p>Одна секунда движения со скоростью 3 единицы в секунду. Предскажите, как изменятся расстояние и число шагов после задержки кадров.</p>
+  <form>
+    <label for="rate">Кадров в секунду</label>
+    <select id="rate">
+      <option value="30">30</option>
+      <option value="60" selected>60</option>
+      <option value="120">120</option>
+    </select>
+    <label><input id="stalled" type="checkbox"> Пауза между 200 и 700 мс</label>
+    <button type="reset">Сбросить</button>
+  </form>
+  <dl aria-live="polite">
+    <dt>Фиксированный шаг, единиц пути</dt><dd><output id="fixed"></output></dd>
+    <dt>Переменный шаг, единиц пути</dt><dd><output id="variable"></output></dd>
+  </dl>
+  <p><output id="state"></output></p>
+  <p>События кадров моделируются. Для фиксированного режима действует бюджет в пять обновлений на кадр. Переменный режим применяет весь интервал за один шаг.</p>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

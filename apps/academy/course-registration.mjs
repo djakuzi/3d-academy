@@ -1,6 +1,7 @@
 // Implemented Academy adapters, not the available course directory.
 export const courseRegistrations=Object.freeze([
  Object.freeze({courseId:'babylon',docsPluginId:'default',sidebarPath:'./sidebars.ts',overviewComponent:'@site/src/components/courses/BabylonCourseHome.tsx'}),
+ Object.freeze({courseId:'engine',docsPluginId:'engine',sidebarPath:'./sidebars/engine.ts',overviewComponent:'@site/src/components/platform/PlatformEntryPage.tsx'}),
 ]);
 
 export function buildCourseDocsOptions(course,registration,repositoryUrl){

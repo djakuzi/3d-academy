@@ -248,13 +248,13 @@ test('application composition and Babylon integration are explicit',()=>{
  const composition=resolve(dir,'app/courseComposition.ts');
  const adapter=resolve(dir,'integrations/babylonCourse.ts');
  assert.deepEqual(inspect(readFileSync(composition,'utf8'),composition).edges,[
-  '../../course-registration.mjs','../integrations/babylonCourse','../integrations/courseContextRegistry',
+  '../../course-registration.mjs','../integrations/babylonCourse','../integrations/engineCourse','../integrations/courseContextRegistry',
  ]);
  assert.deepEqual(inspect(readFileSync(adapter,'utf8'),adapter).edges,[
   '../../../../courses/babylon/course.json','../curriculum/generated/courses/babylon.json',
   '../../../../courses/babylon/presentation.json','../../../../courses/babylon/learning-versions.json','./courseContextModel','../core/learningVersion',
  ]);
- for(const name of ['courseComposition.ts','babylonCourse.ts'])assert.equal(existsSync(resolve(dir,'curriculum',name)),false);
+ for(const name of ['courseComposition.ts','babylonCourse.ts','engineCourse.ts'])assert.equal(existsSync(resolve(dir,'curriculum',name)),false);
  const fixture=readFileSync(resolve(root,'apps/academy/scripts/multi-course-build.mjs'),'utf8');
  assert.ok(fixture.includes('apps/academy/src/app/courseComposition.ts'));
  assert.ok(fixture.includes('apps/academy/src/integrations/fixtureCourse.ts'));

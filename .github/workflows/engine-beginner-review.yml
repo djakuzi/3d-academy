@@ -1,0 +1,76 @@
+name: Reusable / Engine Beginner review
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  engine-beginner-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      NODE_OPTIONS: --experimental-strip-types
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare review evidence directory
+        run: |
+          echo "ENGINE_REVIEW_EVIDENCE=$RUNNER_TEMP/engine-beginner-evidence" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/engine-beginner-evidence"
+      - name: Build isolated Engine review copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          node courses/engine/scripts/build-review.mjs 2>&1 | tee "$RUNNER_TEMP/engine-review-build.log"
+          root="$(sed -n 's/^Рабочая копия для приёмки: //p' "$RUNNER_TEMP/engine-review-build.log" | head -n 1)"
+          test -n "$root"
+          echo "ENGINE_REVIEW_ROOT=$root" >> "$GITHUB_ENV"
+          cp "$root/engine-review.json" "$ENGINE_REVIEW_EVIDENCE/"
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            import {readFileSync} from "node:fs";
+            const report=JSON.parse(readFileSync(process.env.ENGINE_REVIEW_EVIDENCE+"/engine-review.json","utf8"));
+            assert.equal(report.sha,process.env.GITHUB_SHA);
+            assert.equal(report.lessons.length,24);
+            assert.ok(report.lessons.every(lesson=>lesson.status==="unverified"));
+            const manifest=JSON.parse(readFileSync("apps/academy/release/manifest.json","utf8"));
+            assert.equal(manifest.publicationApproved,false);
+            assert.ok(manifest.requiredCourses.some(course=>course.courseId==="engine"));
+            console.log("Exact SHA review copy contains 24 unverified Engine lessons in release scope; publication remains blocked.");
+          '
+      - name: Install Chromium test tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/academy-engine-review-browser" --no-save --package-lock=false playwright@1.58.2
+          "$RUNNER_TEMP/academy-engine-review-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Start review preview and run Engine lab scenarios
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd "$ENGINE_REVIEW_ROOT/apps/academy" && npm run preview -- --host 127.0.0.1) > "$RUNNER_TEMP/engine-review-preview.log" 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:3000/3d-academy/ >/dev/null; then ready=true; break; fi
+            sleep 2
+          done
+          test "$ready" = true || { cat "$RUNNER_TEMP/engine-review-preview.log"; exit 1; }
+          NODE_PATH="$RUNNER_TEMP/academy-engine-review-browser/node_modules" \
+          QA_DIR="$ENGINE_REVIEW_EVIDENCE" \
+            node "$ENGINE_REVIEW_ROOT/apps/academy/tests/engine-labs-browser.cjs" \
+              http://127.0.0.1:3000/3d-academy/ | tee "$ENGINE_REVIEW_EVIDENCE/browser-results.json"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Save review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-beginner-review-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/engine-beginner-evidence
+            ${{ runner.temp }}/engine-review-build.log
+            ${{ runner.temp }}/engine-review-preview.log
+          if-no-files-found: warn

@@ -6,33 +6,38 @@ import {join} from 'node:path';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import {releaseErrors,publicationErrors,releasePolicy,loadReleaseCourses,temporaryPlanErrors} from './release-gate.mjs';
 const babylon=loadRegisteredCourse('babylon');
+const engine=loadRegisteredCourse('engine');
 // The gate consumes descriptor and curriculum only. Do not clone the loader's
 // URL object (curriculumRoot), which Node 22 does not structured-clone.
 // Synthetic release scenarios must not inherit authorization from a real release.
-const fixture=(policy=releasePolicy)=>structuredClone({courses:[{descriptor:babylon.descriptor,curriculum:babylon.curriculum}],policy:{...policy,publicationApproved:false}});
+const babylonOnlyPolicy={...releasePolicy,publicationApproved:false,requiredCourses:[releasePolicy.requiredCourses.find(course=>course.courseId==='babylon')]};
+const fixture=(policy=babylonOnlyPolicy)=>structuredClone({courses:[{descriptor:babylon.descriptor,curriculum:babylon.curriculum}],policy:{...policy,publicationApproved:false}});
 const curriculum=f=>f.courses[0].curriculum;
 const requirements=f=>f.policy.requiredCourses[0].requiredLevels;
 test('complete current registry satisfies content gate without approving publication',()=>{
- assert.deepEqual(releaseErrors([babylon]),[]);
- assert.deepEqual(loadReleaseCourses().map(c=>c.descriptor.id),['babylon']);
+ assert.deepEqual(releaseErrors([babylon,engine],releasePolicy),[]);
+ assert.deepEqual(loadReleaseCourses().map(c=>c.descriptor.id),['babylon','engine']);
  assert.equal(releasePolicy.schemaVersion,2);
- assert.deepEqual(releasePolicy.requiredCourses,[{courseId:'babylon',requiredLevels:[{id:'beginner',modules:12,lessons:72}]}]);
+ assert.deepEqual(releasePolicy.requiredCourses,[
+  {courseId:'babylon',requiredLevels:[{id:'beginner',modules:12,lessons:72}]},
+  {courseId:'engine',requiredLevels:[{id:'beginner',modules:10,lessons:24}]},
+ ]);
 });
 test('review material blocks content gate',()=>{const f=fixture();curriculum(f).registries[0].modules.at(-1).lessons.at(-1).status='review';assert.match(releaseErrors(f.courses,f.policy).join('\n'),/babylon: Not ready:/);});
 test('incomplete registry blocks content gate',()=>{const f=fixture();curriculum(f).registries[0].modules.at(-1).lessons.pop();assert.match(releaseErrors(f.courses,f.policy).join('\n'),/Release requires/);});
 test('Foundation requires explicit boolean publication approval in either release phase',()=>{
  for(const value of [false,undefined,null,'true',1]){
-  const policy={...releasePolicy,publicationApproved:value};
+  const policy={...babylonOnlyPolicy,publicationApproved:value};
   assert.deepEqual(releaseErrors([babylon],policy),[]);
   assert.match(publicationErrors([babylon],policy).join('\n'),/Publication not approved/);
  }
- assert.deepEqual(publicationErrors([babylon],{...releasePolicy,publicationApproved:true}),[]);
+ assert.deepEqual(publicationErrors([babylon],{...babylonOnlyPolicy,publicationApproved:true}),[]);
  assert.equal(typeof releasePolicy.publicationApproved,'boolean');
- assert.equal(publicationErrors([babylon]).length===0,releasePolicy.publicationApproved);
+ assert.equal(publicationErrors([babylon],babylonOnlyPolicy).length===0,babylonOnlyPolicy.publicationApproved);
 });
 test('synthetic release fixtures stay unapproved in either production release phase',()=>{
  for(const approved of [false,true]){
-  const policy={...releasePolicy,publicationApproved:approved};
+  const policy={...babylonOnlyPolicy,publicationApproved:approved};
   const f=fixture(policy);
   assert.equal(f.policy.publicationApproved,false);
   assert.equal(policy.publicationApproved,approved);
@@ -95,7 +100,7 @@ test('temporary work must be removed before publication, not before content veri
   mkdirSync(plans);
   writeFileSync(join(plans,'working.md'),'Temporary evidence');
   assert.match(temporaryPlanErrors(plans).join('\n'),/archived and removed before publication/);
-  assert.deepEqual(releaseErrors([babylon]),[]);
+  assert.deepEqual(releaseErrors(loadReleaseCourses()),[]);
   rmSync(plans,{recursive:true});
   assert.deepEqual(temporaryPlanErrors(plans),[]);
  }finally{rmSync(dir,{recursive:true,force:true});}
