@@ -12,7 +12,7 @@ import FrameLoopLab from '@site/src/generated/babylon-runtime/demonstrations/eng
 
 <LessonPrerequisites id="beginner-engine-scene-render-loop" />
 
-Веб-приложение может хранить состояние, не выводя новый кадр. Чтобы изображение обновлялось, нужно вызвать scene.render(). Engine предоставляет механизм регулярного вызова callback.
+Представьте, что обработчик кнопки переместил куб. Координаты куба уже изменились в JavaScript, но на экране ещё старый кадр. Чтобы показать новое состояние, нужно снова вызвать `scene.render()`. Для регулярных вызовов Engine предоставляет `runRenderLoop`.
 
 ## Один callback, много кадров
 
